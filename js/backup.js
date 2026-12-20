@@ -28,13 +28,13 @@
   async function save() {
     const data = build();
     const stamp = data.saved.slice(0, 10);
-    const name = `lighter-knight-backup-${stamp}.json`;
+    const name = `lighter-backup-${stamp}.json`;
     const text = JSON.stringify(data, null, 2);
     const file = new File([text], name, {type: 'application/json'});
     // On iPhone the share sheet is the reliable way out (Save to Files, AirDrop, Mail…).
     if (navigator.canShare && navigator.canShare({files: [file]})) {
       try {
-        await navigator.share({files: [file], title: 'Lighter Knight backup'});
+        await navigator.share({files: [file], title: 'Lighter backup'});
         say(`Backup ready: ${data.days.length} days saved. Keep the file somewhere safe, like Files or iCloud Drive.`, true);
         return;
       } catch (e) {
@@ -52,9 +52,9 @@
     const r = new FileReader();
     r.onload = () => {
       let data;
-      try { data = JSON.parse(r.result); } catch (e) { say('That file isn’t a Lighter Knight backup.', false); return; }
+      try { data = JSON.parse(r.result); } catch (e) { say('That file isn’t a Lighter backup.', false); return; }
       const days = Array.isArray(data) ? data : data && data.days; // plain day lists from the old console export work too
-      if (!Array.isArray(days)) { say('That file isn’t a Lighter Knight backup.', false); return; }
+      if (!Array.isArray(days)) { say('That file isn’t a Lighter backup.', false); return; }
       const when = data.saved ? ` from ${new Date(data.saved).toLocaleDateString()}` : '';
       if (!window.confirm(`Replace everything on this device with the backup${when}? (${days.length} days${data.tabs ? ' plus every tab: workouts, meals, planner, health, habits, money, goals, journal and notes' : data.meals || data.forge || data.camp ? ' plus your meals, workouts, sleep and water' : ''})`)) { say('Nothing was changed.', false); return; }
       try {

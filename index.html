@@ -11,9 +11,9 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Lighter Knight">
+<meta name="apple-mobile-web-app-title" content="Lighter">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>The Lighter Knight</title>
+<title>Lighter</title>
 <link rel="stylesheet" href="css/tokens.css">
 <script src="vendor/d3.min.js"></script>
 <script src="data/seed.js"></script>
@@ -107,13 +107,10 @@
   --color-ok:#93B07E;--color-bad:#D2715F;--color-warn:#D9A55A;
   --cds-text-secondary:#A89E89;--cds-chart-grid:rgba(233,224,203,0.08);--cds-chart-axis:rgba(233,224,203,0.28);--cds-chart-reference:#C2A46A;--cds-chart-muted:#6F685D;
   --cds-surface-popover:#1E2A30;--cds-border:#465248;--cds-shadow-popover:0 8px 24px rgba(0,0,0,.5);--hd-gold:#B8924A;color:var(--color-fg)}
-.hd-bg{position:sticky;top:0;height:100vh;margin-bottom:-100vh;z-index:0;pointer-events:none;overflow:hidden;background:#1B2A30}
-.hd-bg canvas,.hd-knight canvas{display:block}
 .hd-wrap{position:relative;z-index:1;padding:var(--cds-pad-lg) var(--cds-pad-lg) var(--cds-pad-xl)}
 .hd-glass,.hd-card,.hd-tab,.hd-hero{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .hd-glass{background:color-mix(in srgb,var(--color-panel) 72%,transparent);border:1px solid color-mix(in srgb,var(--color-border-line) 70%,transparent);border-radius:calc(var(--cds-radius) * 2);padding:var(--cds-pad-lg) var(--cds-pad-xl)}
 .hd-summit{position:relative;display:flex;flex-direction:column;gap:var(--cds-gap-sm);margin-bottom:-44px;z-index:2}
-.hd-knight{order:2;position:relative;overflow:hidden;height:clamp(360px,56vh,560px);cursor:pointer;user-select:none;-webkit-user-select:none}
 
 .hd-summit-card{order:1;align-self:stretch;max-width:none}
 .hd-summit-pct{font-family:var(--font-anthropic-serif);font-weight:400;font-size:calc(var(--cds-font-size-title) * 2.4);line-height:1;font-variant-numeric:tabular-nums;margin-top:4px}
@@ -334,7 +331,6 @@
 .hd-in[aria-invalid="true"]{border-color:var(--color-bad) !important;box-shadow:0 0 0 1px var(--color-bad),inset 0 2px 4px rgba(0,0,0,.55)}
 .hd-bar{box-shadow:inset 0 0 0 1px #77735A,inset 0 1px 3px rgba(0,0,0,.6) !important}
 .hd-recent td button:focus-visible,.hd-btn.ghost:focus-visible{outline:2px solid var(--hd-gold,#C4A15A);outline-offset:2px}
-.hd-knight:focus-visible{outline:2px solid var(--hd-gold,#C4A15A);outline-offset:-6px;border-radius:4px}
 .hd-msgs{display:contents}
 /* ---- The Forge (workouts) ---- */
 .hd-nav{flex-wrap:wrap}
@@ -342,9 +338,6 @@
 .cp-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cds-gap-sm);margin-top:var(--cds-gap-sm)}
 /* The Forge: bone background, rounded dark-brown boxes, gold for "go", sage for "done" (js/forge.js) */
 html.lk-forge,html.lk-forge body,html.lk-forge .hd-stage{background:#E3DAC9}
-html.lk-forge .hd-bg{visibility:hidden}
-html.lk-forge .hd-lantern{display:none}
-html.lk-forge .hd-stage::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#3B2A1E;z-index:90}
 html.fx-lock{overflow:hidden}
 .fx{--bone:#E3DAC9;--brown:#3B2A1E;--brown2:#4E3A2B;--ink:#2A1D14;--mut:#5A4936;--cream:#F3E9D8;--mutb:#C9B597;--gold:#E2B566;--sage:#A9C08A;--sageD:#5F7A48;--sageT:#46592F;
   color:var(--ink);font-family:var(--font-anthropic-sans);display:flex;flex-direction:column;gap:16px;width:100%;max-width:1080px;margin:0 auto}
@@ -573,17 +566,6 @@ html.fx-lock{overflow:hidden}
 @media (prefers-reduced-motion: reduce){
   .hd-card:hover,.hd-hero:hover,.hd-top:hover,.hd-glass:hover,.hd-group:hover,.hd-summit-hint:hover{transform:none !important}
 }
-/* lantern glow that follows the mouse (js/scene.js): small and bright in the open, swells wide and soft over a box */
-.hd-lantern{position:fixed;left:0;top:0;width:160px;height:160px;margin:-80px 0 0 -80px;pointer-events:none;z-index:50;opacity:0;mix-blend-mode:screen;transition:opacity .5s ease;will-change:transform}
-.hd-lantern.on{opacity:1}
-.hd-lantern-i{position:absolute;inset:0;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,205,140,.36) 0%,rgba(248,165,85,.2) 28%,rgba(215,125,60,.07) 52%,rgba(0,0,0,0) 70%);
-  transform:scale(.45);opacity:1;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .55s ease;will-change:transform,opacity}
-.hd-lantern.big .hd-lantern-i{transform:scale(1);opacity:.4}
-.hd-lantern.on .hd-lantern-i{animation:hd-lantern-flicker 3.2s ease-in-out infinite}
-@keyframes hd-lantern-flicker{0%,100%{filter:brightness(1)}45%{filter:brightness(1.05)}60%{filter:brightness(.95)}}
-@media (prefers-reduced-motion: reduce){.hd-lantern.on .hd-lantern-i{animation:none}.hd-lantern-i{transition:opacity .2s linear}}
-@media print{.hd-lantern{display:none}}
 </style>
 <link rel="stylesheet" href="css/app.css">
 
@@ -620,24 +602,24 @@ html.fx-lock{overflow:hidden}
 </nav>
 <div class="hd-wrap" role="main" id="main" tabindex="-1">
   <nav class="hd-nav" aria-label="Workout pages"><a class="hd-tab" href="#journey" data-page="journey" aria-current="page">The Journey<small>Progress</small></a><a class="hd-tab" href="#meals" data-page="meals">The Cauldron<small>Meals</small></a><a class="hd-tab" href="#forge" data-page="forge">The Forge<small>Training</small></a><a class="hd-tab" href="#camp" data-page="camp">The Camp<small>Sleep &amp; water</small></a></nav>
-  <section class="hd-summit" id="summit" data-embeddable aria-label="Sword in the stone progress">
-    <div class="hd-bg" data-draw="pxsky" data-source="summit" aria-hidden="true"></div>
-    <div class="hd-knight" data-draw="pxknight" data-source="summit" role="button" tabindex="0" aria-label="Painted knight by a campfire: at 0% he rests, then rises, walks to the stone and pulls the sword free at 100%. Press to make him heave."></div>
-    <div class="hd-glass hd-summit-card">
-      <div class="hd-eyebrow">The knight's journey · 200 lb</div>
-      <div class="hd-summit-pct"><span data-draw="s-pct" data-source="summit" data-field="summit_pct" data-row="0" class="dash-skeleton">—</span><small>%</small></div>
-      <div class="hd-k-sub">at <b data-draw="s-camp" data-source="summit" data-field="camp" data-row="0">—</b> · next: <b data-draw="s-next" data-source="summit" data-field="next_camp" data-row="0">—</b></div>
-      <div class="hd-summit-break">
-        <div>Weight <b><span data-draw="s-wpct" data-source="summit" data-field="weight_pct" data-row="0" class="dash-skeleton">—</span>%</b> · <span data-draw="s-lost" data-source="summit" data-field="weight_lost" data-row="0">—</span> of 30 lb</div>
-        <div>Workouts <b><span data-draw="s-spct" data-source="summit" data-field="sessions_pct" data-row="0" class="dash-skeleton">—</span>%</b> · <span data-draw="s-done" data-source="summit" data-field="sessions_done" data-row="0">—</span> of 156 sessions</div>
+  <section class="hd-card hd-prog" id="summit" data-embeddable aria-labelledby="prog-h">
+    <div class="hd-prog-top">
+      <div>
+        <div class="hd-eyebrow" id="prog-h">Overall progress · goal 200 lb</div>
+        <div class="hd-summit-pct"><span data-draw="s-pct" data-source="summit" data-field="summit_pct" data-row="0" class="dash-skeleton">—</span><small>%</small></div>
       </div>
-      <a class="hd-gleam" id="summit-gleam" href="#camp" hidden></a>
+      <div class="hd-k-sub hd-prog-at">Now: <b data-draw="s-camp" data-source="summit" data-field="camp" data-row="0">—</b><br>Next: <b data-draw="s-next" data-source="summit" data-field="next_camp" data-row="0">—</b></div>
     </div>
-    <p class="hd-summit-hint">0% he rests by the fire · he rises, walks to the stone and pulls · 100% the sword is drawn. Weight is 70%, workouts 30%.</p>
+    <div class="hd-prog-bar" data-draw="s-bar" data-source="summit" role="img" aria-label="Overall progress"><i></i></div>
+    <div class="hd-summit-break">
+      <div>Weight <b><span data-draw="s-wpct" data-source="summit" data-field="weight_pct" data-row="0" class="dash-skeleton">—</span>%</b> · <span data-draw="s-lost" data-source="summit" data-field="weight_lost" data-row="0">—</span> of 30 lb lost</div>
+      <div>Workouts <b><span data-draw="s-spct" data-source="summit" data-field="sessions_pct" data-row="0" class="dash-skeleton">—</span>%</b> · <span data-draw="s-done" data-source="summit" data-field="sessions_done" data-row="0">—</span> of 156 sessions</div>
+    </div>
+    <p class="hd-note">Weight lost counts for 70% of the score, workouts logged for 30%.</p>
   </section>
   <div class="hd-top" id="header">
     <div class="hd-eyebrow">Jan 1 – June 30, 2027</div>
-    <h1 class="hd-title">The Lighter Knight</h1>
+    <h1 class="hd-title">Workout progress</h1>
     <p class="hd-lede" id="takeaway">Goal: 200 lb by June 30, 2027, starting Jan 1 at 230, about 1.15 lb a week. Your 7-day average is <b data-draw="t-avg" data-source="kpis" data-field="avg_weight_7d" data-row="0" class="dash-skeleton">—</b> lb against an on-pace target of <b data-draw="t-pace" data-source="kpis" data-field="pace_weight" data-row="0" class="dash-skeleton">—</b> lb.</p>
     <div class="hd-actions hd-top-actions"><button type="button" class="hd-btn" id="jump-log">Log a day</button><a class="hd-btn ghost" href="#meals">Track food</a></div>
   </div>
@@ -982,7 +964,7 @@ html.fx-lock{overflow:hidden}
     </header>
     <div class="fx-grid">
       <div class="fx-col">
-        <section class="fx-quest" id="fx-quest" aria-label="Today's quest"></section>
+        <section class="fx-quest" id="fx-quest" aria-label="Today's workout"></section>
         <section class="fx-card fx-rings" id="fx-rings" aria-label="This week"></section>
         <section class="fx-stats" id="fx-stats" aria-label="Your numbers"></section>
       </div>
@@ -1006,7 +988,7 @@ html.fx-lock{overflow:hidden}
     <div class="hd-top">
       <div class="hd-eyebrow">Rest &amp; recovery</div>
       <h1 class="hd-title">The Camp</h1>
-      <p class="hd-lede">Sleep and water. Hit your sleep goal or your water goal and the knight's armour gleams; hit both and it shines.</p>
+      <p class="hd-lede">Sleep and water, each with a daily goal.</p>
       <div class="mp-daybar">
         <button type="button" class="hd-btn ghost" data-act="day-prev" aria-label="Previous day">‹</button>
         <input class="hd-in" type="date" id="cp-date" aria-label="Day">
@@ -1014,7 +996,7 @@ html.fx-lock{overflow:hidden}
         <button type="button" class="hd-btn ghost" data-act="day-today">Today</button>
       </div>
     </div>
-    <section class="hd-card cp-shine" id="cp-shine" aria-label="Armour shine" aria-live="polite"></section>
+    <section class="hd-card cp-shine" id="cp-shine" aria-label="Today's goals" aria-live="polite"></section>
     <div class="hd-grid">
       <section class="hd-card" id="cp-sleep" aria-label="Sleep"></section>
       <section class="hd-card" id="cp-water" aria-label="Water"></section>
@@ -1596,7 +1578,7 @@ dash.draw('run-chart', (el) => {
 });
 // Summit climb: 70% weight progress, 30% workouts (6 sessions a week x 26 weeks = 156)
 dash.calc('summit', {
-  title: 'Sword progress',
+  title: 'Overall progress',
   description: 'Overall progress: 70% from weight lost (7-day average, 230 to 200 lb) and 30% from lift and run sessions logged since Jan 1, 2027, out of 156 planned.',
   inputs: ['log', 'rolling'],
   fn: (log, rolling) => {
@@ -1614,7 +1596,7 @@ dash.calc('summit', {
     sessions = Math.min(156, sessions);
     const sessPct = sessions / 156 * 100;
     const pct = Math.round(0.7 * weightPct + 0.3 * sessPct);
-    const camps = [[0, 'Resting by the fire'], [25, 'On the march'], [50, 'Hands on the hilt'], [75, 'The blade is moving'], [100, 'Sword drawn']];
+    const camps = [[0, 'Getting started'], [25, 'A quarter of the way'], [50, 'Halfway there'], [75, 'Three quarters done'], [100, 'Goal reached']];
     let ci = 0;
     camps.forEach((c, i) => { if (pct >= c[0]) ci = i; });
     return [{
@@ -1624,7 +1606,7 @@ dash.calc('summit', {
       sessions_done: sessions,
       sessions_pct: Math.round(sessPct),
       camp: camps[ci][1],
-      next_camp: ci < 4 ? camps[ci + 1][1] + ' at ' + camps[ci + 1][0] + '%' : 'The sword is yours',
+      next_camp: ci < 4 ? camps[ci + 1][1] + ' at ' + camps[ci + 1][0] + '%' : 'You made it',
       pts_to_next: ci < 4 ? camps[ci + 1][0] - pct : 0
     }];
   }
@@ -1641,6 +1623,7 @@ window.hdSum = (f) => { const k = dash.data('summit'); return k.status === 'ok' 
     el.textContent = v == null ? '—' : fm(v);
   });
 });
+dash.draw('s-bar', (el) => { const v = hdSum('summit_pct'); el.firstElementChild.style.width = Math.max(0, Math.min(100, v || 0)) + '%'; el.setAttribute('aria-label', 'Overall progress ' + (v || 0) + '%'); });
 
 // Quick log form
 (function () {
@@ -1759,7 +1742,7 @@ dash.draw('recent-body', (el) => {
   });
 });
 </script>
-<script src="js/scene.js"></script>
+<script src="js/hover.js"></script>
 <script src="js/meals.js"></script>
 <script src="js/forge.js"></script>
 <script src="js/camp.js"></script>

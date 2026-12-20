@@ -1,11 +1,11 @@
 /*
- * forge.js — "The Forge" page (#forge): your workouts, in the bone + brown + sage "modern knight" style.
- * Overview: today's quest card (Begin the quest), this week's rings (lift / run / stretch), day streak,
- *   pounds lifted this week, records forged, a week strip, the latest record, today's exercises and a cool-down stretch.
+ * forge.js — "The Forge" page (#forge): your workouts, in the bone + brown + sage style.
+ * Overview: today's workout card (Start workout), this week's rings (lift / run / stretch), day streak,
+ *   pounds lifted this week, personal records, a week strip, the latest record, today's exercises and a cool-down stretch.
  * Focus mode (full screen): one exercise at a time with big weight and reps, set pills, a rest timer after each set,
- *   and "Strike! Set done". Run days get a run/walk interval timer instead.
+ *   and "Set done". Run days get a run/walk interval timer instead.
  * Plan: which weekday is lift, run or rest, and the exercises in Workout A and B (editable, under "Your plan & workouts").
- * "Finish & log" writes the lift or run into The Journey's day log, which moves the knight (30% of progress).
+ * "Finish & log" writes the lift or run into The Journey's day log, which counts toward overall progress (30%).
  * Saved in localStorage key lighter-knight.forge.v1 (same format as before, so old entries carry over).
  */
 (function () {
@@ -141,22 +141,22 @@
   function renderHead() {
     const k = kindOf(day), lk = loggedKinds(day), t = todayISO();
     $('fx-eyebrow').textContent = `${longDate(day)} · The Forge`;
-    $('fx-title').textContent = day === t ? (k === 'rest' ? 'Rest well, Sir Knight' : lk[k] ? 'Well fought, Sir Knight' : 'Ready, Sir Knight')
-      : day < t ? 'Looking back, Sir Knight' : 'Looking ahead, Sir Knight';
+    $('fx-title').textContent = day === t ? (k === 'rest' ? 'Rest and recover' : lk[k] ? 'Nice work today' : 'Ready to train')
+      : day < t ? 'Looking back' : 'Looking ahead';
   }
 
   function renderQuest() {
     const el = $('fx-quest'); if (!el) return;
     const k = kindOf(day), s = sess(day), lk = loggedKinds(day), t = todayISO();
     const logged = k !== 'rest' && lk[k];
-    const eyebrow = day === t ? "Today's quest" : day < t ? `Quest · ${shortDate(day)}` : `Coming up · ${shortDate(day)}`;
+    const eyebrow = day === t ? "Today's workout" : day < t ? `Workout · ${shortDate(day)}` : `Coming up · ${shortDate(day)}`;
     let title, meta, main = '', ab = '';
     if (k === 'lift') {
       const L = liftLetter(day), W = S.workouts[L];
       const total = W.ex.reduce((a, e) => a + e.sets, 0), done = W.ex.reduce((a, e) => a + nDone(s, e), 0);
       title = W.name;
       meta = `${W.ex.length} exercises · ${total} sets · ~${Math.max(10, Math.round(total * 10 / 3 / 5) * 5)} min` + (done ? ` · ${done} of ${total} sets done` : '');
-      main = `<button type="button" class="fx-btn fx-big" data-act="f-open">${done ? 'Continue the quest' : day === t ? 'Begin the quest' : 'Open this workout'}</button>`;
+      main = `<button type="button" class="fx-btn fx-big" data-act="f-open">${done ? 'Continue workout' : day === t ? 'Start workout' : 'Open this workout'}</button>`;
       ab = `<div class="fx-row" role="group" aria-label="Which workout">${['A', 'B'].map((x) => `<button type="button" class="fx-chip" data-act="ab" data-w="${x}" aria-pressed="${L === x}">${esc(S.workouts[x].name)}</button>`).join('')}</div>`;
     } else if (k === 'run') {
       const R = runFor(day), rd = ((s && s.run && s.run.rounds) || []).filter(Boolean).length;
@@ -170,7 +170,7 @@
     }
     if (logged) main = `<p class="fx-logged">✓ ${KIND[k]} logged to The Journey</p><div class="fx-row"><button type="button" class="fx-ghost" data-act="f-open">Review</button><button type="button" class="fx-ghost" data-act="unlog">Remove from log</button></div>`;
     const quick = (k !== 'rest' && !logged) ? `<button type="button" class="fx-link" data-act="log">Already done? Just log the ${k}</button>` : '';
-    el.innerHTML = `<p class="fx-qk"><span aria-hidden="true">⚔ </span>${eyebrow}</p>
+    el.innerHTML = `<p class="fx-qk">${eyebrow}</p>
       <h2 class="fx-qt">${esc(title)}</h2><p class="fx-qm">${esc(meta)}</p>
       ${main}${quick}
       <p class="fx-msg${MSG.bad ? ' bad' : ''}" id="fg-msg" role="status">${esc(MSG.text)}</p>
@@ -196,7 +196,7 @@
     const prs = wd.reduce((a, d) => a + prsOn(d).length, 0);
     el.innerHTML = `<div class="fx-stat"><b><span aria-hidden="true">🔥</span> ${streak()}</b><small>Day streak</small></div>
       <div class="fx-stat"><b>${fmtLb(lb)}</b><small>lb this week</small></div>
-      <div class="fx-stat"><b>${prs}</b><small>Records forged</small></div>`;
+      <div class="fx-stat"><b>${prs}</b><small>Personal records</small></div>`;
   }
 
   function renderWeek() {
@@ -213,9 +213,9 @@
   function renderRecord() {
     const el = $('fx-record'); if (!el) return;
     const p = latestPR(day);
-    if (!p) { el.innerHTML = `<div class="fx-pr none"><div class="fx-pr-i" aria-hidden="true">🛡</div><div><h2 class="fx-pr-h">No records yet</h2><p>Lift more than your best from an earlier session to forge one.</p></div></div>`; return; }
+    if (!p) { el.innerHTML = `<div class="fx-pr none"><div class="fx-pr-i" aria-hidden="true">🏆</div><div><h2 class="fx-pr-h">No records yet</h2><p>Lift more than your best from an earlier session to set one.</p></div></div>`; return; }
     const recent = (parse(day) - parse(p.d)) / 864e5 <= 7;
-    el.innerHTML = `<div class="fx-pr"><div class="fx-pr-i" aria-hidden="true">🛡</div><div><h2 class="fx-pr-h">${recent ? 'New record forged' : 'Latest record'}</h2>
+    el.innerHTML = `<div class="fx-pr"><div class="fx-pr-i" aria-hidden="true">🏆</div><div><h2 class="fx-pr-h">${recent ? 'New personal record' : 'Latest record'}</h2>
       <p>${esc(p.name)} · ${p.w} lb${p.r ? ' × ' + p.r : ''} (+${p.diff} lb)${recent ? '' : ' · ' + shortDate(p.d)}</p></div></div>`;
   }
 
@@ -354,10 +354,10 @@
     const nextIdx = W.ex.findIndex((x, j) => j !== F.i && !exDone(s, x));
     const logged = loggedKinds(day).lift;
     let main;
-    if (!curDone && !exDone(s, e)) main = `<button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-strike">Strike! Set ${F.set + 1} done · ${cur.r === '' ? '' : cur.r + ' '}${unit}</button>`;
+    if (!curDone && !exDone(s, e)) main = `<button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-strike">Set ${F.set + 1} done · ${cur.r === '' ? '' : cur.r + ' '}${unit}</button>`;
     else if (!allDone && nextIdx >= 0) main = `<button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-goto" data-i="${nextIdx}">Next: ${esc(W.ex[nextIdx].name)} ›</button>`;
-    else main = logged ? `<p class="fx-f-done">✓ Quest logged to The Journey</p><button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-close">Back to The Forge</button>`
-      : `<button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-finish">Finish &amp; log the quest</button>`;
+    else main = logged ? `<p class="fx-f-done">✓ Workout logged</p><button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-close">Back to The Forge</button>`
+      : `<button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-finish">Finish &amp; log workout</button>`;
     const bigNum = bw
       ? `<div class="fx-w"><button type="button" class="fx-pm" data-act="f-r" data-d="${timed ? -5 : -1}" aria-label="${timed ? '5 seconds less' : 'One rep less'}">−</button>
           <label class="fx-numwrap"><span class="hd-sr">${timed ? 'Seconds' : 'Reps'} for set ${F.set + 1}</span><input class="fx-num" id="fx-r" type="number" inputmode="numeric" min="0" max="999" step="1" value="${esc(cur.r)}"></label><span class="fx-unit">${unit}</span>
@@ -492,7 +492,7 @@
       const db = await lkUse('db');
       await db.doc('data/health/days/' + day).set(merged);
       ensure(day).logged = on; save();
-      MSG = {text: on ? 'Logged. The knight is one session closer to the sword.' : 'Removed from your log.', bad: false};
+      MSG = {text: on ? 'Logged. One session closer to your goal.' : 'Removed from your log.', bad: false};
       refresh(render); return true;
     } catch (e) { MSG = {text: 'That wasn’t saved. Try again.', bad: true}; refresh(render); return false; }
   }

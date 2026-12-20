@@ -1,6 +1,6 @@
 {
-  "name": "The Lighter Knight",
-  "short_name": "Lighter Knight",
+  "name": "Lighter",
+  "short_name": "Lighter",
   "description": "A daily life dashboard: today, planner, workouts, health, habits, money, goals and notes.",
   "start_url": "./",
   "scope": "./",

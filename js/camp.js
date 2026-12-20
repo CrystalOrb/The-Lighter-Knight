@@ -2,8 +2,7 @@
  * camp.js — "The Camp" page (#camp): sleep and water.
  * - Sleep: bedtime + wake time (hours worked out for you) and how rested you feel. Log it on the day you wake up.
  * - Water: quick buttons toward a daily goal.
- * - The armour gleam: hit today's sleep goal OR water goal and the knight's armour glows; hit both and it shines.
- *   Sets window.hdGleam (0, 1 or 2) for js/scene.js. Preview any level with ?gleam=0|1|2.
+ * - Today's goals card: shows whether the sleep and water goals were hit.
  * Saved in localStorage key lighter-knight.camp.v1.
  */
 (function () {
@@ -22,7 +21,7 @@
   let S;
   try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = fresh(); }
   S.goals = Object.assign(fresh().goals, S.goals || {});
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} gleam(); };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
   let day = todayISO();
   const rec = (d) => S.days[d] || {};
@@ -39,15 +38,6 @@
   const sleepOK = (d) => { const h = sleepH(d); return h != null && h >= S.goals.sleep - 1e-6; };
   const waterOK = (d) => (rec(d).water || 0) >= S.goals.water;
 
-  // ---- the gleam the scene reads ----
-  function gleam() {
-    const q = new URLSearchParams(location.search).get('gleam');
-    const t = todayISO();
-    const lvl = q != null && q !== '' ? Math.max(0, Math.min(2, +q || 0)) : (sleepOK(t) ? 1 : 0) + (waterOK(t) ? 1 : 0);
-    if (window.hdGleam !== lvl) { window.hdGleam = lvl; if (window.hdKnightKick) window.hdKnightKick(); }
-    const pill = $('summit-gleam');
-    if (pill) { pill.hidden = !lvl; pill.textContent = lvl === 2 ? '✦ Armour shining: sleep and water goals hit' : lvl ? `✦ Armour gleaming: ${sleepOK(t) ? 'sleep' : 'water'} goal hit` : ''; }
-  }
 
   // ---- rendering ----
   function render() {
@@ -57,11 +47,11 @@
   function renderShine() {
     const el = $('cp-shine'); if (!el) return;
     const s = sleepOK(day), w = waterOK(day), lvl = (s ? 1 : 0) + (w ? 1 : 0), isToday = day === todayISO();
-    const title = lvl === 2 ? 'Shining' : lvl ? 'Gleaming' : 'Dull';
+    const title = lvl === 2 ? 'Both goals hit' : lvl ? `${s ? 'Sleep' : 'Water'} goal hit` : (isToday ? 'Goals for today' : 'Goals not hit');
     el.className = 'hd-card cp-shine lvl' + lvl;
-    el.innerHTML = `<div class="cp-shine-row"><div class="cp-gem" aria-hidden="true">✦</div><div>
-        <h2 class="hd-h">Armour: ${title}</h2>
-        <p class="mp-sub">${isToday ? '' : `On ${esc(longDate(day))}. `}Hit your sleep goal or your water goal and the knight's armour gleams. Hit both and it shines.${isToday ? '' : ' The knight shows today.'}</p></div></div>
+    el.innerHTML = `<div class="cp-shine-row"><div class="cp-gem" aria-hidden="true">${lvl === 2 ? '✓' : lvl ? '½' : '○'}</div><div>
+        <h2 class="hd-h">${title}</h2>
+        <p class="mp-sub">${isToday ? 'Today' : `On ${esc(longDate(day))}`}: ${S.goals.sleep} hours of sleep and ${S.goals.water} oz of water.</p></div></div>
       <div class="cp-badges"><span class="cp-badge${s ? ' ok' : ''}">${s ? '✓' : '○'} Sleep ${S.goals.sleep} h</span><span class="cp-badge${w ? ' ok' : ''}">${w ? '✓' : '○'} Water ${S.goals.water} oz</span></div>`;
   }
   function renderSleep() {
@@ -96,14 +86,14 @@
     const col = (d) => {
       const h = hoursOf(rec(d)), w = rec(d).water || 0, lvl = (sleepOK(d) ? 1 : 0) + (waterOK(d) ? 1 : 0);
       return `<li${d === day ? ' class="sel"' : ''}><div class="cp-cols" aria-hidden="true"><i class="s" style="height:${(h || 0) / maxH * 100}%"></i><i class="w" style="height:${w / maxW * 100}%"></i></div>
-        <b>${DOW[parse(d).getDay()]}</b><small>${lvl === 2 ? '✦✦' : lvl ? '✦' : '·'}</small>
-        <span class="hd-sr">${DOW[parse(d).getDay()]}: sleep ${hm(h)}, water ${w} ounces${lvl ? ', armour ' + (lvl === 2 ? 'shining' : 'gleaming') : ''}</span></li>`;
+        <b>${DOW[parse(d).getDay()]}</b><small>${lvl === 2 ? '✓✓' : lvl ? '✓' : '·'}</small>
+        <span class="hd-sr">${DOW[parse(d).getDay()]}: sleep ${hm(h)}, water ${w} ounces${lvl ? ', ' + (lvl === 2 ? 'both goals hit' : 'one goal hit') : ''}</span></li>`;
     };
     const avg = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null);
     const hs = days.map((d) => hoursOf(rec(d))).filter((x) => x != null), ws = days.map((d) => rec(d).water).filter((x) => x);
     el.innerHTML = `<div class="mp-sec-h"><h2 class="hd-h">Last 7 days</h2><span class="mp-sub cp-key"><i class="s"></i>Sleep <i class="w"></i>Water</span></div>
       <ul class="cp-chart">${days.map(col).join('')}</ul>
-      <p class="mp-sub">Average sleep ${hm(avg(hs))} · average water ${ws.length ? Math.round(avg(ws)) + ' oz' : '—'} · ✦ = armour gleamed that day</p>`;
+      <p class="mp-sub">Average sleep ${hm(avg(hs))} · average water ${ws.length ? Math.round(avg(ws)) + ' oz' : '—'} · ✓ = a goal hit that day</p>`;
   }
   function renderGoals() {
     const el = $('cp-goals'); if (!el) return;
@@ -135,9 +125,6 @@
 
   function start() {
     const page = $('camp-page');
-    gleam();
-    // a new day resets the gleam: check again when the app comes back to the front
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) gleam(); });
     if (!page) return;
     page.addEventListener('click', onClick);
     page.addEventListener('change', onChange);
@@ -149,7 +136,7 @@
     goals: () => S.goals,
     sleep: (d) => sleepH(d || todayISO()),
     addWater: (oz, d) => { const r = ensure(d || todayISO()); r.water = Math.max(0, (r.water || 0) + oz); save(); render(); return r.water; },
-    refreshGleam: () => gleam()
+    refresh: () => render()
   };
   window.lighterKnight = Object.assign(window.lighterKnight || {}, {
     exportCamp: () => JSON.stringify(S, null, 2),

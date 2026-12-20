@@ -257,7 +257,7 @@
     const others = [...page.children].filter((c) => c !== ovEl && !c.contains(ovEl));
     let n = ovEl.parentElement;
     while (n && n !== page) { [...n.parentElement.children].forEach((c) => { if (c !== n) others.push(c); }); n = n.parentElement; }
-    document.querySelectorAll('.hd-nav, .hd-knight').forEach((x) => others.push(x));
+    document.querySelectorAll('.hd-nav, .ap-side, .ap-top, .ap-bar').forEach((x) => others.push(x));
     others.forEach((x) => { if (on) x.setAttribute('inert', ''); else x.removeAttribute('inert'); });
   }
   function trapTab(e) {

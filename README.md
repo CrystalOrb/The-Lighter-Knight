@@ -1,4 +1,4 @@
-# The Lighter Knight
+# Lighter
 
 Your daily life dashboard: today, planner, workouts, health, habits, money, goals and notes.
 
@@ -15,11 +15,11 @@ Entries you save are kept in that browser on that device. Use **Backup & setting
 - **Money**: spending by category against a budget, monthly bills, and a list of what you spent.
 - **Goals & journal**: goals broken into steps, and a short daily journal with a mood.
 - **Notes**: quick notes with search and pins.
-- **Workout** (the original Lighter Knight), with four pages:
-  - **The Journey**: your progress, the knight's story, charts and the Log a day form.
+- **Workout**, with four pages:
+  - **The Journey**: your overall progress, charts and the Log a day form.
   - **The Cauldron**: food log, meal prep batches and grocery list.
   - **The Forge**: your weekly workouts, lifts with sets and weights, the run/walk plan and stretches.
-  - **The Camp**: sleep and water. Hit either goal and the knight's armour gleams; hit both and it shines.
+  - **The Camp**: sleep and water, each with a daily goal.
 
 ## On your iPhone
 Open the app's GitHub Pages address in **Safari**, tap **Share**, then **Add to Home Screen**. It opens full-screen with its
@@ -33,4 +33,4 @@ own icon and works without internet. The home-screen app keeps its own entries, 
 3. Start with something like:
    > Read CLAUDE.md, open index.html in a browser to see it, then help me turn this into an app I can install on my phone.
 
-`CLAUDE.md` tells Claude Code everything about the project — your goals, targets, the knight story and the look — so it picks up where we left off.
+`CLAUDE.md` tells Claude Code everything about the project — your goals, targets and the look — so it picks up where we left off.

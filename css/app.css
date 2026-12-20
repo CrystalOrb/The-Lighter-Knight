@@ -69,15 +69,16 @@ html,body{background:#E3DAC9}
 .ap .hd-wrap:not(.in-workout)>.hd-nav{display:none !important}
 @media (max-width:560px){.ap .hd-nav .hd-tab{font-size:13px !important;padding:6px 2px !important}.ap .hd-nav .hd-tab small{font-size:11px}}
 
-/* The Journey: the knight scene becomes a rounded picture card */
-.ap .hd-summit{border-radius:24px;overflow:hidden;isolation:isolate;margin:0 0 0;background:#1B2A30;box-shadow:0 12px 28px rgba(59,42,30,.3)}
-.ap .hd-summit>.hd-bg{position:absolute;inset:0;height:auto;margin:0;z-index:0;border-radius:inherit}
-.ap .hd-knight{z-index:1}
-.ap .hd-summit .hd-glass{background-color:rgba(46,32,24,.72) !important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:18px !important}
-.ap .hd-summit-hint{background:rgba(46,32,24,.72);color:#E4D6BE}
-.ap .hd-gleam{color:#FFE7A8}
-@media (min-width:760px){.ap .hd-summit-card{left:16px;top:16px}.ap .hd-summit-hint{left:16px;top:220px}}
-@media (max-width:759px){.ap .hd-summit{padding:12px 12px 0}.ap .hd-summit-card{margin:0}}
+/* The Journey: overall progress card */
+.ap .hd-prog{background-image:linear-gradient(150deg,#4A3424,#2E2018) !important;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.hd-prog-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px 24px;flex-wrap:wrap}
+.hd-prog .hd-summit-pct{font-size:56px;line-height:1;margin-top:6px}
+.hd-prog-at{font-size:14px;line-height:1.6;text-align:right;margin:0}
+.hd-prog-at b{color:#F3E9D8}
+.hd-prog-bar{height:14px;border-radius:999px;background:#5A4433;overflow:hidden}
+.hd-prog-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#D49A3E,#F0C877);transition:width .6s ease}
+.hd-prog .hd-summit-break{flex-direction:row;flex-wrap:wrap;gap:6px 24px;margin:0;font-size:14px}
+@media (max-width:560px){.hd-prog-at{text-align:left}.hd-prog .hd-summit-pct{font-size:48px}}
 .ap .hd-wrap>*{max-width:1080px;width:100%;margin-left:auto;margin-right:auto;box-sizing:border-box}
 
 /* The Cauldron and The Camp */
@@ -100,8 +101,6 @@ html,body{background:#E3DAC9}
 .ap .cp-flask{background:#2E2018;border-color:#C9B597}
 .ap .mp-daybar .hd-btn[data-act="day-prev"],.ap .mp-daybar .hd-btn[data-act="day-next"]{font-variant:normal}
 
-/* the old mouse lantern is gone in this look */
-.hd-lantern{display:none !important}
 
 /* ---------- the shell: sidebar on computers ---------- */
 .ap{min-height:100vh;display:grid;grid-template-columns:252px minmax(0,1fr);align-items:start}

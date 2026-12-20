@@ -55,7 +55,6 @@
     st.S.days[d] = Object.assign({}, rec(d), vals, {src: src || 'Apple Health', at: Date.now()});
     st.save();
     try { await LK.logDay(d, {steps: vals.steps != null ? Math.round(vals.steps) : null, active_cal: vals.active != null ? Math.round(vals.active) : null, weight_lb: vals.weight != null ? vals.weight : null}, {keep: ['weight_lb']}); } catch (e) {}
-    if (LK.camp && LK.camp.refreshGleam) LK.camp.refreshGleam();
     lastMsg = `Saved for ${d === today() ? 'today' : fmt(d)}: ` + keys.map((k) => { const f = F.find((x) => x.k === k); return f ? `${f.label.toLowerCase()} ${f.fmt(vals[k])}` : ''; }).filter(Boolean).join(', ') + '.';
     return {d, keys};
   }
