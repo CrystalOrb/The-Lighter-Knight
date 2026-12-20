@@ -1,6 +1,6 @@
 /*
  * today.js — the Today home screen (#today): one glance at the whole day, pulled from the other tabs.
- * Workout (from the Workout tab), schedule and to-dos (Planner), habits, health (Apple Watch sync), water,
+ * Workout (from the Workout tab), schedule and to-dos (Planner), the big Habits box (js/habits.js), health (Apple Watch sync), water,
  * money this month, the journal mood and the top goal. Tapping things here changes them in their own tab too.
  * Nothing is stored by this file itself.
  */
@@ -32,12 +32,6 @@
     const left = tk.filter((x) => !x.done).length;
     const hol = P.holidays ? P.holidays() : [];
     return card('td-plan', 'Today’s plan', 'planner', 'Planner', `${hol.length ? `<p class="td-hol">${hol.map((h) => esc(h.name) + (h.fed ? ' · federal holiday' : '')).join(' · ')}</p>` : ''}<p class="fx-sub td-count">${ev.length} event${ev.length === 1 ? '' : 's'} · ${left} to-do${left === 1 ? '' : 's'} left</p>` + body);
-  }
-  function habits() {
-    const H = LK.habits; if (!H) return '';
-    const list = H.list(), done = list.filter((h) => h.done).length;
-    return card('td-habits', 'Habits', 'habits', 'Habits', `<p class="fx-sub td-count">${done} of ${list.length} done</p>
-      <div class="td-habits">${list.map((h) => `<button type="button" class="td-hab" data-act="habit" data-id="${h.id}" aria-pressed="${h.done}"><span class="hb-ic" aria-hidden="true">${esc(h.icon)}</span><span>${esc(h.name)}</span><span class="td-tick" aria-hidden="true">${h.done ? '✓' : ''}</span></button>`).join('') || '<p class="fx-sub">No habits yet.</p>'}</div>`);
   }
   function health() {
     const L = LK.health; if (!L) return '';
@@ -139,19 +133,19 @@
     LK.keep(page, () => {
       hero();
       const n = cols(), g = $('td-grid');
-      const W = workout(), Pl = plan(), Wa = water(), Ha = habits(), He = health(), M = moneyCard(), J = journal(), N = notes();
+      const W = workout(), Pl = plan(), Wa = water(), He = health(), M = moneyCard(), J = journal(), N = notes();
       const col = (...x) => `<div class="td-col">${x.join('')}</div>`;
       g.classList.toggle('c3', n === 3);
-      g.innerHTML = n === 3 ? col(W, Pl) + col(Ha, He) + col(Wa, M, J, N) : col(W, Pl, Wa) + col(Ha, He, M, J, N);
+      g.innerHTML = n === 3 ? col(W, Pl) + col(He, Wa) + col(M, J, N) : col(W, Pl, Wa) + col(He, M, J, N);
       LK.glassFill(g);
     });
+    if (LK.habits && LK.habits.render) LK.habits.render();
   }
 
   function onClick(e) {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const a = b.dataset.act;
-    if (a === 'habit') { LK.habits.toggle(b.dataset.id); render(); }
-    else if (a === 'water') { const v = LK.camp.addWater(+b.dataset.oz); LK.toast(`Water: ${v} oz`); render(); }
+    if (a === 'water') { const v = LK.camp.addWater(+b.dataset.oz); LK.toast(`Water: ${v} oz`); render(); }
     else if (a === 'water-reset') { LK.camp.resetWater(); render(); const u = document.querySelector('#td-water [data-act="water-undo"]'); if (u) u.focus(); }
     else if (a === 'water-undo') { LK.camp.undoReset(); render(); const r = document.querySelector('#td-water [data-act="water-reset"]'); if (r) r.focus(); }
     else if (a === 'mood') { LK.goals.setMood(+b.dataset.m); render(); }

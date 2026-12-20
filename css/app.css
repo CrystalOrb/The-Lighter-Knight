@@ -455,3 +455,25 @@ html.fx-lock .hd-stage::after{content:"";position:fixed;left:0;right:0;top:0;hei
   .td-hero::before{background:linear-gradient(90deg,rgba(242,236,224,.9) 0%,rgba(242,236,224,.82) 62%,rgba(242,236,224,.3) 100%)}
   .td-hero[data-ph="night"]::before{background:linear-gradient(90deg,rgba(24,22,26,.74) 0%,rgba(24,22,26,.66) 62%,rgba(24,22,26,.25) 100%)}
 }
+
+/* ---------- Today: the big Habits box (was the Habits tab) ---------- */
+#hb-box{scroll-margin-top:96px}
+.hb-big .fx-h{margin-bottom:8px}
+.hb-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:18px 28px}
+.hb-h3{margin:0;font-family:var(--font-anthropic-serif);font-size:18px;font-weight:700;color:#F3E9D8}
+.hb-now .hb-ring p{line-height:1.4}
+.hb-now .hb-ring b{color:#F3E9D8}
+.hb-editor{margin-top:16px;padding-top:14px;border-top:1px solid rgba(243,233,216,.16);display:flex;flex-direction:column;gap:10px}
+@media (min-width:900px){
+  .hb-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .hb-wk{border-left:1px solid rgba(243,233,216,.14);padding-left:28px}
+}
+@media (min-width:1100px){
+  .hb-cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  .hb-now .hb-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){
+  .hb-row{grid-template-columns:minmax(64px,1.25fr) repeat(7,minmax(0,1fr));gap:3px}
+  .hb-row>span:first-child{font-size:12.5px}
+  .hb-cell{aspect-ratio:auto;height:36px;min-height:0;border-radius:9px}
+}
