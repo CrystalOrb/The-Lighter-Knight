@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121A1D">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="A personal health dashboard with a knight who draws his sword as you reach your goal.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lighter Knight">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>The Lighter Knight</title>
+<link rel="stylesheet" href="css/tokens.css">
+<script src="vendor/d3.min.js"></script>
+<script src="data/seed.js"></script>
+<script src="js/dash-shim.js"></script>
+</head>
+<body>
+<div id="dash-root">
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.hd-wrap{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.t-weight{--acc:#B5683F;--acc2:#7A7266}
+.t-steps{--acc:#6F8A5B;--acc2:#7A7266}
+.t-calories{--acc:#C2A46A;--acc2:#7A7266}
+.t-macros{--acc:#8A7397;--acc2:#7A7266}
+.t-training{--acc:#7A8794;--acc2:#7A7266}
+.hd-tint{background:color-mix(in srgb,color-mix(in srgb,var(--acc) 13%,var(--color-panel)) 86%,transparent)}
+
+.hd-top{display:flex;flex-direction:column;gap:var(--cds-gap-xs);background:color-mix(in srgb,var(--color-panel) 72%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--color-border-line) 70%,transparent);border-radius:calc(var(--cds-radius) * 2);padding:var(--cds-pad-lg) var(--cds-pad-xl)}
+.hd-eyebrow{font-size:var(--cds-font-size-caption);letter-spacing:.12em;text-transform:uppercase;color:var(--color-fg-muted)}
+.hd-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:calc(var(--cds-font-size-title) * 1.35);line-height:1.1;margin:0}
+.hd-lede{margin:var(--cds-gap-xs) 0 0;color:var(--color-fg-muted);font-size:var(--cds-font-size-body);line-height:1.55;max-width:60ch}
+.hd-lede b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium);font-variant-numeric:tabular-nums}
+
+.hd-tabs{display:flex;gap:var(--cds-gap-sm);overflow-x:auto;padding:2px}
+.hd-tab{appearance:none;display:inline-flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--color-panel) 80%,transparent);border:1px solid var(--color-border-line);border-radius:999px;padding:8px 16px;font:inherit;font-size:var(--cds-font-size-body);color:var(--color-fg-muted);cursor:pointer;white-space:nowrap}
+.hd-tab i{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.hd-tab[aria-selected="true"]{color:var(--color-fg);border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--color-panel));font-weight:var(--cds-font-weight-medium)}
+.hd-tab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.hd-tab{transition:background var(--cds-dur-slow) var(--cds-ease-out),border-color var(--cds-dur-slow) var(--cds-ease-out)}}
+
+.hd-panel{display:flex;flex-direction:column;gap:var(--cds-gap-md)}
+.hd-hero{border:1px solid color-mix(in srgb,var(--acc) 40%,var(--color-border-line));border-radius:calc(var(--cds-radius) * 2);padding:var(--cds-pad-xl);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:var(--cds-gap-lg);align-items:center}
+.hd-hero-head{display:flex;gap:var(--cds-gap-md);align-items:flex-start}
+.hd-icon{flex:none;width:44px;height:44px;border-radius:12px;background:var(--acc);display:grid;place-items:center}
+.hd-icon svg{width:24px;height:24px;stroke:#15130F;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hd-hero h2{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0;line-height:1.15}
+.hd-hero p{margin:4px 0 0;color:var(--color-fg-muted);font-size:var(--cds-font-size-body);line-height:1.5}
+.hd-big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:calc(var(--cds-font-size-title) * 1.6);line-height:1;font-variant-numeric:tabular-nums;color:var(--color-fg)}
+.hd-big small{font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body);color:var(--color-fg-muted);margin-left:6px}
+
+.hd-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--cds-gap-md)}
+.hd-card{background:color-mix(in srgb,var(--color-panel) 84%,transparent);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.hd-kpis .hd-card{border-top:3px solid var(--acc)}
+.hd-target{border-style:dashed;background:color-mix(in srgb,var(--acc) 8%,var(--color-panel))}
+.hd-kpis .hd-target{border-top:3px dashed var(--acc)}
+.hd-k-label{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.hd-k-val{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;margin-top:var(--cds-gap-xs)}
+.hd-k-sub{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-xs);font-variant-numeric:tabular-nums}
+.hd-good{color:var(--color-ok)}.hd-bad{color:var(--color-bad)}
+.hd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:var(--cds-gap-md)}
+.hd-h{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.hd-sub{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-sm)}
+.hd-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0;line-height:1.5}
+
+/* journey track */
+.hd-track{position:relative;min-height:70px}
+/* ring */
+.hd-ringwrap{display:flex;align-items:center;gap:var(--cds-gap-lg);flex-wrap:wrap}
+.hd-ring{width:132px;height:132px;flex:none;position:relative}
+/* bars */
+.hd-bars{display:flex;flex-direction:column;gap:var(--cds-gap-md)}
+.hd-barrow{display:grid;grid-template-columns:72px 1fr auto;gap:var(--cds-gap-sm);align-items:center;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.hd-barrow b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium);font-variant-numeric:tabular-nums;font-size:var(--cds-font-size-body)}
+.hd-bar{position:relative;height:12px;border-radius:999px;background:color-mix(in srgb,var(--acc) 15%,var(--color-bg))}
+.hd-bar .f{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--acc)}
+.hd-bar .f2{background:var(--acc2)}
+.hd-bar .tk{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--color-fg);opacity:.55;border-radius:1px}
+/* macro split */
+.hd-split{display:flex;height:14px;border-radius:999px;overflow:hidden;margin:var(--cds-gap-sm) 0}
+.hd-split span{display:block;height:100%}
+.hd-goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:var(--cds-gap-md)}
+.hd-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.m-p{background:var(--acc)}
+.m-c{background:color-mix(in srgb,var(--acc) 60%,var(--color-bg))}
+.m-f{background:color-mix(in srgb,var(--acc) 55%,var(--color-fg))}
+/* week dots */
+.hd-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--cds-gap-sm);min-height:72px}
+.hd-day{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.hd-day .c{width:min(44px,100%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-caption);border:1.5px dashed var(--color-border-line);color:var(--color-fg-muted)}
+.hd-day .c.lift{background:var(--acc);border:0;color:#15130F}
+.hd-day .c.run{background:color-mix(in srgb,var(--acc) 30%,var(--color-panel));border:1.5px solid var(--acc);color:var(--color-fg)}
+.hd-day .c.both{background:linear-gradient(135deg,var(--acc) 50%,color-mix(in srgb,var(--acc) 30%,var(--color-panel)) 50%);border:0;color:#15130F}
+.hd-day .c.rest{border:1.5px solid var(--color-border-line)}
+
+/* summit climb + 3D background */
+#dash-root{--dash-gutter:0}
+.hd-stage{position:relative;isolation:isolate;background:#121A1D;
+  --color-bg:#121A1D;--color-panel:#18222A;--color-fg:#E6E1CC;--color-fg-muted:#9FAAA0;--color-border-line:#33433F;
+  --color-ok:#93B07E;--color-bad:#D2715F;--color-warn:#D9A55A;
+  --cds-text-secondary:#A89E89;--cds-chart-grid:rgba(233,224,203,0.08);--cds-chart-axis:rgba(233,224,203,0.28);--cds-chart-reference:#C2A46A;--cds-chart-muted:#6F685D;
+  --cds-surface-popover:#1E2A30;--cds-border:#465248;--cds-shadow-popover:0 8px 24px rgba(0,0,0,.5);--hd-gold:#B8924A;color:var(--color-fg)}
+.hd-bg{position:sticky;top:0;height:100vh;margin-bottom:-100vh;z-index:0;pointer-events:none;overflow:hidden;background:#1B2A30}
+.hd-bg canvas,.hd-knight canvas{display:block}
+.hd-wrap{position:relative;z-index:1;padding:var(--cds-pad-lg) var(--cds-pad-lg) var(--cds-pad-xl)}
+.hd-glass,.hd-card,.hd-tab,.hd-hero{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hd-glass{background:color-mix(in srgb,var(--color-panel) 72%,transparent);border:1px solid color-mix(in srgb,var(--color-border-line) 70%,transparent);border-radius:calc(var(--cds-radius) * 2);padding:var(--cds-pad-lg) var(--cds-pad-xl)}
+.hd-summit{position:relative;display:flex;flex-direction:column;gap:var(--cds-gap-sm);margin-bottom:-44px;z-index:2}
+.hd-knight{order:2;position:relative;overflow:hidden;height:clamp(360px,56vh,560px);cursor:pointer;user-select:none;-webkit-user-select:none}
+
+.hd-summit-card{order:1;align-self:stretch;max-width:none}
+.hd-summit-pct{font-family:var(--font-anthropic-serif);font-weight:400;font-size:calc(var(--cds-font-size-title) * 2.4);line-height:1;font-variant-numeric:tabular-nums;margin-top:4px}
+.hd-summit-pct small{font-size:.45em;color:var(--color-fg-muted);margin-left:2px}
+.hd-summit-break{display:flex;flex-direction:column;gap:4px;margin-top:var(--cds-gap-sm);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.hd-summit-break b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.hd-summit-hint{order:3;align-self:center;margin:-36px 0 0;position:relative;z-index:3;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);background:color-mix(in srgb,var(--color-panel) 65%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:4px 12px;border-radius:999px;display:none}
+@media (min-width:760px){
+  .hd-summit-card{position:absolute;left:0;top:0;z-index:3;max-width:360px}
+  .hd-summit-hint{display:block;position:absolute;left:0;top:204px;bottom:auto;margin:0;max-width:336px;border-radius:12px;line-height:1.45;padding:6px 12px}
+}
+.hd-top{position:relative;z-index:1}
+/* dark fantasy accents */
+.hd-stage{--cds-radius:4px}
+.hd-title{text-shadow:0 2px 0 #0B0E10, 0 0 18px rgba(240,160,64,.25)}
+.hd-card,.hd-glass,.hd-top{border-color:color-mix(in srgb,var(--hd-gold) 30%,var(--color-border-line))}
+.hd-title{letter-spacing:.01em;text-shadow:0 2px 18px rgba(214,150,70,.25)}
+.hd-eyebrow{color:var(--hd-gold)}
+.hd-log{border-top-color:var(--hd-gold)}
+.hd-in{background:color-mix(in srgb,var(--color-bg) 70%,transparent)}
+.hd-btn{background:linear-gradient(180deg,#D9B66A,#A9853F);color:#15130F}
+/* quick log */
+.hd-log{border-top:3px solid var(--color-fg)}
+.hd-log-top{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--cds-gap-md);flex-wrap:wrap;margin-bottom:var(--cds-gap-md)}
+.hd-log-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:var(--cds-gap-md)}
+.hd-group{border-radius:var(--cds-radius);padding:var(--cds-pad-md);background:color-mix(in srgb,var(--acc) 10%,var(--color-panel));border:1px solid color-mix(in srgb,var(--acc) 30%,var(--color-border-line));display:flex;flex-direction:column;gap:var(--cds-gap-sm)}
+.hd-group-h{font-size:var(--cds-font-size-caption);letter-spacing:.08em;text-transform:uppercase;color:var(--color-fg-muted);display:flex;align-items:center;gap:6px}
+.hd-group-h i{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.hd-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cds-gap-sm)}
+.hd-field{display:flex;flex-direction:column;gap:3px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);min-width:0}
+.hd-field.wide{grid-column:1/-1}
+.hd-in{font:inherit;font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums;color:var(--color-fg);background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:8px 10px;width:100%;box-sizing:border-box;min-width:0}
+.hd-in:focus-visible{outline:2px solid var(--acc,var(--color-fg));outline-offset:1px;border-color:transparent}
+.hd-in.big{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-title);padding:6px 10px}
+.hd-chips{display:flex;gap:6px;flex-wrap:wrap}
+.hd-chip{appearance:none;font:inherit;font-size:var(--cds-font-size-body);padding:7px 14px;border-radius:999px;border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg-muted);cursor:pointer}
+.hd-chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#15130F}
+.hd-chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hd-actions{display:flex;align-items:center;gap:var(--cds-gap-md);flex-wrap:wrap;margin-top:var(--cds-gap-md)}
+.hd-btn{appearance:none;font:inherit;font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);padding:10px 22px;border-radius:999px;border:0;background:var(--color-fg);color:var(--color-bg);cursor:pointer}
+.hd-btn:disabled{opacity:.5;cursor:default}
+.hd-btn.ghost{background:transparent;color:var(--color-fg-muted);border:1px solid var(--color-border-line);font-weight:400}
+.hd-btn:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.hd-msg{font-size:var(--cds-font-size-caption)}
+.hd-msg.ok{color:var(--color-ok)}.hd-msg.bad{color:var(--color-bad)}
+.hd-recent td button{appearance:none;font:inherit;font-size:var(--cds-font-size-caption);background:none;border:1px solid var(--color-border-line);border-radius:999px;padding:3px 10px;color:var(--color-fg-muted);cursor:pointer;margin-left:4px}
+.hd-recent td button.danger{color:var(--color-bad);border-color:var(--color-bad)}
+@media (prefers-reduced-motion:no-preference){.hd-chip,.hd-btn{transition:background var(--cds-dur-slow) var(--cds-ease-out)}}
+.hd-chart{position:relative;min-height:240px;width:100%}
+.hd-chart svg{display:block;overflow:visible}
+.hd-chart .tick text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
+.hd-chart .domain{stroke:var(--cds-chart-axis)}
+.hd-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:var(--cds-pad-sm);font-size:var(--cds-font-size-caption);white-space:nowrap;font-variant-numeric:tabular-nums;z-index:2}
+.hd-tip .t{color:var(--cds-text-secondary);margin-bottom:2px}
+.hd-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:var(--cds-gap-sm)}
+.hd-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.hd-sw-line{height:3px;vertical-align:3px;border-radius:2px}
+.hd-sw-ref{height:0;border-top:2px dashed var(--cds-chart-reference);vertical-align:3px}
+.hd-table{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums}
+.hd-table th,.hd-table td{text-align:right;padding:var(--cds-pad-xs) var(--cds-pad-sm);border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.hd-table th:first-child,.hd-table td:first-child{text-align:left}
+.hd-table th{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.hd-err{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);padding:var(--cds-pad-md) 0}
+
+/* ---- medieval frames ---- */
+.hd-card,.hd-hero,.hd-top,.hd-glass{
+  border:3px double color-mix(in srgb,var(--hd-gold) 70%,transparent) !important;
+  border-radius:3px !important;
+  background-image:
+    radial-gradient(ellipse at 50% 0%,rgba(201,162,74,.07),transparent 60%),
+    repeating-linear-gradient(45deg,rgba(255,255,255,.012) 0 2px,rgba(0,0,0,.03) 2px 4px);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.65),inset 0 0 28px rgba(0,0,0,.5),0 5px 0 rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.35);
+}
+.hd-card,.hd-hero,.hd-top{position:relative}
+@media (max-width:759px){.hd-summit-card{position:relative}}
+.hd-card::before,.hd-hero::before,.hd-top::before,.hd-glass::before{
+  content:"";position:absolute;inset:4px;pointer-events:none;z-index:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg transform='translate%280%2C0%29' fill='none' stroke='%23C9A24A' stroke-linecap='round'%3E%3Cpath d='M2 26V9Q2 2 9 2H26' stroke-width='1.6'/%3E%3Cpath d='M6 26V11Q6 6 11 6H26' stroke-width='0.8' opacity='.7'/%3E%3Cpath d='M12 9l3 3-3 3-3-3z' fill='%23C9A24A' stroke='none'/%3E%3Ccircle cx='2' cy='26' r='1.4' fill='%23C9A24A' stroke='none'/%3E%3Ccircle cx='26' cy='2' r='1.4' fill='%23C9A24A' stroke='none'/%3E%3C/g%3E%3C/svg%3E") top left/24px 24px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg transform='translate%2828%2C0%29 scale%28-1%2C1%29' fill='none' stroke='%23C9A24A' stroke-linecap='round'%3E%3Cpath d='M2 26V9Q2 2 9 2H26' stroke-width='1.6'/%3E%3Cpath d='M6 26V11Q6 6 11 6H26' stroke-width='0.8' opacity='.7'/%3E%3Cpath d='M12 9l3 3-3 3-3-3z' fill='%23C9A24A' stroke='none'/%3E%3Ccircle cx='2' cy='26' r='1.4' fill='%23C9A24A' stroke='none'/%3E%3Ccircle cx='26' cy='2' r='1.4' fill='%23C9A24A' stroke='none'/%3E%3C/g%3E%3C/svg%3E") top right/24px 24px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg transform='translate%280%2C28%29 scale%281%2C-1%29' fill='none' stroke='%23C9A24A' stroke-linecap='round'%3E%3Cpath d='M2 26V9Q2 2 9 2H26' stroke-width='1.6'/%3E%3Cpath d='M6 26V11Q6 6 11 6H26' stroke-width='0.8' opacity='.7'/%3E%3Cpath d='M12 9l3 3-3 3-3-3z' fill='%23C9A24A' stroke='none'/%3E%3Ccircle cx='2' cy='26' r='1.4' fill='%23C9A24A' stroke='none'/%3E%3Ccircle cx='26' cy='2' r='1.4' fill='%23C9A24A' stroke='none'/%3E%3C/g%3E%3C/svg%3E") bottom left/24px 24px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg transform='translate%2828%2C28%29 scale%28-1%2C-1%29' fill='none' stroke='%23C9A24A' stroke-linecap='round'%3E%3Cpath d='M2 26V9Q2 2 9 2H26' stroke-width='1.6'/%3E%3Cpath d='M6 26V11Q6 6 11 6H26' stroke-width='0.8' opacity='.7'/%3E%3Cpath d='M12 9l3 3-3 3-3-3z' fill='%23C9A24A' stroke='none'/%3E%3Ccircle cx='2' cy='26' r='1.4' fill='%23C9A24A' stroke='none'/%3E%3Ccircle cx='26' cy='2' r='1.4' fill='%23C9A24A' stroke='none'/%3E%3C/g%3E%3C/svg%3E") bottom right/24px 24px no-repeat;
+}
+.hd-card>*,.hd-hero>*,.hd-top>*,.hd-glass>*{position:relative;z-index:1}
+.hd-kpis .hd-card{border-top:3px double var(--acc) !important}
+.hd-target{background-color:color-mix(in srgb,var(--acc) 9%,var(--color-panel)) !important}
+/* headings: engraved small caps */
+.hd-h{font-family:var(--font-anthropic-serif);font-weight:400;font-variant:small-caps;letter-spacing:.06em;font-size:calc(var(--cds-font-size-heading) * 1.1);color:color-mix(in srgb,var(--color-fg) 85%,var(--hd-gold))}
+.hd-h::before{content:"\2726";color:var(--hd-gold);font-size:.7em;margin-right:.5em;vertical-align:.12em}
+.hd-k-label,.hd-group-h,.hd-table th{font-family:var(--font-anthropic-serif);font-variant:small-caps;letter-spacing:.08em;text-transform:none;color:color-mix(in srgb,var(--color-fg-muted) 75%,var(--hd-gold))}
+.hd-sub{font-style:italic}
+.hd-title{font-variant:small-caps;letter-spacing:.04em}
+/* tabs as banners */
+.hd-tab{border-radius:2px 2px 0 0 !important;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);padding:8px 18px 16px !important;border:1px solid color-mix(in srgb,var(--hd-gold) 40%,transparent) !important;font-family:var(--font-anthropic-serif);font-variant:small-caps;letter-spacing:.06em}
+.hd-tab[aria-selected="true"]{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 45%,var(--color-panel)),color-mix(in srgb,var(--acc) 18%,var(--color-panel))) !important}
+/* shield icons */
+.hd-icon{border-radius:0 !important;clip-path:polygon(0 0,100% 0,100% 58%,50% 100%,0 58%);height:50px !important;background:linear-gradient(180deg,var(--acc),color-mix(in srgb,var(--acc) 60%,#000)) !important}
+.hd-icon svg{margin-top:-6px}
+/* groups in the log form: inset plaques */
+.hd-group{border-radius:2px !important;border:1px solid color-mix(in srgb,var(--hd-gold) 35%,transparent) !important;box-shadow:inset 0 2px 10px rgba(0,0,0,.45)}
+.hd-in{border-radius:2px !important;border-color:color-mix(in srgb,var(--hd-gold) 30%,var(--color-border-line)) !important;box-shadow:inset 0 2px 4px rgba(0,0,0,.55)}
+/* buttons: forged gold */
+.hd-btn{background:linear-gradient(180deg,#E2C276,#A9853F) !important;color:#1A140A !important;border-radius:3px !important;border:1px solid #5A4518 !important;box-shadow:inset 0 1px 0 rgba(255,240,200,.45),inset 0 -2px 0 rgba(0,0,0,.25),0 3px 0 #3A2C10;font-family:var(--font-anthropic-serif);font-variant:small-caps;letter-spacing:.08em}
+.hd-btn.ghost{background:transparent !important;color:var(--color-fg-muted) !important;box-shadow:none}
+.hd-chip{border-radius:2px !important;font-family:var(--font-anthropic-serif);font-variant:small-caps;letter-spacing:.05em}
+.hd-bar{border-radius:1px !important;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+.hd-bar .f{border-radius:1px !important}
+.hd-table td{border-bottom-color:color-mix(in srgb,var(--hd-gold) 18%,var(--color-border-line))}
+
+
+/* ---- design review fixes ---- */
+.hd-k-label,.hd-group-h,.hd-table th{font-size:14px !important;letter-spacing:.05em !important}
+.hd-tabs{flex-wrap:wrap;overflow:visible}
+.hd-tab{min-height:44px}
+.hd-chip{min-height:44px;padding-inline:16px}
+.hd-in{min-height:44px}
+.hd-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.hd-hint{font-weight:400;color:color-mix(in srgb,var(--color-fg-muted) 80%,var(--hd-gold));font-size:12px;white-space:nowrap}
+.hd-field>span{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.hd-top-actions{margin-top:var(--cds-gap-md)}
+.hd-recent td button{border-radius:2px !important;min-height:36px;padding:6px 12px !important;font-family:var(--font-anthropic-serif);font-variant:small-caps;letter-spacing:.05em}
+.hd-more{margin-top:var(--cds-gap-md)}
+.mp-daybar .hd-btn[data-act="day-prev"],.mp-daybar .hd-btn[data-act="day-next"]{font-size:24px;line-height:1;font-variant:normal}
+.mp-row-btns button{min-height:40px}
+.mp-x{width:44px;height:44px}
+@media (max-width:640px){
+  .hd-recent thead{display:none}
+  .hd-recent,.hd-recent tbody{display:block}
+  .hd-recent tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--hd-gold) 18%,var(--color-border-line))}
+  .hd-recent td{display:flex;justify-content:space-between;gap:8px;border:0 !important;padding:3px 0 !important;text-align:left !important;white-space:normal}
+  .hd-recent td::before{content:attr(data-l);color:var(--color-fg-muted);font-size:13px}
+  .hd-recent td:first-child{grid-column:1/-1;font-weight:var(--cds-font-weight-medium);font-size:15px}
+  .hd-recent td:first-child::before{content:none}
+  .hd-recent td.hd-row-act{grid-column:1/-1;justify-content:flex-end;gap:8px;padding-top:6px !important}
+  .hd-recent td.hd-row-act::before{content:none}
+  .hd-recent td button{min-height:44px;min-width:72px;margin:0 !important}
+  #recent-card>div{overflow:visible !important}
+}
+
+/* ---- page switch ---- */
+.hd-nav{display:flex;justify-content:flex-end;gap:var(--cds-gap-sm);position:relative;z-index:4;margin-bottom:calc(var(--cds-gap-lg) * -0.5)}
+.hd-nav .hd-tab{text-decoration:none;font-size:calc(var(--cds-font-size-body) * 1.08)}
+.hd-nav .hd-tab[aria-current="page"]{color:var(--color-fg);background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 45%,var(--color-panel)),color-mix(in srgb,var(--acc) 18%,var(--color-panel))) !important;font-weight:var(--cds-font-weight-medium)}
+.hd-wrap.show-meals>:not(.hd-nav):not(#meals-page){display:none !important}
+.hd-link{color:var(--hd-gold);text-underline-offset:3px}
+/* ---- the cauldron (meal prep & food) ---- */
+.mp-page{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.mp-page .hd-in{font-size:16px}
+.mp-daybar{display:flex;gap:var(--cds-gap-sm);align-items:center;flex-wrap:wrap;margin-top:var(--cds-gap-md)}
+.mp-daybar .hd-in{width:auto;min-width:160px}
+.mp-daybar .hd-btn{min-width:44px;min-height:44px;padding:8px 14px}
+.mp-sec-h{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--cds-gap-md);flex-wrap:wrap;margin-bottom:var(--cds-gap-md)}
+.mp-sec-h .hd-h{margin:0}
+.mp-left{font-weight:400;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.mp-page .hd-barrow{grid-template-columns:72px minmax(0,1fr) minmax(120px,auto)}
+.mp-page .hd-barrow b{text-align:right}
+.mp-meals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:var(--cds-gap-md)}
+.mp-meal{display:flex;flex-direction:column;gap:var(--cds-gap-sm)}
+.mp-meal-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mp-meal-h .hd-h{margin:0}
+.mp-sub{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.mp-items,.mp-foodlist,.mp-checks,.mp-ings,.mp-ing-edit{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.mp-items li,.mp-foodlist li,.mp-checks li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--hd-gold) 15%,var(--color-border-line))}
+.mp-items li>div,.mp-foodlist li>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mp-items b,.mp-foodlist b{font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-body)}
+.mp-items small,.mp-foodlist small,.mp-checks small,.mp-ings small,.mp-opt small{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.mp-empty{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);font-style:italic;margin:4px 0}
+.mp-items li.mp-empty{border:0}
+.mp-add{align-self:flex-start;margin-top:auto}
+.mp-x{appearance:none;flex:none;width:36px;height:36px;border-radius:2px;border:1px solid var(--color-border-line);background:transparent;color:var(--color-fg-muted);font-size:20px;line-height:1;cursor:pointer}
+.mp-x:hover{color:var(--color-bad);border-color:var(--color-bad)}
+.mp-x:focus-visible,.mp-opt:focus-visible,.mp-row-btns button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mp-templates{display:flex;gap:var(--cds-gap-sm);flex-wrap:wrap;align-items:center;margin-bottom:var(--cds-gap-md)}
+.mp-batches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--cds-gap-md)}
+.mp-batch{border:1px solid color-mix(in srgb,var(--hd-gold) 35%,transparent);background:color-mix(in srgb,var(--acc) 7%,var(--color-bg));border-radius:2px;padding:var(--cds-pad-md);display:flex;flex-direction:column;gap:6px;box-shadow:inset 0 2px 10px rgba(0,0,0,.35)}
+.mp-batch-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.mp-batch h3{margin:0;font-family:var(--font-anthropic-serif);font-weight:400;font-size:calc(var(--cds-font-size-heading) * 1.15)}
+.mp-badge{flex:none;font-size:var(--cds-font-size-caption);padding:2px 8px;border-radius:2px;border:1px solid var(--color-border-line);color:var(--color-fg-muted);font-family:var(--font-anthropic-serif);font-variant:small-caps;letter-spacing:.05em}
+.mp-badge.done{border-color:var(--color-ok);color:var(--color-ok)}
+.mp-badge.plan{border-color:var(--hd-gold);color:var(--hd-gold)}
+.mp-portions{font-size:var(--cds-font-size-body);color:var(--color-fg-muted)}
+.mp-portions b{color:var(--color-fg);font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums}
+.mp-macro{font-size:var(--cds-font-size-caption);color:var(--color-fg);font-variant-numeric:tabular-nums;margin:0}
+.mp-macro small{color:var(--color-fg-muted)}
+.mp-batch details{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.mp-batch summary{cursor:pointer;padding:4px 0}
+.mp-ings li{padding:2px 0;color:var(--color-fg)}
+.mp-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.mp-page .hd-btn{min-height:40px;padding:8px 16px}
+.mp-page .hd-btn.danger,.mp-row-btns button.danger{color:var(--color-bad) !important;border-color:var(--color-bad) !important}
+.mp-check{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:var(--cds-font-size-body);min-height:32px}
+.mp-check input{width:20px;height:20px;accent-color:var(--hd-gold);flex:none}
+.mp-check input:checked+span{text-decoration:line-through;color:var(--color-fg-muted)}
+.mp-inline{display:flex;gap:var(--cds-gap-sm);margin-top:var(--cds-gap-md)}
+.mp-search{margin:var(--cds-gap-md) 0 var(--cds-gap-xs)}
+.mp-food-form{display:flex;flex-direction:column;gap:var(--cds-gap-sm);padding:var(--cds-pad-md);border:1px solid color-mix(in srgb,var(--hd-gold) 30%,transparent);border-radius:2px;box-shadow:inset 0 2px 10px rgba(0,0,0,.35)}
+.mp-ff-wide{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--cds-gap-sm)}
+.mp-ff-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:var(--cds-gap-sm)}
+.mp-food-form .hd-actions{margin-top:0}
+.mp-foodlist{max-height:440px;overflow:auto}
+.mp-row-btns{display:flex;gap:4px;flex:none}
+.mp-row-btns button{appearance:none;font:inherit;font-size:var(--cds-font-size-caption);background:none;border:1px solid var(--color-border-line);border-radius:2px;padding:6px 10px;color:var(--color-fg-muted);cursor:pointer;min-height:32px}
+.mp-ov{position:fixed;inset:0;z-index:50;background:rgba(4,8,10,.72);display:grid;place-items:center;padding:16px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.mp-dlg{width:min(100%,580px);max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:var(--cds-gap-md);background-color:var(--color-panel) !important}
+.mp-dlg-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mp-dlg-top .hd-h{margin:0}
+.mp-tabs{margin:0}
+.mp-pick{display:flex;flex-direction:column;gap:6px;max-height:min(46vh,380px);overflow:auto;padding:2px}
+.mp-opt{appearance:none;text-align:left;font:inherit;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:2px;border:1px solid var(--color-border-line);background:color-mix(in srgb,var(--color-bg) 70%,transparent);color:var(--color-fg);cursor:pointer}
+.mp-opt b{font-weight:var(--cds-font-weight-medium)}
+.mp-opt[aria-pressed="true"]{border-color:var(--hd-gold);background:color-mix(in srgb,var(--hd-gold) 18%,var(--color-panel))}
+.mp-dlg-foot{display:flex;gap:var(--cds-gap-md);align-items:flex-end}
+.mp-dlg-foot .hd-field{width:120px}
+.mp-dlg .hd-msg{margin:0;min-height:1em}
+.mp-ing-h{margin:4px 0 0;font-weight:400}
+.mp-ing-edit li{display:grid;grid-template-columns:minmax(0,1fr) 84px auto 36px;gap:6px;align-items:center;padding:4px 0}
+@media (max-width:520px){.mp-page .hd-barrow{grid-template-columns:56px minmax(0,1fr) auto;gap:6px}.mp-left{display:block}}
+@media (max-width:520px){.mp-ing-edit li{grid-template-columns:minmax(0,1fr) 72px 36px}.mp-ing-edit li .mp-sub{display:none}.mp-ff-wide{grid-template-columns:minmax(0,1fr)}}
+/* accessibility review fixes (Dec 2026) */
+.hd-sr{position:absolute !important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.hd-in{border-color:#7E7A5E !important}
+.hd-in[aria-invalid="true"]{border-color:var(--color-bad) !important;box-shadow:0 0 0 1px var(--color-bad),inset 0 2px 4px rgba(0,0,0,.55)}
+.hd-bar{box-shadow:inset 0 0 0 1px #77735A,inset 0 1px 3px rgba(0,0,0,.6) !important}
+.hd-recent td button:focus-visible,.hd-btn.ghost:focus-visible{outline:2px solid var(--hd-gold,#C4A15A);outline-offset:2px}
+.hd-knight:focus-visible{outline:2px solid var(--hd-gold,#C4A15A);outline-offset:-6px;border-radius:4px}
+.hd-msgs{display:contents}
+/* backup card + home-screen app (Dec 2026) */
+.bk-restore{cursor:pointer;position:relative}
+.bk-restore:focus-within{outline:2px solid var(--hd-gold,#C4A15A);outline-offset:2px}
+@media (display-mode: standalone){
+  .hd-wrap{padding-top:max(var(--cds-pad-lg),env(safe-area-inset-top));padding-left:max(var(--cds-pad-lg),env(safe-area-inset-left));padding-right:max(var(--cds-pad-lg),env(safe-area-inset-right));padding-bottom:max(var(--cds-pad-xl),env(safe-area-inset-bottom))}
+}
+/* boxes swell a little under the mouse and settle back when it leaves (mouse/trackpad only) */
+.hd-stage{overflow-x:clip}
+@media (hover:hover) and (pointer:fine){
+  .hd-card,.hd-hero,.hd-top,.hd-glass,.hd-group,.hd-summit-hint{transition:transform .4s cubic-bezier(.2,.9,.25,1.15),box-shadow .4s ease,border-color .4s ease}
+  .hd-card:not(.mp-dlg):hover:not(:has(.hd-group:hover,.hd-card:hover)),.hd-hero:hover,.hd-top:hover,.hd-glass:hover,.hd-summit-hint:hover{
+    transform:scale(var(--hs,1.035));z-index:4;box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px color-mix(in srgb,var(--hd-gold) 45%,transparent),0 0 26px color-mix(in srgb,var(--hd-gold) 18%,transparent)}
+  .hd-group:hover{transform:scale(var(--hs,1.08));z-index:4;box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 18px color-mix(in srgb,var(--acc) 30%,transparent),inset 0 2px 10px rgba(0,0,0,.45);border-color:color-mix(in srgb,var(--acc) 70%,transparent) !important}
+  .hd-group{position:relative}
+}
+@media (prefers-reduced-motion: reduce){
+  .hd-card:hover,.hd-hero:hover,.hd-top:hover,.hd-glass:hover,.hd-group:hover,.hd-summit-hint:hover{transform:none !important}
+}
+/* lantern glow that follows the mouse (js/scene.js): small and bright in the open, swells wide and soft over a box */
+.hd-lantern{position:fixed;left:0;top:0;width:160px;height:160px;margin:-80px 0 0 -80px;pointer-events:none;z-index:50;opacity:0;mix-blend-mode:screen;transition:opacity .5s ease;will-change:transform}
+.hd-lantern.on{opacity:1}
+.hd-lantern-i{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,205,140,.36) 0%,rgba(248,165,85,.2) 28%,rgba(215,125,60,.07) 52%,rgba(0,0,0,0) 70%);
+  transform:scale(.45);opacity:1;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .55s ease;will-change:transform,opacity}
+.hd-lantern.big .hd-lantern-i{transform:scale(1);opacity:.4}
+.hd-lantern.on .hd-lantern-i{animation:hd-lantern-flicker 3.2s ease-in-out infinite}
+@keyframes hd-lantern-flicker{0%,100%{filter:brightness(1)}45%{filter:brightness(1.05)}60%{filter:brightness(.95)}}
+@media (prefers-reduced-motion: reduce){.hd-lantern.on .hd-lantern-i{animation:none}.hd-lantern-i{transition:opacity .2s linear}}
+@media print{.hd-lantern{display:none}}
+</style>
+
+<div class="hd-stage">
+<div class="hd-bg" data-draw="pxsky" data-source="summit" aria-hidden="true"></div>
+<div class="hd-wrap" role="main">
+  <nav class="hd-nav" aria-label="Pages"><a class="hd-tab t-weight" href="#journey" data-page="journey" aria-current="page">The Journey</a><a class="hd-tab t-calories" href="#meals" data-page="meals">The Cauldron</a></nav>
+  <section class="hd-summit" id="summit" data-embeddable aria-label="Sword in the stone progress">
+    <div class="hd-knight" data-draw="pxknight" data-source="summit" role="button" tabindex="0" aria-label="Painted knight by a campfire: at 0% he rests, then rises, walks to the stone and pulls the sword free at 100%. Press to make him heave."></div>
+    <div class="hd-glass hd-summit-card">
+      <div class="hd-eyebrow">The knight's journey · 200 lb</div>
+      <div class="hd-summit-pct"><span data-draw="s-pct" data-source="summit" data-field="summit_pct" data-row="0" class="dash-skeleton">—</span><small>%</small></div>
+      <div class="hd-k-sub">at <b data-draw="s-camp" data-source="summit" data-field="camp" data-row="0">—</b> · next: <b data-draw="s-next" data-source="summit" data-field="next_camp" data-row="0">—</b></div>
+      <div class="hd-summit-break">
+        <div>Weight <b><span data-draw="s-wpct" data-source="summit" data-field="weight_pct" data-row="0" class="dash-skeleton">—</span>%</b> · <span data-draw="s-lost" data-source="summit" data-field="weight_lost" data-row="0">—</span> of 30 lb</div>
+        <div>Workouts <b><span data-draw="s-spct" data-source="summit" data-field="sessions_pct" data-row="0" class="dash-skeleton">—</span>%</b> · <span data-draw="s-done" data-source="summit" data-field="sessions_done" data-row="0">—</span> of 156 sessions</div>
+      </div>
+    </div>
+    <p class="hd-summit-hint">0% he rests by the fire · he rises, walks to the stone and pulls · 100% the sword is drawn. Weight is 70%, workouts 30%.</p>
+  </section>
+  <div class="hd-top" id="header">
+    <div class="hd-eyebrow">Jan 1 – June 30, 2027</div>
+    <h1 class="hd-title">The Lighter Knight</h1>
+    <p class="hd-lede" id="takeaway">Goal: 200 lb by June 30, 2027, starting Jan 1 at 230, about 1.15 lb a week. Your 7-day average is <b data-draw="t-avg" data-source="kpis" data-field="avg_weight_7d" data-row="0" class="dash-skeleton">—</b> lb against an on-pace target of <b data-draw="t-pace" data-source="kpis" data-field="pace_weight" data-row="0" class="dash-skeleton">—</b> lb.</p>
+    <div class="hd-actions hd-top-actions"><button type="button" class="hd-btn" id="jump-log">Log a day</button><a class="hd-btn ghost" href="#meals">Track food</a></div>
+  </div>
+
+
+  <div class="hd-tabs" role="tablist" aria-label="Dashboard sections">
+    <button class="hd-tab t-weight" role="tab" data-tab="weight" aria-selected="true" aria-controls="weight"><i></i>Weight</button>
+    <button class="hd-tab t-steps" role="tab" data-tab="steps" aria-selected="false" aria-controls="steps" tabindex="-1"><i></i>Steps</button>
+    <button class="hd-tab t-calories" role="tab" data-tab="calories" aria-selected="false" aria-controls="calories" tabindex="-1"><i></i>Calories</button>
+    <button class="hd-tab t-macros" role="tab" data-tab="macros" aria-selected="false" aria-controls="macros" tabindex="-1"><i></i>Macros</button>
+    <button class="hd-tab t-training" role="tab" data-tab="training" aria-selected="false" aria-controls="training" tabindex="-1"><i></i>Training</button>
+  </div>
+
+  <!-- WEIGHT · clay -->
+  <section class="hd-panel t-weight" id="weight" role="tabpanel" aria-label="Weight">
+    <section class="hd-hero hd-tint" id="weight-hero" data-embeddable>
+      <div>
+        <div class="hd-hero-head">
+          <div class="hd-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="4"/><path d="M8.5 10a3.5 3.5 0 0 1 7 0"/><path d="M12 10l1.5-2"/></svg></div>
+          <div><h2>The journey to 200</h2><p>Every pound off the 7-day average moves the marker.</p></div>
+        </div>
+        <div style="margin-top:var(--cds-gap-lg)" class="hd-big"><span data-draw="h-togo" data-source="kpis" data-field="to_go_lb" data-row="0" class="dash-skeleton">—</span><small>lb to go</small></div>
+      </div>
+      <div class="hd-track" data-draw="weight-track" data-source="kpis" role="img" aria-label="Progress from 230 lb to 200 lb"></div>
+    </section>
+    <div class="hd-kpis">
+      <div class="hd-card" id="kpi-weight" data-embeddable>
+        <div class="hd-k-label">Weight, 7-day average</div>
+        <div class="hd-k-val"><span data-draw="k-avg" data-source="kpis" data-field="avg_weight_7d" data-row="0" class="dash-skeleton">—</span> lb</div>
+        <div class="hd-k-sub"><span data-draw="k-chg" data-source="kpis" data-field="change_vs_prior_7d" data-row="0" class="dash-skeleton">—</span> lb vs prior 7 days</div>
+      </div>
+      <div class="hd-card" id="kpi-pace" data-embeddable>
+        <div class="hd-k-label">Vs goal pace</div>
+        <div class="hd-k-val"><span data-draw="k-vspace" data-source="kpis" data-field="vs_pace_lb" data-row="0" class="dash-skeleton">—</span> lb</div>
+        <div class="hd-k-sub">on-pace target <span data-draw="k-pace" data-source="kpis" data-field="pace_weight" data-row="0" class="dash-skeleton">—</span> lb · minus is ahead</div>
+      </div>
+      <div class="hd-card" id="kpi-togo" data-embeddable>
+        <div class="hd-k-label">To go to 200 lb</div>
+        <div class="hd-k-val"><span data-draw="k-togo" data-source="kpis" data-field="to_go_lb" data-row="0" class="dash-skeleton">—</span> lb</div>
+        <div class="hd-k-sub"><span data-draw="k-pct" data-source="kpis" data-field="pct_to_goal" data-row="0" class="dash-skeleton">—</span>% of 30 lb done</div>
+      </div>
+      <div class="hd-card hd-target" id="kpi-rate">
+        <div class="hd-k-label">Goal pace</div>
+        <div class="hd-k-val">1.15 lb</div>
+        <div class="hd-k-sub">per week · about 5 lb a month</div>
+      </div>
+    </div>
+    <section class="hd-card" id="weight-card" data-embeddable>
+      <h2 class="hd-h">Weight vs goal pace</h2>
+      <p class="hd-sub">Plan runs Jan 1 to June 30, 2027</p>
+      <div class="hd-legend"><span><i class="hd-sw" style="background:var(--cds-chart-muted);border-radius:50%"></i>Daily weigh-in</span><span><i class="hd-sw hd-sw-line" style="background:var(--acc)"></i>7-day average</span><span><i class="hd-sw hd-sw-ref"></i>Goal pace, 230 → 200 lb</span></div>
+      <div class="hd-chart" data-draw="weight" data-source="log rolling"></div>
+    </section>
+  </section>
+
+  <!-- STEPS · sage -->
+  <section class="hd-panel t-steps" id="steps" role="tabpanel" aria-label="Steps" hidden>
+    <section class="hd-hero hd-tint" id="steps-hero" data-embeddable>
+      <div class="hd-hero-head">
+        <div class="hd-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5c1.7 0 2.5 2 2.5 4.5S8.7 12 7.5 12 5 10.5 5 8s.3-4.5 2-4.5z"/><path d="M5.5 14.5h3.5v1.5a1.75 1.75 0 0 1-3.5 0z"/><path d="M17 8c1.7 0 2 2 2 4.5S17.5 16.5 16.5 16.5 14.5 15 14.5 12.5 15.3 8 17 8z"/><path d="M14.8 19h3.5v.8a1.75 1.75 0 0 1-3.5 0z"/></svg></div>
+        <div><h2>Keep moving</h2><p>15,500 steps a day. Run days usually get you there on their own.</p></div>
+      </div>
+      <div class="hd-ringwrap">
+        <div class="hd-ring" data-draw="steps-ring" data-source="kpis" role="img" aria-label="7-day average steps against the 15,500 target"></div>
+        <div>
+          <div class="hd-big"><span data-draw="h-steps" data-source="kpis" data-field="avg_steps_7d" data-row="0" class="dash-skeleton">—</span></div>
+          <div class="hd-k-sub">average steps a day, last 7 days</div>
+        </div>
+      </div>
+    </section>
+    <div class="hd-kpis">
+      <div class="hd-card hd-target" id="kpi-steps-target">
+        <div class="hd-k-label">Daily target</div>
+        <div class="hd-k-val">15,500</div>
+        <div class="hd-k-sub">steps a day</div>
+      </div>
+      <div class="hd-card" id="kpi-steps" data-embeddable>
+        <div class="hd-k-label">Steps, last 7 days</div>
+        <div class="hd-k-val"><span data-draw="k-steps" data-source="kpis" data-field="avg_steps_7d" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="hd-k-sub">daily average</div>
+      </div>
+      <div class="hd-card" id="kpi-steps-met" data-embeddable>
+        <div class="hd-k-label">Days at target</div>
+        <div class="hd-k-val"><span data-draw="k-stepsmet" data-source="kpis" data-field="steps_days_met_7d" data-row="0" class="dash-skeleton">—</span> of <span data-draw="k-stepsdays" data-source="kpis" data-field="steps_days_logged_7d" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="hd-k-sub">logged days in the last 7</div>
+      </div>
+    </div>
+    <section class="hd-card" id="steps-card" data-embeddable>
+      <h2 class="hd-h">Daily steps</h2>
+      <p class="hd-sub">Apple Watch steps, with the 15,500 target</p>
+      <div class="hd-chart" data-draw="steps-chart" data-source="log"></div>
+    </section>
+  </section>
+
+  <!-- CALORIES · ochre -->
+  <section class="hd-panel t-calories" id="calories" role="tabpanel" aria-label="Calories" hidden>
+    <section class="hd-hero hd-tint" id="cal-hero" data-embeddable>
+      <div class="hd-hero-head">
+        <div class="hd-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.5 1.2-4 2.5-5.5.3 1.8 1 2.8 2 3.3C11 8.5 11.5 5.5 12 3z"/></svg></div>
+        <div><h2>Fuel in, fire out</h2><p>Eat about 2,200 and burn about 2,775 for a 575-a-day deficit.</p></div>
+      </div>
+      <div class="hd-bars">
+        <div class="hd-barrow"><span>Eaten</span><div class="hd-bar" data-draw="bar-eat" data-source="kpis"></div><b><span data-draw="h-eat" data-source="kpis" data-field="avg_eaten_7d" data-row="0" class="dash-skeleton">—</span></b></div>
+        <div class="hd-barrow"><span>Burned</span><div class="hd-bar" data-draw="bar-burn" data-source="kpis"></div><b><span data-draw="h-burn" data-source="kpis" data-field="avg_burned_7d" data-row="0" class="dash-skeleton">—</span></b></div>
+        <p class="hd-note">7-day daily averages. Ticks mark the 2,200 and 2,775 targets.</p>
+      </div>
+    </section>
+    <div class="hd-kpis">
+      <div class="hd-card hd-target" id="kpi-cal-target">
+        <div class="hd-k-label">Daily targets</div>
+        <div class="hd-k-val">2,200 in</div>
+        <div class="hd-k-sub">about 2,775 burned · 575 a day deficit</div>
+      </div>
+      <div class="hd-card" id="kpi-eaten" data-embeddable>
+        <div class="hd-k-label">Eaten, last 7 days</div>
+        <div class="hd-k-val"><span data-draw="k-eat" data-source="kpis" data-field="avg_eaten_7d" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="hd-k-sub">calories a day</div>
+      </div>
+      <div class="hd-card" id="kpi-burned" data-embeddable>
+        <div class="hd-k-label">Burned, last 7 days</div>
+        <div class="hd-k-val"><span data-draw="k-burn" data-source="kpis" data-field="avg_burned_7d" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="hd-k-sub">Apple Watch total, a day</div>
+      </div>
+      <div class="hd-card" id="kpi-deficit" data-embeddable>
+        <div class="hd-k-label">Deficit, last 7 days</div>
+        <div class="hd-k-val"><span data-draw="k-def" data-source="kpis" data-field="avg_deficit_7d" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="hd-k-sub">burned minus eaten, a day</div>
+      </div>
+    </div>
+    <section class="hd-card" id="calories-card" data-embeddable>
+      <h2 class="hd-h">Calories eaten vs burned</h2>
+      <p class="hd-sub">Daily calories eaten against Apple Watch total calories burned</p>
+      <div class="hd-legend"><span><i class="hd-sw hd-sw-line" style="background:var(--acc)"></i>Eaten</span><span><i class="hd-sw hd-sw-line" style="background:var(--acc2)"></i>Burned (total)</span><span><i class="hd-sw hd-sw-ref"></i>2,200 intake target</span></div>
+      <div class="hd-chart" data-draw="cal-chart" data-source="log"></div>
+    </section>
+    <p class="hd-note">Targets assume you hold steady around 2,600 calories a day, so lifting, running and steps need to add about 175 more. Apple Watch burn estimates can run high, so the weight trend is the real check: if the 7-day average isn't dropping after 6–8 weeks, trim intake a little.</p>
+  </section>
+
+  <!-- MACROS · mauve -->
+  <section class="hd-panel t-macros" id="macros" role="tabpanel" aria-label="Macros" hidden>
+    <section class="hd-hero hd-tint" id="goal-macros" data-embeddable>
+      <div>
+        <div class="hd-hero-head">
+          <div class="hd-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3.5V7.5M20.5 12h-4"/></svg></div>
+          <div><h2>Your daily goal macros</h2><p>Every day, Jan 1 to June 30, 2027.</p></div>
+        </div>
+        <div class="hd-split" role="img" aria-label="Goal calories split: protein 33%, carbs 38%, fat 27%"><span class="m-p" style="width:33.5%"></span><span class="m-c" style="width:39.1%"></span><span class="m-f" style="width:27.4%"></span></div>
+        <div class="hd-goals">
+          <div><div class="hd-k-label">Calories</div><div class="hd-k-val">2,200</div></div>
+          <div><div class="hd-k-label"><i class="hd-dot m-p"></i>Protein</div><div class="hd-k-val">180 g</div><div class="hd-k-sub">720 cal · 33%</div></div>
+          <div><div class="hd-k-label"><i class="hd-dot m-c"></i>Carbs</div><div class="hd-k-val">210 g</div><div class="hd-k-sub">840 cal · 38%</div></div>
+          <div><div class="hd-k-label"><i class="hd-dot m-f"></i>Fat</div><div class="hd-k-val">65 g</div><div class="hd-k-sub">585 cal · 27%</div></div>
+          <div><div class="hd-k-label">Fiber</div><div class="hd-k-val">35 g</div><div class="hd-k-sub">counts within carbs</div></div>
+        </div>
+      </div>
+      <div class="hd-bars">
+        <div class="hd-barrow"><span>Protein</span><div class="hd-bar" data-draw="bar-prot" data-source="kpis"></div><b><span data-draw="h-prot" data-source="kpis" data-field="avg_protein_7d" data-row="0" class="dash-skeleton">—</span> g</b></div>
+        <div class="hd-barrow"><span>Carbs</span><div class="hd-bar" data-draw="bar-carb" data-source="kpis"></div><b><span data-draw="h-carb" data-source="kpis" data-field="avg_carbs_7d" data-row="0" class="dash-skeleton">—</span> g</b></div>
+        <div class="hd-barrow"><span>Fat</span><div class="hd-bar" data-draw="bar-fat" data-source="kpis"></div><b><span data-draw="h-fat" data-source="kpis" data-field="avg_fat_7d" data-row="0" class="dash-skeleton">—</span> g</b></div>
+        <div class="hd-barrow"><span>Fiber</span><div class="hd-bar" data-draw="bar-fiber" data-source="kpis"></div><b><span data-draw="h-fiber" data-source="kpis" data-field="avg_fiber_7d" data-row="0" class="dash-skeleton">—</span> g</b></div>
+        <p class="hd-note">7-day daily averages against goal (tick). Per meal, 4 a day: about 45 g protein, 50 g carbs, 15 g fat, 8–9 g fiber.</p>
+      </div>
+    </section>
+    <div class="hd-grid">
+      <section class="hd-card" id="protein-card" data-embeddable>
+        <h2 class="hd-h">Protein</h2>
+        <p class="hd-sub">Grams a day, target 180 g</p>
+        <div class="hd-chart" data-draw="prot-chart" data-source="log"></div>
+      </section>
+      <section class="hd-card" id="carbs-card" data-embeddable>
+        <h2 class="hd-h">Carbs</h2>
+        <p class="hd-sub">Grams a day, target 210 g</p>
+        <div class="hd-chart" data-draw="carb-chart" data-source="log"></div>
+      </section>
+      <section class="hd-card" id="fat-card" data-embeddable>
+        <h2 class="hd-h">Fat</h2>
+        <p class="hd-sub">Grams a day, target 65 g</p>
+        <div class="hd-chart" data-draw="fat-chart" data-source="log"></div>
+      </section>
+      <section class="hd-card" id="fiber-card" data-embeddable>
+        <h2 class="hd-h">Fiber</h2>
+        <p class="hd-sub">Grams a day, target 35 g</p>
+        <div class="hd-chart" data-draw="fiber-chart" data-source="log"></div>
+      </section>
+    </div>
+    <p class="hd-note">Protein, carbs and fat add up to about 2,150 calories, leaving about 50 for extras like sauces or a splash of milk. Put more carbs before and after lifts and runs. Add fiber gradually and drink more water as it goes up.</p>
+  </section>
+
+  <!-- TRAINING · slate -->
+  <section class="hd-panel t-training" id="training" role="tabpanel" aria-label="Training" hidden>
+    <section class="hd-hero hd-tint" id="training-hero" data-embeddable>
+      <div class="hd-hero-head">
+        <div class="hd-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><rect x="5" y="8" width="3" height="8" rx="1"/><rect x="16" y="8" width="3" height="8" rx="1"/><path d="M3 10v4M21 10v4"/></svg></div>
+        <div><h2>Lift 3, run 3, rest 1</h2><p>Your last 7 days. L is a lift, R is a run.</p></div>
+      </div>
+      <div class="hd-week" data-draw="week-dots" data-source="log" role="img" aria-label="Workouts over the last 7 days"></div>
+    </section>
+    <div class="hd-kpis">
+      <div class="hd-card hd-target" id="kpi-train-target">
+        <div class="hd-k-label">Weekly target</div>
+        <div class="hd-k-val">3 + 3</div>
+        <div class="hd-k-sub">lift days + run days, 1 rest day</div>
+      </div>
+      <div class="hd-card" id="kpi-lifts" data-embeddable>
+        <div class="hd-k-label">Lift days, last 7 days</div>
+        <div class="hd-k-val"><span data-draw="k-lifts" data-source="kpis" data-field="lift_days_7d" data-row="0" class="dash-skeleton">—</span> of 3</div>
+        <div class="hd-k-sub">3–4 a week</div>
+      </div>
+      <div class="hd-card" id="kpi-runs" data-embeddable>
+        <div class="hd-k-label">Run days, last 7 days</div>
+        <div class="hd-k-val"><span data-draw="k-runs" data-source="kpis" data-field="run_days_7d" data-row="0" class="dash-skeleton">—</span> of 3</div>
+        <div class="hd-k-sub"><span data-draw="k-runmin" data-source="kpis" data-field="run_min_7d" data-row="0" class="dash-skeleton">—</span> min · <span data-draw="k-runmi" data-source="kpis" data-field="run_mi_7d" data-row="0" class="dash-skeleton">—</span> mi</div>
+      </div>
+    </div>
+    <section class="hd-card" id="runs-card" data-embeddable>
+      <h2 class="hd-h">Running minutes</h2>
+      <p class="hd-sub">Minutes per run day. Build slowly with run/walk intervals.</p>
+      <div class="hd-chart" data-draw="run-chart" data-source="log"></div>
+    </section>
+    <section class="hd-card" id="weeks-card" data-embeddable>
+      <h2 class="hd-h">Weeks at a glance</h2>
+      <p class="hd-sub">Weeks start Monday</p>
+      <div style="overflow-x:auto">
+        <table class="hd-table" data-source="weeks" data-row-key="week">
+          <thead><tr><th data-field="week">Week of</th><th data-field="lift_days">Lift days</th><th data-field="run_days">Run days</th><th data-field="run_min">Run min</th><th data-field="run_mi">Run mi</th><th data-field="avg_weight">Avg weight</th></tr></thead>
+          <tbody data-draw="weeks-body"></tbody>
+        </table>
+      </div>
+      <p class="hd-err" id="weeks-empty-msg">No workouts logged yet.</p><span data-draw="weeks-empty"></span>
+    </section>
+    <p class="hd-note">Easy pace for most runs: you should be able to talk. Keep hard runs away from the day before leg day.</p>
+  </section>
+
+  <section class="hd-card hd-log" id="log" aria-label="Log a day">
+    <form id="log-form" novalidate>
+      <div class="hd-log-top">
+        <div>
+          <h2 class="hd-h" style="font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0">Log a day</h2>
+          <p class="hd-sub" style="margin:4px 0 0">Fill in what you have. Blank boxes keep what's already saved for that day.</p>
+        </div>
+        <label class="hd-field" style="min-width:170px">Date<input class="hd-in" type="date" name="date" id="log-date" min="2026-12-01" max="2027-12-31" required></label>
+      </div>
+      <div class="hd-log-groups">
+        <div class="hd-group t-weight">
+          <div class="hd-group-h"><i></i>Body</div>
+          <label class="hd-field wide">Weight (lb)<input class="hd-in big" type="number" inputmode="decimal" step="0.1" min="100" max="400" data-f="weight_lb"></label>
+        </div>
+        <div class="hd-group t-calories">
+          <div class="hd-group-h"><i></i>Calories</div>
+          <div class="hd-fields">
+            <label class="hd-field"><span>Eaten <span class="hd-hint">target 2,200</span></span><input class="hd-in" type="number" inputmode="numeric" step="1" min="0" max="8000" data-f="calories_eaten"></label>
+            <label class="hd-field"><span>Burned <span class="hd-hint">target 2,775</span></span><input class="hd-in" type="number" inputmode="numeric" step="1" min="0" max="8000" data-f="total_cal"></label>
+            <label class="hd-field wide">Active calories (optional)<input class="hd-in" type="number" inputmode="numeric" step="1" min="0" max="5000" data-f="active_cal"></label>
+          </div>
+        </div>
+        <div class="hd-group t-macros">
+          <div class="hd-group-h"><i></i>Macros (g)</div>
+          <div class="hd-fields">
+            <label class="hd-field"><span>Protein <span class="hd-hint">target 180 g</span></span><input class="hd-in" type="number" inputmode="numeric" step="1" min="0" max="600" data-f="protein_g"></label>
+            <label class="hd-field"><span>Carbs <span class="hd-hint">target 210 g</span></span><input class="hd-in" type="number" inputmode="numeric" step="1" min="0" max="900" data-f="carbs_g"></label>
+            <label class="hd-field"><span>Fat <span class="hd-hint">target 65 g</span></span><input class="hd-in" type="number" inputmode="numeric" step="1" min="0" max="400" data-f="fat_g"></label>
+            <label class="hd-field"><span>Fiber <span class="hd-hint">target 35 g</span></span><input class="hd-in" type="number" inputmode="numeric" step="1" min="0" max="150" data-f="fiber_g"></label>
+          </div>
+        </div>
+        <div class="hd-group t-steps">
+          <div class="hd-group-h"><i></i>Steps</div>
+          <label class="hd-field wide"><span>Steps <span class="hd-hint">target 15,500</span></span><input class="hd-in big" type="number" inputmode="numeric" step="1" min="0" max="100000" data-f="steps"></label>
+        </div>
+        <div class="hd-group t-training">
+          <div class="hd-group-h"><i></i>Workout</div>
+          <div class="hd-chips" role="group" aria-label="Workout type">
+            <button type="button" class="hd-chip" data-w="lift" aria-pressed="false">Lift</button>
+            <button type="button" class="hd-chip" data-w="run" aria-pressed="false">Run</button>
+            <button type="button" class="hd-chip" data-w="rest" aria-pressed="false">Rest</button>
+          </div>
+          <div class="hd-fields">
+            <label class="hd-field">Run minutes<input class="hd-in" type="number" inputmode="numeric" step="1" min="0" max="600" data-f="run_min"></label>
+            <label class="hd-field">Run miles<input class="hd-in" type="number" inputmode="decimal" step="0.01" min="0" max="60" data-f="run_mi"></label>
+          </div>
+        </div>
+      </div>
+      <div class="hd-actions">
+        <button type="submit" class="hd-btn" id="log-save">Save day</button>
+        <button type="button" class="hd-btn ghost" id="log-clear">Clear</button>
+        <a class="hd-btn ghost" href="#meals">Track food in The Cauldron</a>
+        <span class="hd-msgs" role="status" aria-live="polite">
+        <span class="hd-msg ok" id="msg-saved" hidden>Saved. Your dashboard and climb are updated.</span>
+        <span class="hd-msg bad" id="msg-unsaved" hidden>That wasn't saved. Only editors of this dashboard can save.</span>
+        <span class="hd-msg bad" id="msg-invalid" hidden>Check the date and any number outside a normal range.</span>
+        <span class="hd-msg bad" id="msg-empty" hidden>Enter at least one number or pick a workout.</span>
+        </span>
+      </div>
+    </form>
+  </section>
+
+  <section class="hd-card" id="recent-card">
+    <h2 class="hd-h">Recent entries</h2>
+    <p class="hd-sub">Tap Edit to load a day into the form above.</p>
+    <div style="overflow-x:auto">
+      <table class="hd-table hd-recent" data-source="log" data-row-key="date">
+        <thead><tr><th data-field="date">Date</th><th data-field="weight_lb">Weight</th><th data-field="steps">Steps</th><th data-field="calories_eaten">Eaten</th><th data-field="total_cal">Burned</th><th data-field="protein_g">Protein</th><th data-field="workout">Workout</th><th><span class="hd-sr">Actions</span></th></tr></thead>
+        <tbody data-draw="recent-body"></tbody>
+      </table>
+    </div>
+    <button type="button" class="hd-btn ghost hd-more" id="recent-more" hidden>Show more</button>
+  </section>
+
+  <section class="hd-card" id="backup-card" aria-labelledby="bk-h">
+    <h2 class="hd-h" id="bk-h">Backup</h2>
+    <p class="hd-sub">Your entries are saved only on this device. Save a backup now and then, and use it to move everything to another phone or computer.</p>
+    <div class="hd-actions">
+      <button type="button" class="hd-btn" id="bk-save">Save a backup</button>
+      <label class="hd-btn ghost bk-restore">Restore from a backup<input type="file" id="bk-file" accept="application/json,.json" class="hd-sr"></label>
+      <span class="hd-msg ok" id="bk-msg" role="status"></span>
+    </div>
+  </section>
+
+  <!-- PROVISIONS · meal prep & food tracking (js/meals.js) -->
+  <section class="mp-page t-calories" id="meals-page" hidden aria-label="Meal prep and food tracking">
+    <div class="hd-top">
+      <div class="hd-eyebrow">Meal prep &amp; food</div>
+      <h1 class="hd-title">The Cauldron</h1>
+      <p class="hd-lede">Log what you eat, cook in batches and build your grocery list. Daily targets: <b>2,200</b> cal · <b>180</b> g protein · <b>210</b> g carbs · <b>65</b> g fat · <b>35</b> g fiber, about 45 g protein a meal.</p>
+      <div class="mp-daybar">
+        <button type="button" class="hd-btn ghost" data-act="day-prev" aria-label="Previous day">‹</button>
+        <input class="hd-in" type="date" id="mp-date" aria-label="Day">
+        <button type="button" class="hd-btn ghost" data-act="day-next" aria-label="Next day">›</button>
+        <button type="button" class="hd-btn ghost" data-act="day-today">Today</button>
+      </div>
+    </div>
+    <section class="hd-card" id="mp-totals" aria-label="Day totals"></section>
+    <div class="mp-meals" id="mp-meals"></div>
+    <section class="hd-card t-weight" id="mp-prep" aria-label="Meal prep"></section>
+    <div class="hd-grid">
+      <section class="hd-card t-steps" id="mp-grocery" aria-label="Grocery list"></section>
+      <section class="hd-card t-macros" id="mp-foods" aria-label="My foods"></section>
+    </div>
+    <div class="mp-ov" id="mp-ov" hidden></div>
+  </section>
+</div>
+
+</div>
+<script>
+// Fixed goals and targets
+window.HD = {
+  START: 230, GOAL: 200,
+  START_DATE: Date.UTC(2027, 0, 1), GOAL_DATE: Date.UTC(2027, 5, 30),
+  VIEW_START: Date.UTC(2026, 11, 18),
+  STEPS: 15500, EAT: 2200, BURN: 2775, PROTEIN: 180, CARBS: 210, FAT: 65, FIBER: 35, LIFTS: 3, RUNS: 3
+};
+HD.paceAt = (t) => HD.START - (HD.START - HD.GOAL) * Math.max(0, Math.min(1, (t - HD.START_DATE) / (HD.GOAL_DATE - HD.START_DATE)));
+
+// Tabs
+(function () {
+  const tabs = [...document.querySelectorAll('.hd-tabs [role="tab"]')];
+  function show(name, focus) {
+    if (!document.getElementById(name)) return;
+    tabs.forEach((t) => {
+      const on = t.dataset.tab === name;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      const p = document.getElementById(t.dataset.tab);
+      if (p) p.hidden = !on;
+      if (on && focus) t.focus();
+    });
+    dash.setLink(name);
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(t.dataset.tab));
+    t.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      show(n.dataset.tab, true);
+    });
+  });
+  const h = (location.hash || '').slice(1);
+  if (tabs.some((t) => t.dataset.tab === h)) show(h);
+  window.addEventListener('beforeprint', () => document.querySelectorAll('.hd-panel').forEach((p) => { p.hidden = false; }));
+  window.addEventListener('afterprint', () => { const s = tabs.find((t) => t.getAttribute('aria-selected') === 'true'); show(s ? s.dataset.tab : 'weight'); });
+})();
+
+window.hdNum = (v) => (v === null || v === undefined || v === '' ? null : +v);
+window.hdRows = (rows) => rows.map((r) => ({
+  date: r.date, t: Date.parse(r.date + 'T00:00:00Z'),
+  weight_lb: hdNum(r.weight_lb), steps: hdNum(r.steps), active_cal: hdNum(r.active_cal),
+  total_cal: hdNum(r.total_cal), protein_g: hdNum(r.protein_g), carbs_g: hdNum(r.carbs_g),
+  fat_g: hdNum(r.fat_g), fiber_g: hdNum(r.fiber_g), calories_eaten: hdNum(r.calories_eaten),
+  run_min: hdNum(r.run_min), run_mi: hdNum(r.run_mi), workout: r.workout || ''
+})).sort((a, b) => a.t - b.t);
+
+dash.calc('rolling', {
+  title: '7-day average weight',
+  description: 'Average of the weigh-ins in the 7 days ending on each date.',
+  inputs: ['log'],
+  fn: (log) => {
+    const rows = log.map((r) => ({date: r.date, t: Date.parse(r.date + 'T00:00:00Z'), w: r.weight_lb === '' || r.weight_lb == null ? null : +r.weight_lb}))
+      .sort((a, b) => a.t - b.t);
+    const day = 86400000;
+    return rows.map((r) => {
+      const win = rows.filter((x) => x.t <= r.t && x.t > r.t - 7 * day && x.w != null);
+      return {date: r.date, weight_7d: win.length ? Math.round(win.reduce((s, x) => s + x.w, 0) / win.length * 10) / 10 : null};
+    });
+  }
+});
+
+dash.calc('kpis', {
+  title: 'Headline numbers',
+  description: 'Last-7-day averages and training counts, and weight against the goal pace of 230 lb (Jan 1, 2027) to 200 lb (June 30, 2027).',
+  inputs: ['log', 'rolling'],
+  fn: (log, rolling) => {
+    const n = (v) => (v === '' || v == null ? null : +v);
+    const sorted = [...log].sort((a, b) => (a.date < b.date ? -1 : 1));
+    const last7 = sorted.slice(-7);
+    const vals = (k) => last7.map((r) => n(r[k])).filter((x) => x != null);
+    const avg = (k) => { const v = vals(k); return v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length) : null; };
+    const both = last7.filter((r) => n(r.total_cal) != null && n(r.calories_eaten) != null);
+    const roll = rolling.filter((r) => r.weight_7d != null);
+    const curRow = roll.length ? roll[roll.length - 1] : null;
+    const cur = curRow ? curRow.weight_7d : null;
+    const prior = roll.length > 7 ? roll[roll.length - 8].weight_7d : null;
+    const start = 230, goal = 200;
+    const t0 = Date.UTC(2027, 0, 1), t1 = Date.UTC(2027, 5, 30);
+    const pace = curRow ? Math.round((start - (start - goal) * Math.max(0, Math.min(1, (Date.parse(curRow.date + 'T00:00:00Z') - t0) / (t1 - t0)))) * 10) / 10 : null;
+    const lost = cur == null ? null : Math.round((start - cur) * 10) / 10;
+    return [{
+      avg_weight_7d: cur,
+      change_vs_prior_7d: cur != null && prior != null ? Math.round((cur - prior) * 10) / 10 : null,
+      pace_weight: pace,
+      vs_pace_lb: cur != null && pace != null ? Math.round((cur - pace) * 10) / 10 : null,
+      to_go_lb: cur == null ? null : Math.round((cur - goal) * 10) / 10,
+      pct_to_goal: lost == null ? null : Math.max(0, Math.round(lost / (start - goal) * 100)),
+      avg_steps_7d: avg('steps'),
+      steps_days_met_7d: vals('steps').filter((x) => x >= 15500).length,
+      steps_days_logged_7d: vals('steps').length,
+      avg_eaten_7d: avg('calories_eaten'),
+      avg_burned_7d: avg('total_cal'),
+      avg_deficit_7d: both.length ? Math.round(both.reduce((s, r) => s + n(r.total_cal) - n(r.calories_eaten), 0) / both.length) : null,
+      avg_protein_7d: avg('protein_g'),
+      avg_carbs_7d: avg('carbs_g'),
+      avg_fat_7d: avg('fat_g'),
+      avg_fiber_7d: avg('fiber_g'),
+      lift_days_7d: last7.filter((r) => /lift/i.test(r.workout || '')).length,
+      run_days_7d: last7.filter((r) => /run/i.test(r.workout || '')).length,
+      run_min_7d: last7.reduce((s, r) => s + (n(r.run_min) || 0), 0),
+      run_mi_7d: Math.round(last7.reduce((s, r) => s + (n(r.run_mi) || 0), 0) * 10) / 10
+    }];
+  }
+});
+
+window.hdKpi = (field) => { const k = dash.data('kpis'); return k.status === 'ok' && k.data && k.data[0] ? k.data[0][field] : null; };
+const fmt = {
+  w: (v) => d3.format('.1f')(v),
+  i: (v) => d3.format(',')(v),
+  s: (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + d3.format('.1f')(Math.abs(v)),
+  si: (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + d3.format(',')(Math.abs(v))
+};
+function kpiDraw(name, field, f, after) {
+  dash.draw(name, (el) => {
+    if (dash.data('kpis').status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    const v = hdKpi(field);
+    el.textContent = v == null ? '—' : f(v);
+    if (after) after(el, v);
+  });
+}
+const goodIfNeg = (el, v) => { el.classList.toggle('hd-good', v != null && v < 0); el.classList.toggle('hd-bad', v != null && v > 0); };
+kpiDraw('t-avg', 'avg_weight_7d', fmt.w);
+kpiDraw('t-pace', 'pace_weight', fmt.w);
+kpiDraw('h-togo', 'to_go_lb', fmt.w);
+kpiDraw('k-avg', 'avg_weight_7d', fmt.w);
+kpiDraw('k-chg', 'change_vs_prior_7d', fmt.s, goodIfNeg);
+kpiDraw('k-vspace', 'vs_pace_lb', fmt.s, goodIfNeg);
+kpiDraw('k-pace', 'pace_weight', fmt.w);
+kpiDraw('k-togo', 'to_go_lb', fmt.w);
+kpiDraw('k-pct', 'pct_to_goal', fmt.i);
+kpiDraw('h-steps', 'avg_steps_7d', fmt.i);
+kpiDraw('k-steps', 'avg_steps_7d', fmt.i);
+kpiDraw('k-stepsmet', 'steps_days_met_7d', fmt.i);
+kpiDraw('k-stepsdays', 'steps_days_logged_7d', fmt.i);
+kpiDraw('h-eat', 'avg_eaten_7d', fmt.i);
+kpiDraw('h-burn', 'avg_burned_7d', fmt.i);
+kpiDraw('k-eat', 'avg_eaten_7d', fmt.i);
+kpiDraw('k-burn', 'avg_burned_7d', fmt.i);
+kpiDraw('k-def', 'avg_deficit_7d', fmt.si, (el, v) => { el.classList.toggle('hd-good', v != null && v > 0); el.classList.toggle('hd-bad', v != null && v < 0); });
+kpiDraw('h-prot', 'avg_protein_7d', fmt.i);
+kpiDraw('h-carb', 'avg_carbs_7d', fmt.i);
+kpiDraw('h-fat', 'avg_fat_7d', fmt.i);
+kpiDraw('h-fiber', 'avg_fiber_7d', fmt.i);
+kpiDraw('k-lifts', 'lift_days_7d', fmt.i);
+kpiDraw('k-runs', 'run_days_7d', fmt.i);
+kpiDraw('k-runmin', 'run_min_7d', fmt.i);
+kpiDraw('k-runmi', 'run_mi_7d', (v) => d3.format('.1f')(v));
+
+// Hero: progress bars (value vs target tick)
+function barDraw(name, field, target, cls) {
+  dash.draw(name, (el) => {
+    el.replaceChildren();
+    const v = hdKpi(field);
+    const max = Math.max(target * 1.3, v || 0);
+    const f = document.createElement('div');
+    f.className = 'f' + (cls ? ' ' + cls : '');
+    f.style.width = (v == null ? 0 : Math.min(100, v / max * 100)) + '%';
+    const tk = document.createElement('div');
+    tk.className = 'tk';
+    tk.style.left = (target / max * 100) + '%';
+    el.append(f, tk);
+  });
+}
+barDraw('bar-eat', 'avg_eaten_7d', HD.EAT);
+barDraw('bar-burn', 'avg_burned_7d', HD.BURN, 'f2');
+barDraw('bar-prot', 'avg_protein_7d', HD.PROTEIN);
+barDraw('bar-carb', 'avg_carbs_7d', HD.CARBS);
+barDraw('bar-fat', 'avg_fat_7d', HD.FAT);
+barDraw('bar-fiber', 'avg_fiber_7d', HD.FIBER);
+
+// Hero: weight journey track
+dash.draw('weight-track', (el) => {
+  el.replaceChildren();
+  const cur = hdKpi('avg_weight_7d'), pace = hdKpi('pace_weight');
+  const W = el.clientWidth || 400, H = 70, pad = 14;
+  const x = d3.scaleLinear().domain([HD.START, HD.GOAL]).range([pad, W - pad]).clamp(true);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H);
+  const y = 30;
+  svg.append('line').attr('x1', x(HD.START)).attr('x2', x(HD.GOAL)).attr('y1', y).attr('y2', y)
+    .style('stroke', 'color-mix(in srgb, var(--acc) 25%, var(--color-bg))').attr('stroke-width', 10).attr('stroke-linecap', 'round');
+  if (cur != null) svg.append('line').attr('x1', x(HD.START)).attr('x2', x(cur)).attr('y1', y).attr('y2', y)
+    .style('stroke', 'var(--acc)').attr('stroke-width', 10).attr('stroke-linecap', 'round');
+  d3.range(HD.START, HD.GOAL - 1, -5).forEach((w) => svg.append('circle').attr('cx', x(w)).attr('cy', y).attr('r', 1.6).style('fill', 'var(--color-panel)'));
+  if (pace != null) svg.append('line').attr('x1', x(pace)).attr('x2', x(pace)).attr('y1', y - 11).attr('y2', y + 11)
+    .style('stroke', 'var(--color-fg)').attr('stroke-width', 2).attr('opacity', 0.55);
+  if (cur != null) svg.append('circle').attr('cx', x(cur)).attr('cy', y).attr('r', 9)
+    .style('fill', 'var(--color-panel)').style('stroke', 'var(--acc)').attr('stroke-width', 3);
+  const lab = (t, xx, anchor) => svg.append('text').attr('x', xx).attr('y', H - 4).attr('text-anchor', anchor)
+    .style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)').style('font-family', 'var(--font-anthropic-sans)').text(t);
+  lab('230 start', pad - 4, 'start');
+  lab('200 goal', W - pad + 4, 'end');
+  if (pace != null) lab('pace', x(pace), 'middle').attr('y', y - 16);
+});
+
+// Hero: steps ring
+dash.draw('steps-ring', (el) => {
+  el.replaceChildren();
+  const v = hdKpi('avg_steps_7d');
+  const S = 132, r = 54, w = 14;
+  const svg = d3.select(el).append('svg').attr('width', S).attr('height', S).attr('viewBox', `0 0 ${S} ${S}`);
+  const g = svg.append('g').attr('transform', `translate(${S / 2},${S / 2})`);
+  const arc = d3.arc().innerRadius(r - w / 2).outerRadius(r + w / 2).cornerRadius(w / 2).startAngle(0);
+  g.append('path').attr('d', arc({endAngle: 2 * Math.PI})).style('fill', 'color-mix(in srgb, var(--acc) 20%, var(--color-bg))');
+  const frac = v == null ? 0 : Math.min(1, v / HD.STEPS);
+  if (frac > 0) g.append('path').attr('d', arc({endAngle: 2 * Math.PI * frac})).style('fill', 'var(--acc)');
+  g.append('text').attr('text-anchor', 'middle').attr('dy', '0.35em')
+    .style('fill', 'var(--color-fg)').style('font-family', 'var(--font-anthropic-serif)').style('font-size', 'var(--cds-font-size-heading)')
+    .text(v == null ? '—' : Math.round(frac * 100) + '%');
+});
+
+// Hero: last 7 days of training
+dash.draw('week-dots', (el) => {
+  el.replaceChildren();
+  const L = dash.data('log');
+  const rows = L.status === 'ok' ? hdRows(L.data) : [];
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const day = 86400000;
+  for (let i = 6; i >= 0; i--) {
+    const t = today - i * day;
+    const r = rows.find((q) => q.t === t);
+    const w = r ? r.workout.toLowerCase() : '';
+    const lift = /lift/.test(w), run = /run/.test(w), rest = /rest/.test(w);
+    const cell = document.createElement('div');
+    cell.className = 'hd-day';
+    const c = document.createElement('div');
+    c.className = 'c' + (lift && run ? ' both' : lift ? ' lift' : run ? ' run' : rest ? ' rest' : '');
+    c.textContent = lift && run ? 'L+R' : lift ? 'L' : run ? 'R' : rest ? 'Rest' : '';
+    const lbl = document.createElement('div');
+    lbl.textContent = d3.utcFormat('%a')(new Date(t));
+    cell.append(c, lbl);
+    el.appendChild(cell);
+  }
+});
+</script>
+
+<script>
+// Time-scale chart. series: {key, type:'bar'|'line'|'dot', color, label, unit}
+window.hdChart = function (el, o) {
+  const {rows, series, ref, yfmt, label, xDomain, pace, zero} = o;
+  el.replaceChildren();
+  const has = series.some((s) => rows.some((r) => r[s.key] != null));
+  if (!has && !pace) { d3.select(el).append('div').attr('class', 'hd-err').text('No entries yet. Use Log a day at the top to add one.'); return; }
+  const day = 86400000;
+  const W = el.clientWidth || 600, H = 240;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', label);
+  const tip = d3.select(el).append('div').attr('class', 'hd-tip').style('display', 'none');
+
+  let d0, d1;
+  if (xDomain) [d0, d1] = xDomain;
+  else {
+    const ts = rows.filter((r) => series.some((s) => r[s.key] != null)).map((r) => r.t);
+    d0 = d3.min(ts); d1 = Math.max(d3.max(ts), d0 + 13 * day);
+  }
+  d0 -= day / 2; d1 += day / 2;
+
+  const all = [];
+  series.forEach((s) => rows.forEach((r) => { if (r[s.key] != null) all.push(r[s.key]); }));
+  if (ref != null) all.push(ref.value);
+  if (pace) all.push(HD.START, HD.GOAL);
+  let [lo, hi] = d3.extent(all);
+  if (zero) lo = 0; else { const p = (hi - lo) * 0.1 || 5; lo -= p; hi += p; }
+  if (zero) hi = hi * 1.1;
+  const y = d3.scaleLinear().domain([lo, hi]).nice(5);
+
+  const tmp = svg.append('g').attr('class', 'tick');
+  let maxw = 0;
+  y.ticks(5).forEach((t) => { maxw = Math.max(maxw, tmp.append('text').text(yfmt(t)).node().getComputedTextLength()); });
+  tmp.remove();
+  const m = {t: 10, r: 16, b: 24, l: Math.ceil(maxw) + 10};
+  const iw = Math.max(60, W - m.l - m.r), ih = H - m.t - m.b;
+  y.range([ih, 0]);
+  const x = d3.scaleUtc().domain([d0, d1]).range([0, iw]);
+  const span = (d1 - d0) / day;
+  const tf = span > 90 ? d3.utcFormat('%b') : d3.utcFormat('%b %-d');
+
+  const g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+  const cid = 'hdclip' + Math.random().toString(36).slice(2, 8);
+  svg.append('defs').append('clipPath').attr('id', cid).append('rect').attr('x', -5).attr('y', -5).attr('width', iw + 10).attr('height', ih + 10);
+  g.append('g').call(d3.axisLeft(y).ticks(5).tickSize(-iw).tickFormat(yfmt))
+    .call((a) => a.select('.domain').remove())
+    .call((a) => a.selectAll('.tick line').attr('stroke', 'var(--cds-chart-grid)'));
+  g.append('g').attr('transform', `translate(0,${ih})`)
+    .call(d3.axisBottom(x).ticks(span > 90 ? d3.utcMonth.every(iw < 420 ? 2 : 1) : Math.max(2, Math.floor(iw / 80))).tickFormat(tf).tickSizeOuter(0));
+
+  const axes = g;
+  const plot = g.append('g').attr('clip-path', `url(#${cid})`);
+  if (pace) {
+    plot.append('path').attr('d', d3.area().x((p) => p[0]).y0(ih).y1((p) => p[1])([[x(Math.max(+x.domain()[0], HD.VIEW_START)), y(HD.START)], [x(HD.START_DATE), y(HD.START)], [x(HD.GOAL_DATE), y(HD.GOAL)]]))
+      .style('fill', 'color-mix(in srgb, var(--acc) 10%, transparent)');
+    plot.append('polyline').attr('points', [[x(Math.max(+x.domain()[0], HD.VIEW_START)), y(HD.START)], [x(HD.START_DATE), y(HD.START)], [x(HD.GOAL_DATE), y(HD.GOAL)]].map((p) => p.join(',')).join(' '))
+      .attr('fill', 'none').style('stroke', 'var(--cds-chart-reference)').attr('stroke-width', 1.5).attr('stroke-dasharray', '5 4');
+  }
+  if (ref) {
+    g.append('line').attr('x1', 0).attr('x2', iw).attr('y1', y(ref.value)).attr('y2', y(ref.value))
+      .style('stroke', 'var(--cds-chart-reference)').attr('stroke-width', 1.5).attr('stroke-dasharray', '4 4');
+    g.append('text').attr('x', iw).attr('y', y(ref.value) - 5).attr('text-anchor', 'end')
+      .style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)').text(ref.label);
+  }
+  const bw = Math.max(2, Math.min(28, iw / span * 0.7));
+  series.forEach((s) => {
+    const data = rows.filter((r) => r[s.key] != null);
+    if (s.type === 'bar') {
+      plot.append('g').selectAll('rect').data(data).join('rect')
+        .attr('x', (r) => x(r.t) - bw / 2).attr('width', bw)
+        .attr('y', (r) => y(r[s.key])).attr('height', (r) => Math.max(0, y(lo) - y(r[s.key])))
+        .attr('rx', Math.min(4, bw / 2)).style('fill', s.color);
+    } else {
+      if (s.type === 'line') plot.append('path').datum(data).attr('fill', 'none').style('stroke', s.color).attr('stroke-width', 2.5)
+        .attr('d', d3.line().x((r) => x(r.t)).y((r) => y(r[s.key])));
+      plot.append('g').selectAll('circle').data(data).join('circle')
+        .attr('cx', (r) => x(r.t)).attr('cy', (r) => y(r[s.key])).attr('r', s.type === 'dot' ? 3 : 3).style('fill', s.color);
+    }
+  });
+
+  const hl = g.append('line').attr('y1', 0).attr('y2', ih).style('stroke', 'var(--cds-chart-axis)').style('display', 'none');
+  g.append('rect').attr('width', iw).attr('height', ih).attr('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const [px] = d3.pointer(ev);
+      const t = Math.round(+x.invert(px) / day) * day;
+      const r = rows.find((q) => Math.abs(q.t - t) < day / 2);
+      const lines = [];
+      if (r) series.forEach((s) => { if (r[s.key] != null) lines.push(`${s.label}: ${yfmt(r[s.key])}${s.unit || ''}`); });
+      if (pace && t >= HD.VIEW_START && t <= HD.GOAL_DATE) lines.push(`Goal pace: ${d3.format('.1f')(HD.paceAt(t))} lb`);
+      if (!lines.length) { tip.style('display', 'none'); hl.style('display', 'none'); return; }
+      hl.style('display', null).attr('x1', x(t)).attr('x2', x(t));
+      tip.style('display', null).selectAll('*').remove();
+      tip.append('div').attr('class', 't').text(d3.utcFormat('%a, %b %-d, %Y')(new Date(t)));
+      lines.forEach((l) => tip.append('div').text(l));
+      const tw = tip.node().offsetWidth;
+      let left = m.l + x(t) + 12; if (left + tw > W) left = m.l + x(t) - tw - 12;
+      tip.style('left', Math.max(0, left) + 'px').style('top', m.t + 4 + 'px');
+    })
+    .on('pointerleave', () => { tip.style('display', 'none'); hl.style('display', 'none'); });
+};
+
+function hdPlaceholder(el, st) {
+  el.replaceChildren();
+  d3.select(el).append('div').attr('class', 'hd-err').text(st === 'error' ? 'This chart couldn’t load its data.' : '—');
+}
+const intf = (v) => d3.format(',')(v);
+
+dash.draw('weight', (el) => {
+  const L = dash.data('log'), R = dash.data('rolling');
+  if (L.status !== 'ok' || R.status !== 'ok' || !R.data) return hdPlaceholder(el, L.status);
+  const rows = hdRows(L.data);
+  const rmap = new Map(R.data.map((r) => [r.date, r.weight_7d]));
+  rows.forEach((r) => { r.weight_7d = rmap.get(r.date) ?? null; });
+  hdChart(el, {rows, pace: true, xDomain: [HD.VIEW_START, HD.GOAL_DATE],
+    label: 'Daily weight and 7-day average against the goal pace from 230 lb on Jan 1, 2027 to 200 lb on June 30, 2027',
+    yfmt: (v) => d3.format('.1f')(v).replace(/\.0$/, ''),
+    series: [
+      {key: 'weight_lb', type: 'dot', color: 'var(--cds-chart-muted)', label: 'Weigh-in', unit: ' lb'},
+      {key: 'weight_7d', type: 'line', color: 'var(--acc)', label: '7-day avg', unit: ' lb'}
+    ]});
+});
+
+dash.draw('steps-chart', (el) => {
+  const L = dash.data('log');
+  if (L.status !== 'ok') return hdPlaceholder(el, L.status);
+  hdChart(el, {rows: hdRows(L.data), zero: true, label: 'Daily steps with the 15,500 step target', yfmt: intf,
+    ref: {value: HD.STEPS, label: '15,500 target'},
+    series: [{key: 'steps', type: 'bar', color: 'var(--acc)', label: 'Steps'}]});
+});
+
+dash.draw('cal-chart', (el) => {
+  const L = dash.data('log');
+  if (L.status !== 'ok') return hdPlaceholder(el, L.status);
+  hdChart(el, {rows: hdRows(L.data), label: 'Daily calories eaten and total calories burned, with the 2,200 calorie intake target', yfmt: intf,
+    ref: {value: HD.EAT, label: '2,200 target'},
+    series: [
+      {key: 'calories_eaten', type: 'line', color: 'var(--acc)', label: 'Eaten'},
+      {key: 'total_cal', type: 'line', color: 'var(--acc2)', label: 'Burned'}
+    ]});
+});
+
+[['prot-chart', 'protein_g', 'Protein', HD.PROTEIN], ['carb-chart', 'carbs_g', 'Carbs', HD.CARBS], ['fat-chart', 'fat_g', 'Fat', HD.FAT], ['fiber-chart', 'fiber_g', 'Fiber', HD.FIBER]].forEach(([name, key, lab, tgt]) => {
+  dash.draw(name, (el) => {
+    const L = dash.data('log');
+    if (L.status !== 'ok') return hdPlaceholder(el, L.status);
+    hdChart(el, {rows: hdRows(L.data), zero: true, label: `Daily ${lab.toLowerCase()} in grams with the ${tgt} gram target`, yfmt: intf,
+      ref: {value: tgt, label: `${tgt} g target`},
+      series: [{key, type: 'bar', color: 'var(--acc)', label: lab, unit: ' g'}]});
+  });
+});
+
+dash.calc('weeks', {
+  title: 'Weekly training summary',
+  description: 'Lift days, run days, run minutes and miles, and average weigh-in for each Monday-to-Sunday week.',
+  inputs: ['log'],
+  fn: (log) => {
+    const n = (v) => (v === '' || v == null ? null : +v);
+    const by = new Map();
+    log.forEach((r) => {
+      const d = new Date(r.date + 'T00:00:00Z');
+      const mon = new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 86400000).toISOString().slice(0, 10);
+      if (!by.has(mon)) by.set(mon, []);
+      by.get(mon).push(r);
+    });
+    return [...by.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([week, rs]) => {
+      const ws = rs.map((r) => n(r.weight_lb)).filter((x) => x != null);
+      return {
+        week,
+        lift_days: rs.filter((r) => /lift/i.test(r.workout || '')).length,
+        run_days: rs.filter((r) => /run/i.test(r.workout || '')).length,
+        run_min: rs.reduce((s, r) => s + (n(r.run_min) || 0), 0),
+        run_mi: Math.round(rs.reduce((s, r) => s + (n(r.run_mi) || 0), 0) * 10) / 10,
+        avg_weight: ws.length ? Math.round(ws.reduce((s, x) => s + x, 0) / ws.length * 10) / 10 : null
+      };
+    });
+  }
+});
+
+dash.draw('weeks-body', (el) => {
+  const w = dash.data('weeks');
+  el.replaceChildren();
+  if (w.status !== 'ok' || !w.data) return;
+  w.data.forEach((r) => {
+    const tr = document.createElement('tr');
+    [d3.utcFormat('%b %-d, %Y')(new Date(r.week + 'T00:00:00Z')), r.lift_days, r.run_days, d3.format(',')(r.run_min), d3.format('.1f')(r.run_mi), r.avg_weight == null ? '—' : d3.format('.1f')(r.avg_weight)]
+      .forEach((v) => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+    tr.setAttribute('data-key', r.week);
+    el.appendChild(tr);
+  });
+});
+dash.draw('weeks-empty', (el) => {
+  const L = dash.data('log');
+  const any = L.status === 'ok' && L.data.some((r) => (r.workout || '') !== '');
+  document.querySelectorAll('#weeks-empty-msg').forEach((m) => { m.hidden = any; });
+});
+
+dash.draw('run-chart', (el) => {
+  const L = dash.data('log');
+  if (L.status !== 'ok') return hdPlaceholder(el, L.status);
+  hdChart(el, {rows: hdRows(L.data), zero: true, label: 'Running minutes per day', yfmt: intf,
+    series: [{key: 'run_min', type: 'bar', color: 'var(--acc)', label: 'Run', unit: ' min'}]});
+});
+// Summit climb: 70% weight progress, 30% workouts (6 sessions a week x 26 weeks = 156)
+dash.calc('summit', {
+  title: 'Sword progress',
+  description: 'Overall progress: 70% from weight lost (7-day average, 230 to 200 lb) and 30% from lift and run sessions logged since Jan 1, 2027, out of 156 planned.',
+  inputs: ['log', 'rolling'],
+  fn: (log, rolling) => {
+    const roll = rolling.filter((r) => r.weight_7d != null);
+    const cur = roll.length ? roll[roll.length - 1].weight_7d : 230;
+    const lost = Math.max(0, Math.round((230 - cur) * 10) / 10);
+    const weightPct = Math.min(100, lost / 30 * 100);
+    let sessions = 0;
+    log.forEach((r) => {
+      if (r.date < '2027-01-01') return;
+      const w = String(r.workout || '').toLowerCase();
+      if (/lift/.test(w)) sessions++;
+      if (/run/.test(w)) sessions++;
+    });
+    sessions = Math.min(156, sessions);
+    const sessPct = sessions / 156 * 100;
+    const pct = Math.round(0.7 * weightPct + 0.3 * sessPct);
+    const camps = [[0, 'Resting by the fire'], [25, 'On the march'], [50, 'Hands on the hilt'], [75, 'The blade is moving'], [100, 'Sword drawn']];
+    let ci = 0;
+    camps.forEach((c, i) => { if (pct >= c[0]) ci = i; });
+    return [{
+      summit_pct: pct,
+      weight_pct: Math.round(weightPct),
+      weight_lost: lost,
+      sessions_done: sessions,
+      sessions_pct: Math.round(sessPct),
+      camp: camps[ci][1],
+      next_camp: ci < 4 ? camps[ci + 1][1] + ' at ' + camps[ci + 1][0] + '%' : 'The sword is yours',
+      pts_to_next: ci < 4 ? camps[ci + 1][0] - pct : 0
+    }];
+  }
+});
+
+window.hdSum = (f) => { const k = dash.data('summit'); return k.status === 'ok' && k.data && k.data[0] ? k.data[0][f] : null; };
+[['s-pct', 'summit_pct', (v) => String(v)], ['s-camp', 'camp', String], ['s-next', 'next_camp', String],
+ ['s-wpct', 'weight_pct', String], ['s-lost', 'weight_lost', (v) => d3.format('.1f')(v)],
+ ['s-spct', 'sessions_pct', String], ['s-done', 'sessions_done', String]].forEach(([name, f, fm]) => {
+  dash.draw(name, (el) => {
+    if (dash.data('summit').status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    const v = hdSum(f);
+    el.textContent = v == null ? '—' : fm(v);
+  });
+});
+
+// Quick log form
+(function () {
+  const PATH = 'data/health/days';
+  const form = document.getElementById('log-form');
+  if (!form) return;
+  const dateEl = document.getElementById('log-date');
+  const now = new Date();
+  const pad = (x) => String(x).padStart(2, '0');
+  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  if (dateEl) dateEl.value = today;
+  const msgs = (show) => ['msg-saved', 'msg-unsaved', 'msg-invalid', 'msg-empty'].forEach((id) => document.querySelectorAll('#' + id).forEach((m) => { m.hidden = id !== show; }));
+  const chips = () => [...form.querySelectorAll('.hd-chip')];
+  const inputs = () => [...form.querySelectorAll('input[data-f]')];
+
+  chips().forEach((c) => c.addEventListener('click', () => {
+    const on = c.getAttribute('aria-pressed') !== 'true';
+    c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (on && c.dataset.w === 'rest') chips().forEach((o) => { if (o !== c) o.setAttribute('aria-pressed', 'false'); });
+    if (on && c.dataset.w !== 'rest') chips().forEach((o) => { if (o.dataset.w === 'rest') o.setAttribute('aria-pressed', 'false'); });
+  }));
+
+  function existing(date) {
+    const L = dash.data('log');
+    return L.status === 'ok' ? L.data.find((r) => r.date === date || r.id === date) : null;
+  }
+  window.hdLoadDay = function (date) {
+    if (dateEl) dateEl.value = date;
+    const r = existing(date) || {};
+    inputs().forEach((i) => { i.value = r[i.dataset.f] == null || r[i.dataset.f] === '' ? '' : r[i.dataset.f]; });
+    const w = String(r.workout || '').toLowerCase();
+    chips().forEach((c) => c.setAttribute('aria-pressed', w.includes(c.dataset.w) ? 'true' : 'false'));
+    msgs(null);
+    form.scrollIntoView({behavior: 'smooth', block: 'start'});
+  };
+  if (dateEl) dateEl.addEventListener('change', () => {
+    if (!(dateEl.value && dateEl.validity.valid)) return;
+    const r = existing(dateEl.value) || {};
+    inputs().forEach((i) => { i.value = r[i.dataset.f] == null || r[i.dataset.f] === '' ? '' : r[i.dataset.f]; });
+    const w = String(r.workout || '').toLowerCase();
+    chips().forEach((c) => c.setAttribute('aria-pressed', w.includes(c.dataset.w) ? 'true' : 'false'));
+  });
+  const jump = document.getElementById('jump-log');
+  if (jump) jump.addEventListener('click', () => { form.scrollIntoView({behavior: 'smooth', block: 'start'}); setTimeout(() => { const w = form.querySelector('[data-f="weight_lb"]'); if (w) w.focus({preventScroll: true}); }, 400); });
+  const moreBtn = document.getElementById('recent-more');
+  if (moreBtn) moreBtn.addEventListener('click', () => { window.hdRecentAll = !window.hdRecentAll; dash.draw('recent-body'); });
+  const clearBtn = document.getElementById('log-clear');
+  if (clearBtn) clearBtn.addEventListener('click', () => {
+    inputs().forEach((i) => { i.value = ''; });
+    chips().forEach((c) => c.setAttribute('aria-pressed', 'false'));
+    if (dateEl) dateEl.value = today;
+    msgs(null);
+  });
+
+  form.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid')) { e.target.removeAttribute('aria-invalid'); e.target.removeAttribute('aria-describedby'); } });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const date = dateEl ? dateEl.value : '';
+    const bad = [dateEl, ...inputs()].filter((i) => i && ((i === dateEl && !date) || (i.value !== '' && !i.validity.valid) || !i.validity.valid));
+    [dateEl, ...inputs()].forEach((i) => { if (i) { if (bad.includes(i)) { i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', 'msg-invalid'); } else { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); } } });
+    if (bad.length) { msgs('msg-invalid'); bad[0].focus(); return; }
+    const row = {};
+    inputs().forEach((i) => { if (i.value !== '') row[i.dataset.f] = Number(i.value); });
+    const picked = chips().filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.dataset.w);
+    if (picked.length) row.workout = picked.join('+');
+    if (!Object.keys(row).length) { msgs('msg-empty'); return; }
+    const prev = existing(date) || {};
+    const merged = {};
+    Object.keys(prev).forEach((k) => { if (k !== 'id') merged[k] = prev[k]; });
+    Object.assign(merged, row, {date});
+    const btn = document.getElementById('log-save');
+    if (btn) btn.disabled = true;
+    try {
+      const db = await lkUse('db');
+      await db.doc(`${PATH}/${date}`).set(merged);
+      msgs('msg-saved');
+    } catch (err) {
+      msgs('msg-unsaved');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+})();
+
+dash.draw('recent-body', (el) => {
+  el.replaceChildren();
+  const L = dash.data('log');
+  if (L.status !== 'ok') return;
+  const all = [...L.data].sort((a, b) => (a.date < b.date ? 1 : -1));
+  const rows = all.slice(0, window.hdRecentAll ? 30 : 5);
+  const more = document.getElementById('recent-more');
+  if (more) { more.hidden = all.length <= 5; more.textContent = window.hdRecentAll ? 'Show fewer' : `Show more (${Math.min(30, all.length)} days)`; }
+  const heads = ['Date', 'Weight', 'Steps', 'Eaten', 'Burned', 'Protein', 'Workout'];
+  const f = (v, d) => (v == null || v === '' ? '—' : d3.format(d)(+v));
+  rows.forEach((r) => {
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-key', r.date);
+    [d3.utcFormat('%a, %b %-d')(new Date(r.date + 'T00:00:00Z')), f(r.weight_lb, '.1f'), f(r.steps, ','), f(r.calories_eaten, ','), f(r.total_cal, ','), r.protein_g == null || r.protein_g === '' ? '—' : f(r.protein_g, ',') + ' g', r.workout || '—']
+      .forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; td.dataset.l = heads[i]; tr.appendChild(td); });
+    const td = document.createElement('td');
+    td.className = 'hd-row-act';
+    const edit = document.createElement('button');
+    edit.type = 'button'; edit.textContent = 'Edit';
+    edit.addEventListener('click', () => window.hdLoadDay && window.hdLoadDay(r.date));
+    const del = document.createElement('button');
+    del.type = 'button'; del.textContent = 'Delete';
+    let armed = false;
+    del.addEventListener('click', async () => {
+      if (!armed) { armed = true; del.textContent = 'Sure?'; del.classList.add('danger'); setTimeout(() => { armed = false; del.textContent = 'Delete'; del.classList.remove('danger'); }, 4000); return; }
+      try { const db = await lkUse('db'); await db.doc(`data/health/days/${r.date}`).delete(); }
+      catch (e) { del.textContent = 'Not deleted'; }
+    });
+    td.append(edit, del);
+    tr.appendChild(td);
+    el.appendChild(tr);
+  });
+});
+</script>
+<script src="js/scene.js"></script>
+<script src="js/meals.js"></script>
+<script src="js/backup.js"></script>
+<script>
+  // Offline support: once installed, the app opens without internet. (Only runs on a real web address, not a double-clicked file.)
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+</script>
+
+</div>
+</body>
+</html>
