@@ -1747,6 +1747,11 @@ dash.draw('recent-body', (el) => {
   // Offline support: once installed, the app opens without internet. (Only runs on a real web address, not a double-clicked file.)
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    // when a new version of the app arrives, reload once so it shows straight away (not on the next launch)
+    if (navigator.serviceWorker.controller) {
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
+    }
   }
 </script>
 

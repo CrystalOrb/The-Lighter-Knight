@@ -1,10 +1,11 @@
 /*
  * sw.js — lets the home-screen app open without internet.
  * Every file is kept in a cache. The app opens from the cache straight away and quietly fetches
- * fresh copies in the background, so an update shows up the next time the app is opened.
+ * fresh copies in the background. When a new VERSION installs, the page reloads itself once (index.html),
+ * so an update shows up right away. New versions skip the browser's HTTP cache when they install.
  * Bump VERSION when files are added or removed.
  */
-const VERSION = 'lk-v7';
+const VERSION = 'lk-v8';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'css/tokens.css', 'css/app.css', 'vendor/d3.min.js', 'data/seed.js',
@@ -15,7 +16,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
