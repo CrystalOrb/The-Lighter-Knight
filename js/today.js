@@ -30,7 +30,8 @@
       ${!ev.length && !tk.length ? '<p class="fx-sub">Nothing planned yet.</p>' : ''}
       <form class="pl-add" id="td-task-form"><label class="fx-field pl-grow"><span class="hd-sr">Add a to-do for today</span><input class="fx-in" name="text" maxlength="120" required placeholder="Add a to-do for today"></label><button class="fx-ghost" type="submit">Add</button></form>`;
     const left = tk.filter((x) => !x.done).length;
-    return card('td-plan', 'Today’s plan', 'planner', 'Planner', `<p class="fx-sub td-count">${ev.length} event${ev.length === 1 ? '' : 's'} · ${left} to-do${left === 1 ? '' : 's'} left</p>` + body);
+    const hol = P.holidays ? P.holidays() : [];
+    return card('td-plan', 'Today’s plan', 'planner', 'Planner', `${hol.length ? `<p class="td-hol">${hol.map((h) => esc(h.name) + (h.fed ? ' · federal holiday' : '')).join(' · ')}</p>` : ''}<p class="fx-sub td-count">${ev.length} event${ev.length === 1 ? '' : 's'} · ${left} to-do${left === 1 ? '' : 's'} left</p>` + body);
   }
   function habits() {
     const H = LK.habits; if (!H) return '';

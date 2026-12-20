@@ -1,6 +1,8 @@
 /*
  * planner.js — the Planner tab (#planner): a month calendar (each day shows its events and to-dos; pick a day),
- * the picked day's schedule (time + what) and to-dos, plus "anytime" to-dos with no date. Unfinished to-dos from earlier days carry over to today.
+ * the picked day's schedule (time + what) and to-dos, plus "anytime" to-dos with no date.
+ * US holidays (federal + popular national days) are worked out for any year, so they never run out;
+ * a switch picks All / Federal only / Off (saved as S.hol). Unfinished to-dos from earlier days carry over to today.
  * Saved in localStorage key lk.planner.v1.
  */
 (function () {
@@ -11,6 +13,49 @@
   let view = day.slice(0, 7); // the month shown in the calendar, 'YYYY-MM'
   const DOWS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const MAXSHOW = 3; // items written out in a day square before "+N more"
+
+  // ---- US holidays, calculated for any year ----
+  const ymd = (y, m, d) => LK.iso(new Date(y, m - 1, d));
+  const nthDow = (y, m, dow, n) => { const first = new Date(y, m - 1, 1).getDay(); return ymd(y, m, 1 + ((dow - first + 7) % 7) + (n - 1) * 7); };
+  const lastDow = (y, m, dow) => { const last = new Date(y, m, 0); return ymd(y, m, last.getDate() - ((last.getDay() - dow + 7) % 7)); };
+  function easter(y) { // anonymous Gregorian algorithm
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return ymd(y, mo, da);
+  }
+  const holCache = {};
+  function holidaysOfYear(y) {
+    if (holCache[y]) return holCache[y];
+    const out = {}, add = (d, name, fed, note) => { (out[d] = out[d] || []).push({name, fed: !!fed, note: note || ''}); };
+    const fixedFed = [[1, 1, "New Year's Day"], [6, 19, 'Juneteenth'], [7, 4, 'Independence Day'], [11, 11, 'Veterans Day'], [12, 25, 'Christmas Day']];
+    fixedFed.forEach(([m, d, name]) => {
+      const iso = ymd(y, m, d), dow = new Date(y, m - 1, d).getDay();
+      add(iso, name, true, dow === 6 || dow === 0 ? 'day off is ' + (dow === 6 ? 'Friday' : 'Monday') : '');
+      if (dow === 6) add(addDays(iso, -1), name + ' (observed)', true, 'federal day off');
+      if (dow === 0) add(addDays(iso, 1), name + ' (observed)', true, 'federal day off');
+    });
+    add(nthDow(y, 1, 1, 3), 'Martin Luther King Jr. Day', true);
+    add(nthDow(y, 2, 1, 3), "Presidents' Day", true, "Washington's Birthday");
+    add(lastDow(y, 5, 1), 'Memorial Day', true);
+    add(nthDow(y, 9, 1, 1), 'Labor Day', true);
+    add(nthDow(y, 10, 1, 2), 'Columbus Day', true, "also Indigenous Peoples' Day");
+    add(nthDow(y, 11, 4, 4), 'Thanksgiving', true);
+    // popular national days (not days off)
+    add(ymd(y, 2, 2), 'Groundhog Day'); add(ymd(y, 2, 14), "Valentine's Day"); add(ymd(y, 3, 17), "St. Patrick's Day");
+    add(easter(y), 'Easter'); add(ymd(y, 4, 22), 'Earth Day'); add(nthDow(y, 5, 0, 2), "Mother's Day");
+    add(ymd(y, 6, 14), 'Flag Day'); add(nthDow(y, 6, 0, 3), "Father's Day"); add(ymd(y, 9, 11), 'Patriot Day');
+    add(ymd(y, 10, 31), 'Halloween'); add(ymd(y, 12, 24), 'Christmas Eve'); add(ymd(y, 12, 31), "New Year's Eve");
+    if (y % 2 === 0) add(addDays(nthDow(y, 11, 1, 1), 1), 'Election Day'); // federal elections: the Tuesday after the first Monday in November, even years
+    return (holCache[y] = out);
+  }
+  const holMode = () => st.S.hol || 'all';
+  function holidaysOn(d) {
+    const mode = holMode(); if (mode === 'off') return [];
+    const y = +d.slice(0, 4);
+    // an observed day can fall in the year before (New Year's Day on a Saturday is observed Dec 31)
+    const list = (holidaysOfYear(y)[d] || []).concat(d.slice(5) === '12-31' ? (holidaysOfYear(y + 1)[d] || []) : []);
+    return mode === 'fed' ? list.filter((h) => h.fed) : list;
+  }
 
   const evOn = (d) => st.S.events.filter((e) => e.date === d).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
   const tasksOn = (d) => {
@@ -33,19 +78,21 @@
     const t = today(), days = monthDays(view);
     const cells = days.map((d) => {
       const ev = evOn(d), tk = st.S.tasks.filter((x) => x.date === d && !x.done);
-      const items = ev.map((e) => `<li class="pl-ci ev">${e.time ? `<b>${shortTime(e.time)}</b> ` : ''}${esc(e.title)}</li>`)
+      const hol = holidaysOn(d);
+      const items = hol.map((h) => `<li class="pl-ci hol${h.fed ? ' fed' : ''}">${esc(h.name)}</li>`).concat(ev.map((e) => `<li class="pl-ci ev">${e.time ? `<b>${shortTime(e.time)}</b> ` : ''}${esc(e.title)}</li>`))
         .concat(tk.map((x) => `<li class="pl-ci tk">${esc(x.text)}</li>`));
-      const n = items.length, out = d.slice(0, 7) !== view;
-      const cls = ['pl-cell', out ? 'out' : '', d === t ? 'today' : '', d === day ? 'sel' : '', n ? 'has' : ''].filter(Boolean).join(' ');
-      const label = `${fmt(d, {weekday: 'long', month: 'long', day: 'numeric'})}${d === t ? ', today' : ''}: ${n ? n + ' item' + (n > 1 ? 's' : '') : 'nothing planned'}`;
+      const n = items.length, mine = n - hol.length, out = d.slice(0, 7) !== view;
+      const cls = ['pl-cell', out ? 'out' : '', d === t ? 'today' : '', d === day ? 'sel' : '', n ? 'has' : '', hol.some((h) => h.fed) ? 'fedday' : ''].filter(Boolean).join(' ');
+      const label = `${fmt(d, {weekday: 'long', month: 'long', day: 'numeric'})}${d === t ? ', today' : ''}${hol.length ? ', ' + hol.map((h) => h.name + (h.fed ? ' (federal holiday)' : '')).join(', ') : ''}: ${mine ? mine + ' item' + (mine > 1 ? 's' : '') : 'nothing planned'}`;
       return `<button type="button" class="${cls}" data-act="pick" data-d="${d}" aria-pressed="${d === day}" aria-label="${esc(label)}">
         <span class="pl-num">${parse(d).getDate()}</span>
-        ${n ? `<ul class="pl-items" aria-hidden="true">${items.slice(0, MAXSHOW).join('')}${n > MAXSHOW ? `<li class="pl-more">+${n - MAXSHOW} more</li>` : ''}</ul><span class="pl-dots" aria-hidden="true">${'<i></i>'.repeat(Math.min(n, 3))}</span>` : ''}
+        ${n ? `<ul class="pl-items" aria-hidden="true">${items.slice(0, MAXSHOW).join('')}${n > MAXSHOW ? `<li class="pl-more">+${n - MAXSHOW} more</li>` : ''}</ul><span class="pl-dots" aria-hidden="true">${hol.length ? '<i class="h"></i>' : ''}${'<i></i>'.repeat(Math.min(mine, 3))}</span>` : ''}
       </button>`;
     }).join('');
     const title = fmt(view + '-01', {month: 'long', year: 'numeric'});
     return `<div class="pl-mhead"><h2 class="fx-h2" id="pl-month-h">${esc(title)}</h2>
-        <div class="pl-mnav"><button type="button" class="fx-round sm" data-act="m-prev" aria-label="Previous month">‹</button>
+        <div class="pl-mnav"><label class="pl-holsel"><span>Holidays</span><select class="fx-in" id="pl-hol" aria-label="Holidays to show">${[['all', 'All'], ['fed', 'Federal only'], ['off', 'Off']].map(([v, n]) => `<option value="${v}"${holMode() === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+        <button type="button" class="fx-round sm" data-act="m-prev" aria-label="Previous month">‹</button>
         ${view !== t.slice(0, 7) ? '<button type="button" class="fx-ghost sm" data-act="m-today">This month</button>' : ''}
         <button type="button" class="fx-round sm" data-act="m-next" aria-label="Next month">›</button></div></div>
       <div class="pl-dow" aria-hidden="true">${DOWS.map((x) => `<span>${x}</span>`).join('')}</div>
@@ -68,7 +115,9 @@
       if (day.slice(0, 7) !== view && !keepView) view = day.slice(0, 7);
       keepView = false;
       $('pl-week').innerHTML = monthHTML();
+      const hol = holidaysOn(day);
       $('pl-sched').innerHTML = `<div class="fx-h"><h2 class="fx-h2">Schedule</h2><span class="fx-sub">${ev.length} event${ev.length === 1 ? '' : 's'}</span></div>
+        ${hol.length ? `<ul class="pl-hols">${hol.map((h) => `<li class="${h.fed ? 'fed' : ''}"><b>${esc(h.name)}</b><span>${h.fed ? 'Federal holiday' : 'National day'}${h.note ? ' · ' + esc(h.note) : ''}</span></li>`).join('')}</ul>` : ''}
         ${ev.length ? `<ul class="pl-evs">${ev.map((e) => `<li><b>${time12(e.time)}</b><span>${esc(e.title)}</span><button type="button" class="pl-x" data-act="del-ev" data-id="${e.id}" aria-label="Delete ${esc(e.title)}">✕</button></li>`).join('')}</ul>` : '<p class="fx-sub">Nothing scheduled. Add appointments, work, the gym, anything with a time.</p>'}
         <form class="pl-add" id="pl-ev-form"><label class="fx-field pl-time">Time<input class="fx-in" type="time" name="time"></label>
           <label class="fx-field pl-grow">What<input class="fx-in" name="title" maxlength="80" required placeholder="e.g. Dentist"></label>
@@ -101,6 +150,7 @@
   function onChange(e) {
     const t = e.target;
     if (t.id === 'pl-date' && t.value) { day = t.value; render(); }
+    else if (t.id === 'pl-hol') { st.S.hol = t.value; st.save(); keepView = true; render(); window.dispatchEvent(new CustomEvent('lk:planner')); }
     else if (t.dataset.task) { toggle(t.dataset.task, t.checked); render(); }
   }
   function onSubmit(e) {
@@ -126,6 +176,7 @@
   function toggle(id, on) { const t = st.S.tasks.find((x) => x.id === id); if (!t) return; t.done = on == null ? !t.done : on; if (t.done && !t.date) t.doneOn = today(); st.save(); }
 
   LK.planner = {
+    holidays: (d) => holidaysOn(d || today()),
     events: (d) => evOn(d || today()), tasks: (d) => tasksOn(d || today()), anytime, toggle, time12,
     addTask: (text, d) => { st.S.tasks.push({id: uid(), date: d === undefined ? today() : d, text, done: false}); st.save(); }
   };
