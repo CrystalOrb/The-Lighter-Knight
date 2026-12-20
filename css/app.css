@@ -67,8 +67,8 @@ html,body{background:#E2DACA}
 .ap .hd-nav .hd-tab small{font-size:12px;font-weight:600;color:#1F1A14}
 .ap .hd-nav .hd-tab[aria-current="page"]{background:#5E5750 !important;color:#F3E9D8 !important}
 .ap .hd-nav .hd-tab[aria-current="page"] small{color:#E9E2D3}
-.ap .hd-wrap:not(.in-workout)>.wk-nav,.ap .hd-wrap:not(.in-gn)>.gn-nav{display:none !important}
-.ap .wk-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+.ap .hd-wrap:not(.in-day)>.day-nav,.ap .hd-wrap:not(.in-workout)>.wk-nav,.ap .hd-wrap:not(.in-gn)>.gn-nav{display:none !important}
+.ap .wk-nav,.ap .day-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
 .ap .gn-nav{grid-template-columns:repeat(2,minmax(0,1fr));max-width:520px}
 @media (max-width:560px){.ap .hd-nav .hd-tab{font-size:13px !important;padding:6px 2px !important}.ap .hd-nav .hd-tab small{font-size:11px}}
 
@@ -458,25 +458,112 @@ html.fx-lock .hd-stage::after{content:"";position:fixed;left:0;right:0;top:0;hei
   .td-hero[data-ph="night"]::before{background:linear-gradient(90deg,rgba(24,22,26,.74) 0%,rgba(24,22,26,.66) 62%,rgba(24,22,26,.25) 100%)}
 }
 
-/* ---------- Today: the big Habits box (was the Habits tab) ---------- */
-#hb-box{scroll-margin-top:96px}
-.hb-big .fx-h{margin-bottom:8px}
-.hb-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:18px 28px}
-.hb-h3{margin:0;font-family:var(--font-anthropic-serif);font-size:18px;font-weight:700;color:#F3E9D8}
-.hb-now .hb-ring p{line-height:1.4}
-.hb-now .hb-ring b{color:#F3E9D8}
-.hb-editor{margin-top:16px;padding-top:14px;border-top:1px solid rgba(243,233,216,.16);display:flex;flex-direction:column;gap:10px}
-@media (min-width:900px){
-  .hb-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .hb-wk{border-left:1px solid rgba(243,233,216,.14);padding-left:28px}
+/* ---------- round check circles (habits, fitness week, supplements, work) ---------- */
+.lk-circ{position:relative;display:grid;place-items:center;width:44px;height:44px;flex:none;cursor:pointer}
+.lk-circ input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.lk-circ>span[aria-hidden]{pointer-events:none;width:28px;height:28px;border-radius:50%;border:2px solid #CFC6B6;box-sizing:border-box;display:grid;place-items:center;transition:background .15s ease,transform .15s ease}
+.lk-circ input:checked+span{background:#A9C08A;border-color:#A9C08A}
+.lk-circ input:checked+span::after{content:"✓";color:#1F1A14;font-weight:800;font-size:15px;line-height:1}
+.lk-circ:hover>span[aria-hidden]{transform:scale(1.08)}
+.lk-circ input:focus-visible+span{outline:3px solid #F3E9D8;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.lk-circ>span[aria-hidden]{transition:none}.lk-circ:hover>span[aria-hidden]{transform:none}}
+
+/* ---------- Workout & Health → Habits: the timed daily list + counters ---------- */
+.rt-wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr);gap:16px;align-items:start}
+.rt-side{display:flex;flex-direction:column;gap:14px;position:sticky;top:92px}
+.rt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px 16px;flex-wrap:wrap}
+.rt-day{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rt-date{margin:0;text-align:center;min-width:120px;line-height:1.2}
+.rt-date b{display:block;font-family:var(--font-anthropic-serif);font-size:18px;color:#F3E9D8}
+.rt-date span{font-size:13px;color:#E2D7C4}
+.rt-bar{margin:12px 0 4px}
+.rt-list{list-style:none;margin:10px 0 0;padding:0}
+.rt-row{display:grid;grid-template-columns:78px minmax(0,1fr) 44px;align-items:center;gap:8px;border-radius:12px;padding:0 4px 0 10px;min-height:46px}
+.rt-list .rt-row+.rt-row{border-top:1px solid rgba(243,233,216,.09)}
+.rt-time{font-size:13.5px;font-weight:700;color:#E2D7C4;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rt-row.empty .rt-time{color:#E2D7C4;font-weight:600}
+.rt-row.now{background:rgba(233,226,211,.12)}
+.rt-row.now .rt-time{color:#F3E9D8}
+.rt-row.now .rt-time::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#A9C08A;margin-left:6px;vertical-align:1px}
+.rt-in{width:100%;box-sizing:border-box;background:transparent;border:0;border-bottom:1.5px solid transparent;color:#F3E9D8;font:inherit;font-size:15.5px;padding:8px 4px;border-radius:0}
+.rt-in::placeholder{color:#B8AF9F}
+.rt-in:hover{border-bottom-color:rgba(243,233,216,.3)}
+.rt-in:focus{outline:none;border-bottom-color:#F3E9D8;background:rgba(0,0,0,.12)}
+.rt-row.on .rt-in,.rt-row.on .rt-txt{text-decoration:line-through;text-decoration-color:rgba(243,233,216,.6);color:#E2D7C4}
+.rt-ct .fx-h{margin-bottom:6px}
+.rt-wbody{display:flex;gap:16px;align-items:center}
+.rt-cup{appearance:none;border:0;background:rgba(0,0,0,.14);border-radius:18px;padding:8px 10px 6px;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;flex:none;color:#F3E9D8;font:inherit}
+.rt-cup:hover{background:rgba(0,0,0,.22)}
+.rt-cup:active{transform:scale(.97)}
+.rt-cup:focus-visible{outline:3px solid #F3E9D8;outline-offset:2px}
+.rt-plus{font-size:12.5px;font-weight:800}
+.rt-num{width:100%;box-sizing:border-box;background:rgba(0,0,0,.14);border:0;border-radius:12px;color:#F3E9D8;font-family:var(--font-anthropic-serif);font-size:32px;font-weight:700;padding:6px 12px;margin:2px 0 4px}
+.rt-num:focus{outline:3px solid #F3E9D8;outline-offset:1px}
+.rt-steps{margin-top:8px;gap:8px}
+.fx-btn.sm{min-height:36px;padding:0 14px;font-size:13.5px;border-radius:999px;box-shadow:none}
+@media (max-width:1000px){
+  .rt-wrap{grid-template-columns:minmax(0,1fr)}
+  .rt-side{position:static;order:-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rt-wbody{flex-direction:column;align-items:flex-start;gap:8px}
 }
-@media (min-width:1100px){
-  .hb-cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
-  .hb-now .hb-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:700px){
+  .rt-side{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .rt-side .rt-water{grid-column:1/-1}
+  .rt-wbody{flex-direction:row;align-items:center}
+  .rt-water .rt-cup svg{width:64px;height:88px}
+  .rt-ct{padding:14px !important}
+  .rt-ct .fx-h{flex-wrap:wrap}
+  .rt-num{font-size:24px;padding:4px 10px}
+  .rt-steps{gap:6px}
+  .rt-steps .sm{padding:0 9px}
+  .rt-row{grid-template-columns:66px minmax(0,1fr) 44px;padding-left:6px;gap:4px}
+  .rt-time{font-size:12.5px}
 }
-@media (max-width:600px){
-  .hb-row{grid-template-columns:minmax(64px,1.25fr) repeat(7,minmax(0,1fr));gap:3px}
-  .hb-row>span:first-child{font-size:12.5px}
-  .hb-cell{aspect-ratio:auto;height:36px;min-height:0;border-radius:9px}
-}
-@media (max-width:400px){.ap .wk-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Today: today's habits from the timed list */
+.rt-tlist{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 12px}
+.rt-tlist .rt-row{grid-template-columns:70px minmax(0,1fr) 44px;background:rgba(0,0,0,.12)}
+.rt-tlist .rt-row.on{background:rgba(70,89,47,.55)}
+.rt-tlist .rt-row.now{background:rgba(233,226,211,.14)}
+.rt-txt{font-size:15px;color:#F3E9D8;overflow-wrap:anywhere}
+
+/* Supplements + Work lists */
+.sp-when{margin:14px 0 4px}
+.sp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.sp-row{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.12);border-radius:14px;padding:4px 6px 4px 14px;min-height:52px}
+.sp-row.on{background:rgba(70,89,47,.55)}
+.sp-n{flex:1;min-width:0;display:flex;flex-direction:column}
+.sp-n b{font-weight:700;color:#F3E9D8;overflow-wrap:anywhere}
+.sp-n small{font-size:13px;color:#E2D7C4}
+.sp-dose{width:150px}
+.wk-row{padding-left:4px}
+.wk-row.on .sp-n b{text-decoration:line-through;color:#E2D7C4}
+.wk-late{color:#FFC2A3 !important;font-weight:700}
+.wk-toggle{margin-top:12px}
+.wk-done{margin:10px 0}
+.wk-text{width:100%;box-sizing:border-box;min-height:300px;line-height:1.5;resize:vertical}
+.pl-goday{background:none;border:0;padding:0;font:inherit;cursor:pointer}
+
+/* Fitness: this week as a check-off list */
+.wc-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wc-range{font-size:14px;font-weight:700;color:#F3E9D8;min-width:112px;text-align:center}
+.wc-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.wc-row{display:grid;grid-template-columns:60px minmax(0,1fr) 44px;align-items:center;gap:10px;background:rgba(0,0,0,.12);border-radius:14px;padding:4px 6px 4px 4px}
+.wc-row.on{background:rgba(70,89,47,.55)}
+.wc-row.today{box-shadow:inset 0 0 0 2px rgba(243,233,216,.55)}
+.wc-day{appearance:none;border:0;border-radius:11px;background:#4C4640;color:#F3E9D8;font:inherit;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;line-height:1.1}
+.wc-day b{font-size:14px}
+.wc-day small{font-size:12.5px;color:#E2D7C4}
+.wc-row.sel .wc-day{background:#E2DACA;color:#1F1A14}
+.wc-row.sel .wc-day small{color:#1F1A14}
+.wc-day:focus-visible{outline:3px solid #F3E9D8;outline-offset:2px}
+.wc-what{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.wc-k{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 9px;background:#E9E2D3;color:#1F1A14}
+.wc-k.k-run{background:#C9D8B4}
+.wc-k.k-rest{background:#4C4640;color:#F3E9D8}
+.wc-t{color:#F3E9D8;font-size:15px;overflow-wrap:anywhere}
+.wc-what em{font-style:normal;font-size:12.5px;font-weight:700;color:#E9E2D3}
+.wc-row.on .wc-t{color:#E6EFD9}
+.fx-more{display:flex;gap:6px 18px;flex-wrap:wrap;margin:-4px 2px 0}
+.fx-more a{color:#1F1A14;font-weight:700;font-size:14.5px;min-height:36px;display:inline-flex;align-items:center;text-underline-offset:3px}
+html:has(.ap){scroll-padding-top:100px;scroll-padding-bottom:16px}

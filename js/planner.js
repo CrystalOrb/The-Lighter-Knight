@@ -1,6 +1,7 @@
 /*
- * planner.js — the Planner tab (#planner): a month calendar (each day shows its events and to-dos; pick a day),
- * the picked day's schedule (time + what) and to-dos, plus "anytime" to-dos with no date.
+ * planner.js — Day → Calendar (#planner): a month calendar (each day shows its events and to-dos; pick a day)
+ * and the picked day's schedule (time + what); and Day → Tasks (#tasks): the day's to-dos, "anytime" to-dos with no date,
+ * and what's coming up. Both pages share the picked day.
  * US holidays (federal + popular national days) are worked out for any year, so they never run out;
  * a switch picks All / Federal only / Off (saved as S.hol). Unfinished to-dos from earlier days carry over to today.
  * Saved in localStorage key lk.planner.v1.
@@ -106,12 +107,34 @@
   }
 
   let keepView = false;
+  function todoHTML(tk, any, done) {
+      $('pl-todo').innerHTML = `<div class="fx-h"><h2 class="fx-h2">To-do</h2><span class="fx-sub">${done} of ${tk.length} done</span></div>
+        ${tk.length ? `<ul class="fx-checks">${tk.map(taskLi).join('')}</ul>` : '<p class="fx-sub">No to-dos for this day yet.</p>'}
+        <form class="pl-add" id="pl-task-form"><label class="fx-field pl-grow">New to-do<input class="fx-in" name="text" maxlength="120" required placeholder="e.g. Call about the bid"></label>
+          <label class="fx-field">For<select class="fx-in" name="when"><option value="day">${day === today() ? 'Today' : esc(fmt(day))}</option><option value="any">Anytime</option></select></label>
+          <button class="fx-btn" type="submit">Add</button></form>
+        <div class="pl-any"><h3 class="fx-mini">Anytime</h3>${any.length ? `<ul class="fx-checks">${any.map(taskLi).join('')}</ul>` : '<p class="fx-sub">To-dos with no date land here.</p>'}</div>`;
+  }
+
   function render() {
-    const page = $('planner-page'); if (!page || page.hidden) return;
+    const cal = $('planner-page'), tp = $('tasks-page');
+    const page = cal && !cal.hidden ? cal : tp && !tp.hidden ? tp : null; if (!page) return;
     LK.keep(page, () => {
+      const ev = evOn(day), tk = tasksOn(day), any = anytime();
+      const done = tk.filter((x) => x.done).length;
+      if (page === tp) {
+        $('tk-eyebrow').textContent = fmt(day, {weekday: 'long', month: 'long', day: 'numeric'});
+        $('tk-date').value = day;
+        todoHTML(tk, any, done);
+        const t = today(), up = st.S.tasks.filter((x) => x.date && x.date > (day > t ? day : t) && !x.done).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 25);
+        const byDay = []; up.forEach((x) => { const g = byDay[byDay.length - 1]; if (g && g[0] === x.date) g[1].push(x); else byDay.push([x.date, [x]]); });
+        $('pl-up').innerHTML = `<div class="fx-h"><h2 class="fx-h2">Coming up</h2><span class="fx-sub">${up.length} to-do${up.length === 1 ? '' : 's'}</span></div>
+          ${byDay.length ? byDay.map(([d, xs]) => `<h3 class="fx-mini sp-when"><button type="button" class="fx-link pl-goday" data-act="pick" data-d="${d}">${esc(fmt(d, {weekday: 'long', month: 'short', day: 'numeric'}))}</button></h3><ul class="fx-checks">${xs.map(taskLi).join('')}</ul>`).join('')
+            : '<p class="fx-sub">Nothing dated ahead. Pick a later day above to plan a to-do for it.</p>'}`;
+        return;
+      }
       $('pl-eyebrow').textContent = fmt(day, {weekday: 'long', month: 'long', day: 'numeric'});
       $('pl-date').value = day;
-      const ev = evOn(day), tk = tasksOn(day), any = anytime();
       if (day.slice(0, 7) !== view && !keepView) view = day.slice(0, 7);
       keepView = false;
       $('pl-week').innerHTML = monthHTML();
@@ -122,13 +145,8 @@
         <form class="pl-add" id="pl-ev-form"><label class="fx-field pl-time">Time<input class="fx-in" type="time" name="time"></label>
           <label class="fx-field pl-grow">What<input class="fx-in" name="title" maxlength="80" required placeholder="e.g. Dentist"></label>
           <button class="fx-btn" type="submit">Add</button></form>`;
-      const done = tk.filter((x) => x.done).length;
-      $('pl-todo').innerHTML = `<div class="fx-h"><h2 class="fx-h2">To-do</h2><span class="fx-sub">${done} of ${tk.length} done</span></div>
-        ${tk.length ? `<ul class="fx-checks">${tk.map(taskLi).join('')}</ul>` : '<p class="fx-sub">No to-dos for this day yet.</p>'}
-        <form class="pl-add" id="pl-task-form"><label class="fx-field pl-grow">New to-do<input class="fx-in" name="text" maxlength="120" required placeholder="e.g. Call about the bid"></label>
-          <label class="fx-field">For<select class="fx-in" name="when"><option value="day">${day === today() ? 'Today' : esc(fmt(day))}</option><option value="any">Anytime</option></select></label>
-          <button class="fx-btn" type="submit">Add</button></form>
-        <div class="pl-any"><h3 class="fx-mini">Anytime</h3>${any.length ? `<ul class="fx-checks">${any.map(taskLi).join('')}</ul>` : '<p class="fx-sub">To-dos with no date land here.</p>'}</div>`;
+      $('pl-dayto').innerHTML = `<div class="fx-h"><h2 class="fx-h2">To-dos</h2><a class="fx-link" href="#tasks">${tk.length ? `${done} of ${tk.length} done · ` : ''}Tasks ›</a></div>
+        ${tk.length ? `<ul class="fx-checks">${tk.map((x) => `<li><label class="fx-check"><input type="checkbox" data-task="${x.id}" ${x.done ? 'checked' : ''}><span>${esc(x.text)}</span></label></li>`).join('')}</ul>` : '<p class="fx-sub">No to-dos for this day. Add them on the Tasks page.</p>'}`;
     });
   }
 
@@ -149,7 +167,7 @@
   }
   function onChange(e) {
     const t = e.target;
-    if (t.id === 'pl-date' && t.value) { day = t.value; render(); }
+    if ((t.id === 'pl-date' || t.id === 'tk-date') && t.value) { day = t.value; render(); }
     else if (t.id === 'pl-hol') { st.S.hol = t.value; st.save(); keepView = true; render(); window.dispatchEvent(new CustomEvent('lk:planner')); }
     else if (t.dataset.task) { toggle(t.dataset.task, t.checked); render(); }
   }
@@ -182,9 +200,9 @@
   };
   LK.register('planner', st, fresh, render);
   function start() {
-    const p = $('planner-page'); if (!p) return;
-    p.addEventListener('click', onClick); p.addEventListener('change', onChange); p.addEventListener('submit', onSubmit); p.addEventListener('keydown', onKey);
-    LK.onPage('planner', render);
+    ['planner-page', 'tasks-page'].forEach((id) => { const p = $(id); if (!p) return;
+      p.addEventListener('click', onClick); p.addEventListener('change', onChange); p.addEventListener('submit', onSubmit); p.addEventListener('keydown', onKey); });
+    LK.onPage('planner', render); LK.onPage('tasks', render);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

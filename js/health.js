@@ -139,7 +139,14 @@
     if (Object.keys(vals).filter((k) => k !== 'date').length) { await ingest(vals); LK.toast('Apple Health data saved'); render(); }
   }
 
-  LK.health = {day: (d) => rec(d || today()), goals: () => st.S.goals, sleep: (d) => (rec(d).sleep != null ? rec(d).sleep : null), fields: F, shortcut: SHORTCUT, paste};
+  // used by the counters on Workout & Health → Habits: set one number for a day (steps also go into the day log)
+  function setVal(d, k, v) {
+    d = d || today(); const r = st.S.days[d] = Object.assign({}, st.S.days[d] || {});
+    if (v == null || !isFinite(v)) delete r[k]; else r[k] = v;
+    st.save(); render();
+    if (k === 'steps') { try { LK.logDay(d, {steps: v == null ? null : Math.round(v)}); } catch (e) {} }
+  }
+  LK.health = {set: setVal, day: (d) => rec(d || today()), goals: () => st.S.goals, sleep: (d) => (rec(d).sleep != null ? rec(d).sleep : null), fields: F, shortcut: SHORTCUT, paste};
   LK.register('health', st, fresh, render);
   function start() {
     const p = $('health-page'); if (!p) return;

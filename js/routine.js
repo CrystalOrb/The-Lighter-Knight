@@ -1,0 +1,154 @@
+/*
+ * routine.js — Workout & Health → Habits (#habits), Dec 2026:
+ *   a big, long box with every half hour from 6:00 AM to 10:30 PM. Write what you do at each time (the list repeats every day)
+ *   and tick the round check as you finish each one. The day (top right of the box) moves with ‹ ›.
+ *   Beside it: counters for water (tap the glass for +8 oz), steps and miles ran, for the same day.
+ * Also draws the "Today's habits" box on Today (#rt-today).
+ * Saved in localStorage key lk.routine.v1: {items: {'06:00': 'Stretch'}, done: {'2026-12-20': {'06:00': 1}}, miles: {'2026-12-20': 2.5}}.
+ * Water lives in The Camp (LK.camp), steps in Health (LK.health).
+ */
+(function () {
+  const {$, esc, today, addDays, fmt} = LK;
+  const fresh = () => ({items: {}, done: {}, miles: {}});
+  const st = LK.store('lk.routine.v1', fresh);
+  let day = today();
+  let saveT = 0;
+
+  // every half hour, 6:00 AM to 10:30 PM
+  const SLOTS = []; for (let m = 6 * 60; m <= 22 * 60 + 30; m += 30) SLOTS.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+  const t12 = (s) => { const [h, m] = s.split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+  const isDone = (d, s) => !!(st.S.done[d] && st.S.done[d][s]);
+  const filled = () => SLOTS.filter((s) => (st.S.items[s] || '').trim());
+  const nowSlot = () => { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); let cur = null; for (const s of SLOTS) { const [h, mm] = s.split(':').map(Number); if (h * 60 + mm <= m) cur = s; } return cur; };
+  function setDone(d, s, on) {
+    const x = st.S.done[d] = st.S.done[d] || {};
+    if (on) x[s] = 1; else delete x[s];
+    if (!Object.keys(x).length) delete st.S.done[d];
+    st.save();
+  }
+  const fmtMi = (v) => (Math.round((v || 0) * 100) / 100).toString();
+
+  // ---- the big list ----
+  function renderBox() {
+    const box = $('rt-box'); if (!box) return;
+    LK.keep(box, () => {
+      const t = today(), f = filled(), n = f.filter((s) => isDone(day, s)).length, now = day === t ? nowSlot() : null;
+      box.innerHTML = `<div class="rt-head"><div><h2 class="fx-h2" id="rt-h">Daily list</h2><p class="fx-sub">${f.length ? `${n} of ${f.length} done` : 'Write what you do at each time. The list repeats every day.'}</p></div>
+          <div class="rt-day"><button type="button" class="fx-round sm" data-act="rt-prev" aria-label="Previous day">‹</button>
+            <p class="rt-date" aria-live="polite"><b>${esc(fmt(day, {weekday: 'long'}))}</b><span>${esc(fmt(day, {month: 'short', day: 'numeric', year: 'numeric'}))}</span></p>
+            <button type="button" class="fx-round sm" data-act="rt-next" aria-label="Next day">›</button>
+            ${day !== t ? '<button type="button" class="fx-ghost sm" data-act="rt-today">Today</button>' : ''}</div></div>
+        ${f.length ? `<span class="td-pbar rt-bar" aria-hidden="true"><i class="ok" style="width:${(n / f.length * 100).toFixed(0)}%"></i></span>` : ''}
+        <ol class="rt-list">${SLOTS.map((s) => {
+          const v = st.S.items[s] || '', on = isDone(day, s);
+          return `<li class="rt-row${on ? ' on' : ''}${s === now ? ' now' : ''}${v ? '' : ' empty'}"><span class="rt-time">${t12(s)}</span>
+            <label class="hd-sr" for="rt-i-${s}">What at ${t12(s)}</label><input class="rt-in" id="rt-i-${s}" data-rtitem="${s}" value="${esc(v)}" maxlength="80" placeholder="—" autocomplete="off">
+            <label class="lk-circ"><input type="checkbox" data-rtcheck="${s}" ${on ? 'checked' : ''}><span aria-hidden="true"></span><span class="hd-sr">${t12(s)}${v ? ' ' + esc(v) : ''} done</span></label></li>`;
+        }).join('')}</ol>`;
+    });
+  }
+
+  // ---- counters beside it: water, steps, miles ran ----
+  function renderSide() {
+    const el = $('rt-side'); if (!el) return;
+    LK.keep(el, () => {
+      const C = LK.camp, H = LK.health;
+      const w = C ? C.water(day) : 0, wg = C ? C.goals().water : 100, wf = Math.min(1, w / wg);
+      const steps = H && H.day(day).steps != null ? Math.round(H.day(day).steps) : 0, sg = H ? H.goals().steps : 15500;
+      const mi = st.S.miles[day] || 0;
+      el.innerHTML = `<section class="fx-card rt-ct rt-water" aria-labelledby="rt-w-h"><div class="fx-h"><h2 class="fx-h2" id="rt-w-h">Water</h2><span class="fx-sub">${w >= wg ? 'Goal hit ✓' : `${wg - w} oz to go`}</span></div>
+          <div class="rt-wbody"><button type="button" class="rt-cup" data-act="rt-water" aria-label="Add 8 ounces of water. Now ${w} of ${wg} ounces">${LK.glass('rt', wf, 96, 132)}<span class="rt-plus" aria-hidden="true">+8 oz</span></button>
+            <div><b class="td-big">${w} <small>of ${wg} oz</small></b><p class="fx-sub">Tap the glass to add 8 oz.</p>
+            <div class="fx-row">${w ? '<button type="button" class="fx-ghost sm" data-act="rt-water-minus" aria-label="Take away 8 ounces">−8 oz</button>' : ''}${LK.waterUndoBtn ? LK.waterUndoBtn(day, 'fx-ghost sm', w) : ''}</div></div></div></section>
+        <section class="fx-card rt-ct" aria-labelledby="rt-s-h"><div class="fx-h"><h2 class="fx-h2" id="rt-s-h">Steps</h2><span class="fx-sub">goal ${sg.toLocaleString()}</span></div>
+          <label class="hd-sr" for="rt-steps">Steps</label><input class="rt-num" id="rt-steps" type="number" inputmode="numeric" min="0" max="200000" step="100" value="${steps}">
+          <span class="td-pbar" aria-hidden="true"><i class="ok" style="width:${Math.min(100, steps / sg * 100).toFixed(0)}%"></i></span>
+          <div class="fx-row rt-steps"><button type="button" class="fx-ghost sm" data-act="rt-steps" data-n="-500" aria-label="Take away 500 steps">−500</button><button type="button" class="fx-ghost sm" data-act="rt-steps" data-n="500" aria-label="Add 500 steps">+500</button><button type="button" class="fx-btn sm" data-act="rt-steps" data-n="1000" aria-label="Add 1,000 steps">+1,000</button></div></section>
+        <section class="fx-card rt-ct" aria-labelledby="rt-m-h"><div class="fx-h"><h2 class="fx-h2" id="rt-m-h">Miles ran</h2></div>
+          <label class="hd-sr" for="rt-miles">Miles ran</label><input class="rt-num" id="rt-miles" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="${fmtMi(mi)}">
+          <div class="fx-row rt-steps"><button type="button" class="fx-ghost sm" data-act="rt-mi" data-n="-0.5" aria-label="Take away half a mile">−0.5</button><button type="button" class="fx-ghost sm" data-act="rt-mi" data-n="0.5" aria-label="Add half a mile">+0.5</button><button type="button" class="fx-btn sm" data-act="rt-mi" data-n="1" aria-label="Add 1 mile">+1 mi</button></div></section>`;
+      LK.glassFill(el);
+    });
+  }
+  // after typing in a time's box: update just the count and bar, so typing and moving between boxes isn't interrupted
+  function updateCount() {
+    const box = $('rt-box'); if (!box) return;
+    const f = filled(), n = f.filter((s) => isDone(day, s)).length;
+    const sub = box.querySelector('.rt-head .fx-sub'); if (sub) sub.textContent = f.length ? `${n} of ${f.length} done` : 'Write what you do at each time. The list repeats every day.';
+    let bar = box.querySelector('.rt-bar');
+    if (f.length && !bar) { box.querySelector('.rt-head').insertAdjacentHTML('afterend', '<span class="td-pbar rt-bar" aria-hidden="true"><i class="ok"></i></span>'); bar = box.querySelector('.rt-bar'); }
+    if (!f.length && bar) bar.remove();
+    else if (bar) bar.firstElementChild.style.width = (n / f.length * 100).toFixed(0) + '%';
+  }
+  function render() {
+    const p = $('habits-page'); if (!p || p.hidden) return;
+    renderBox(); renderSide();
+  }
+
+  // ---- the box on Today ----
+  function renderToday() {
+    const el = $('rt-today'), page = $('today-page'); if (!el || !page || page.hidden) return;
+    LK.keep(el, () => {
+      const t = today(), f = filled(), n = f.filter((s) => isDone(t, s)).length, now = nowSlot();
+      el.innerHTML = `<div class="fx-h"><h2 class="fx-h2" id="rt-today-h">Today’s habits</h2><a class="fx-link td-more" href="#habits">${f.length ? `${n} of ${f.length} done · ` : ''}Habits<span class="hd-sr"> page</span> ›</a></div>
+        ${f.length ? `<ul class="rt-tlist">${f.map((s) => `<li class="rt-row${isDone(t, s) ? ' on' : ''}${s === now ? ' now' : ''}"><span class="rt-time">${t12(s)}</span><span class="rt-txt">${esc(st.S.items[s])}</span>
+            <label class="lk-circ"><input type="checkbox" data-rtcheck="${s}" ${isDone(t, s) ? 'checked' : ''}><span aria-hidden="true"></span><span class="hd-sr">${t12(s)} ${esc(st.S.items[s])} done</span></label></li>`).join('')}</ul>`
+        : '<p class="fx-sub">Your daily list is empty. <a class="fx-link" href="#habits">Fill in your times on the Habits page ›</a></p>'}`;
+    });
+  }
+
+  function setMiles(d, v) {
+    v = Math.max(0, Math.round((v || 0) * 100) / 100);
+    if (v) st.S.miles[d] = v; else delete st.S.miles[d];
+    st.save();
+    try { LK.logDay(d, {run_mi: v || null}); } catch (e) {}
+  }
+  function onClick(e) {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const a = b.dataset.act, C = LK.camp, H = LK.health;
+    if (a === 'rt-prev') day = addDays(day, -1);
+    else if (a === 'rt-next') day = addDays(day, 1);
+    else if (a === 'rt-today') day = today();
+    else if (a === 'rt-water' && C) { C.addWater(8, day); window.dispatchEvent(new CustomEvent('lk:water')); return; }
+    else if (a === 'rt-water-minus' && C) { C.addWater(-8, day); window.dispatchEvent(new CustomEvent('lk:water')); return; }
+    else if (a === 'water-reset' && C) { C.resetWater(day); window.dispatchEvent(new CustomEvent('lk:water')); const u = document.querySelector('#rt-side [data-act="water-undo"]'); if (u) u.focus(); return; }
+    else if (a === 'water-undo' && C) { C.undoReset(); window.dispatchEvent(new CustomEvent('lk:water')); const r = document.querySelector('#rt-side [data-act="rt-water"]'); if (r) r.focus(); return; }
+    else if (a === 'rt-steps' && H) { const cur = H.day(day).steps || 0; H.set(day, 'steps', Math.max(0, Math.round(cur + +b.dataset.n))); renderSide(); return; }
+    else if (a === 'rt-mi') { setMiles(day, (st.S.miles[day] || 0) + +b.dataset.n); renderSide(); return; }
+    else return;
+    render();
+  }
+  function onChange(e) {
+    const t = e.target;
+    if (t.dataset.rtcheck) {
+      const d = t.closest('#rt-today') ? today() : day;
+      setDone(d, t.dataset.rtcheck, t.checked);
+      if (t.closest('#rt-today')) renderToday(); else renderBox();
+    } else if (t.dataset.rtitem) { clearTimeout(saveT); st.save(); updateCount(); }
+    else if (t.id === 'rt-steps' && LK.health) { const v = parseFloat(t.value); LK.health.set(day, 'steps', isFinite(v) && v > 0 ? Math.round(v) : null); renderSide(); }
+    else if (t.id === 'rt-miles') { const v = parseFloat(t.value); setMiles(day, isFinite(v) ? v : 0); renderSide(); }
+  }
+  function onInput(e) {
+    const t = e.target; if (!t.dataset.rtitem) return;
+    const v = t.value.trim(); if (v) st.S.items[t.dataset.rtitem] = t.value; else delete st.S.items[t.dataset.rtitem];
+    t.closest('.rt-row').classList.toggle('empty', !v);
+    clearTimeout(saveT); saveT = setTimeout(() => st.save(), 400);
+  }
+  // Enter in a time's box jumps to the next time
+  function onKey(e) {
+    const t = e.target; if (e.key !== 'Enter' || !t.dataset.rtitem) return;
+    e.preventDefault(); const i = SLOTS.indexOf(t.dataset.rtitem), n = SLOTS[i + 1] && $('rt-i-' + SLOTS[i + 1]); if (n) n.focus(); else t.blur();
+  }
+
+  LK.routine = {renderToday, filled: () => filled().map((s) => ({time: s, text: st.S.items[s], done: isDone(today(), s)}))};
+  LK.register('routine', st, fresh, () => { render(); renderToday(); });
+  function start() {
+    const p = $('habits-page');
+    if (p) { p.addEventListener('click', onClick); p.addEventListener('change', onChange); p.addEventListener('input', onInput); p.addEventListener('keydown', onKey); }
+    const td = $('rt-today'); if (td) td.addEventListener('change', onChange);
+    LK.onPage('habits', render);
+    window.addEventListener('lk:water', () => { const pg = $('habits-page'); if (pg && !pg.hidden) renderSide(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

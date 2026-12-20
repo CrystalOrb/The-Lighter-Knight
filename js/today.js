@@ -1,6 +1,6 @@
 /*
  * today.js — the Today home screen (#today): one glance at the whole day, pulled from the other tabs.
- * Workout (from the Workout tab), schedule and to-dos (Planner), the big Habits box (js/habits.js), health (Apple Watch sync), water,
+ * Workout (from the Workout tab), schedule and to-dos (Planner), today's timed habits (js/routine.js draws that box), health (Apple Watch sync), water,
  * money this month, the journal mood and the top goal. Tapping things here changes them in their own tab too.
  * Nothing is stored by this file itself.
  */
@@ -31,7 +31,7 @@
       <form class="pl-add" id="td-task-form"><label class="fx-field pl-grow"><span class="hd-sr">Add a to-do for today</span><input class="fx-in" name="text" maxlength="120" required placeholder="Add a to-do for today"></label><button class="fx-ghost" type="submit">Add</button></form>`;
     const left = tk.filter((x) => !x.done).length;
     const hol = P.holidays ? P.holidays() : [];
-    return card('td-plan', 'Today’s plan', 'planner', 'Planner', `${hol.length ? `<p class="td-hol">${hol.map((h) => esc(h.name) + (h.fed ? ' · federal holiday' : '')).join(' · ')}</p>` : ''}<p class="fx-sub td-count">${ev.length} event${ev.length === 1 ? '' : 's'} · ${left} to-do${left === 1 ? '' : 's'} left</p>` + body);
+    return card('td-plan', 'Today’s plan', 'tasks', 'Tasks', `${hol.length ? `<p class="td-hol">${hol.map((h) => esc(h.name) + (h.fed ? ' · federal holiday' : '')).join(' · ')}</p>` : ''}<p class="fx-sub td-count">${ev.length} event${ev.length === 1 ? '' : 's'} · ${left} to-do${left === 1 ? '' : 's'} left</p>` + body);
   }
   function health() {
     const L = LK.health; if (!L) return '';
@@ -139,7 +139,7 @@
       g.innerHTML = n === 3 ? col(W, Pl) + col(He, Wa) + col(M, J, N) : col(W, Pl, Wa) + col(He, M, J, N);
       LK.glassFill(g);
     });
-    if (LK.habits && LK.habits.render) LK.habits.render();
+    if (LK.routine) LK.routine.renderToday();
   }
 
   function onClick(e) {

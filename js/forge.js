@@ -140,7 +140,7 @@
 
   function renderHead() {
     const k = kindOf(day), lk = loggedKinds(day), t = todayISO();
-    $('fx-eyebrow').textContent = `${longDate(day)} · Training`;
+    $('fx-eyebrow').textContent = `${longDate(day)} · Fitness`;
     $('fx-title').textContent = day === t ? (k === 'rest' ? 'Rest and recover' : lk[k] ? 'Nice work today' : 'Ready to train')
       : day < t ? 'Looking back' : 'Looking ahead';
   }
@@ -199,15 +199,29 @@
       <div class="fx-stat"><b>${prs}</b><small>Personal records</small></div>`;
   }
 
+  // ---- this week's plan as a check-off list (Dec 2026): tick each day as you finish it ----
+  // lift/run days tick by logging the session in the day log (the same as "Finish & log"); rest days tick on their own
+  const restDone = (d) => (S.checks && S.checks[d] != null ? !!S.checks[d] : stretchDone(d));
+  const dayDone = (d) => { const k = kindOf(d); return k === 'rest' ? restDone(d) : !!loggedKinds(d)[k]; };
+  const planLine = (d) => {
+    const k = kindOf(d);
+    if (k === 'lift') return S.workouts[liftLetter(d)].name;
+    if (k === 'run') { const R = runFor(d); return `Run & walk · ${runText(R)}`; }
+    return 'Rest · mobility and an easy walk';
+  };
   function renderWeek() {
     const el = $('fx-week'); if (!el) return;
-    const t = todayISO();
-    el.innerHTML = `<h2 class="hd-sr">Pick a day</h2><div class="fx-strip">${weekDates(day).map((d) => {
-      const k = kindOf(d), lk = loggedKinds(d), ok = k === 'rest' ? stretchDone(d) : lk[k];
-      return `<button type="button" class="fx-dayb${ok ? ' done' : ''}${d === t ? ' today' : ''}${d === day ? ' sel' : ''}" data-act="pick-day" data-d="${d}" aria-pressed="${d === day}"
-        aria-label="${DOW_LONG[parse(d).getDay()]} ${shortDate(d)}: ${KIND[k]}${ok ? ', done' : ''}${d === t ? ' (today)' : ''}">
-        <small>${DOW[parse(d).getDay()][0]}</small><span class="fx-dot">${ok ? '✓' : parse(d).getDate()}</span><span class="k">${KIND[k]}</span></button>`;
-    }).join('')}</div>`;
+    const t = todayISO(), wk = weekDates(day), n = wk.filter(dayDone).length;
+    el.innerHTML = `<div class="fx-h"><h2 class="fx-h2" id="fx-wk-h">This week</h2>
+        <span class="wc-nav"><span class="fx-sub">${n} of 7 done</span><button type="button" class="fx-round sm" data-act="wk-prev" aria-label="Previous week">‹</button>
+        <span class="wc-range">${shortDate(wk[0])} – ${shortDate(wk[6])}</span><button type="button" class="fx-round sm" data-act="wk-next" aria-label="Next week">›</button></span></div>
+      <ul class="wc-list" aria-labelledby="fx-wk-h">${wk.map((d) => {
+        const k = kindOf(d), ok = dayDone(d), name = `${DOW_LONG[parse(d).getDay()]} ${shortDate(d)}`;
+        return `<li class="wc-row${ok ? ' on' : ''}${d === t ? ' today' : ''}${d === day ? ' sel' : ''}">
+          <button type="button" class="wc-day" data-act="pick-day" data-d="${d}" aria-pressed="${d === day}"><b>${DOW[parse(d).getDay()]}</b><small>${parse(d).getDate()}</small></button>
+          <span class="wc-what"><span class="wc-k k-${k}">${KIND[k]}</span><span class="wc-t">${esc(planLine(d))}</span>${d === t ? '<em>Today</em>' : ''}</span>
+          <label class="lk-circ"><input type="checkbox" data-wkcheck="${d}" ${ok ? 'checked' : ''}><span aria-hidden="true"></span><span class="hd-sr">${esc(name)}, ${KIND[k]} done</span></label></li>`;
+      }).join('')}</ul>`;
   }
 
   function renderRecord() {
@@ -356,7 +370,7 @@
     let main;
     if (!curDone && !exDone(s, e)) main = `<button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-strike">Set ${F.set + 1} done · ${cur.r === '' ? '' : cur.r + ' '}${unit}</button>`;
     else if (!allDone && nextIdx >= 0) main = `<button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-goto" data-i="${nextIdx}">Next: ${esc(W.ex[nextIdx].name)} ›</button>`;
-    else main = logged ? `<p class="fx-f-done">✓ Workout logged</p><button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-close">Back to Training</button>`
+    else main = logged ? `<p class="fx-f-done">✓ Workout logged</p><button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-close">Back to Fitness</button>`
       : `<button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-finish">Finish &amp; log workout</button>`;
     const bigNum = bw
       ? `<div class="fx-w"><button type="button" class="fx-pm" data-act="f-r" data-d="${timed ? -5 : -1}" aria-label="${timed ? '5 seconds less' : 'One rep less'}">−</button>
@@ -397,7 +411,7 @@
         <div class="fx-wcard"><div class="fx-fields">
           <label class="fx-field"><span>Total minutes</span><input class="fx-in" data-run="min" type="number" inputmode="decimal" min="0" max="300" step="1" value="${s.run.min != null ? s.run.min : R.total}"></label>
           <label class="fx-field"><span>Miles (optional)</span><input class="fx-in" data-run="mi" type="number" inputmode="decimal" min="0" max="50" step="0.01" value="${s.run.mi != null ? s.run.mi : ''}"></label></div></div>
-        ${logged ? `<p class="fx-f-done">✓ Run logged to your progress</p><button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-close">Back to Training</button>`
+        ${logged ? `<p class="fx-f-done">✓ Run logged to your progress</p><button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-close">Back to Fitness</button>`
                  : `<button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-finish">Finish &amp; log the run</button>`}
         <div class="fx-row fx-center"><button type="button" class="fx-pill" data-act="run-restart">Start the timer again</button></div>`;
     }
@@ -460,6 +474,7 @@
     const d = el.dataset;
     if (d.act) return `[data-act="${d.act}"]` + ['i', 'd', 'k', 'w'].map((x) => (d[x] != null ? `[data-${x}="${d[x]}"]` : '')).join('');
     if (d.stretch) return `[data-stretch="${d.stretch}"]`;
+    if (d.wkcheck) return `[data-wkcheck="${d.wkcheck}"]`;
     if (d.sched) return `[data-sched="${d.sched}"]`;
     if (d.run) return `[data-run="${d.run}"]`;
     return null;
@@ -474,24 +489,25 @@
   }
 
   // ---- write the lift or run into the day log ----
-  async function setLogged(on) {
-    const k = kindOf(day);
-    const prev = Object.assign({}, logRow(day) || {});
+  async function setLogged(on, d) {
+    d = d || day;
+    const k = kindOf(d);
+    const prev = Object.assign({}, logRow(d) || {});
     delete prev.id;
     const kinds = new Set(String(prev.workout || '').split('+').filter(Boolean));
     if (on) { kinds.add(k); kinds.delete('rest'); } else kinds.delete(k);
     const order = ['lift', 'run', 'rest'];
-    const merged = Object.assign({}, prev, {date: day});
+    const merged = Object.assign({}, prev, {date: d});
     if (kinds.size) merged.workout = order.filter((x) => kinds.has(x)).join('+'); else delete merged.workout;
     if (k === 'run') {
-      const s = ensure(day);
-      if (on) { if (s.run.min != null) merged.run_min = s.run.min; else if (merged.run_min == null) merged.run_min = runFor(day).total; if (s.run.mi != null) merged.run_mi = s.run.mi; }
+      const s = ensure(d);
+      if (on) { if (s.run.min != null) merged.run_min = s.run.min; else if (merged.run_min == null) merged.run_min = runFor(d).total; if (s.run.mi != null) merged.run_mi = s.run.mi; }
       else { delete merged.run_min; delete merged.run_mi; }
     }
     try {
       const db = await lkUse('db');
-      await db.doc('data/health/days/' + day).set(merged);
-      ensure(day).logged = on; save();
+      await db.doc('data/health/days/' + d).set(merged);
+      ensure(d).logged = on; save();
       MSG = {text: on ? 'Logged. One session closer to your goal.' : 'Removed from your log.', bad: false};
       refresh(render); return true;
     } catch (e) { MSG = {text: 'That wasn’t saved. Try again.', bad: true}; refresh(render); return false; }
@@ -529,6 +545,7 @@
     else if (a === 'day-next') newDay(addDays(day, 1));
     else if (a === 'day-today') newDay(todayISO());
     else if (a === 'pick-day') newDay(b.dataset.d);
+    else if (a === 'wk-prev' || a === 'wk-next') newDay(addDays(day, a === 'wk-prev' ? -7 : 7));
     else if (a === 'kind') { const s = ensure(day); s.kind = b.dataset.k; save(); refresh(render); }
     else if (a === 'ab') { const s = ensure(day); s.w = b.dataset.w; save(); refresh(render); }
     else if (a === 'round') {
@@ -580,6 +597,11 @@
     const t = ev.target;
     if (t.id === 'fg-date' && t.value) { day = t.value; MSG = {text: '', bad: false}; render(); }
     else if (t.dataset.sched != null) { S.schedule[+t.dataset.sched] = t.value; save(); refresh(render); }
+    else if (t.dataset.wkcheck) {
+      const d = t.dataset.wkcheck, k = kindOf(d);
+      if (k === 'rest') { S.checks = S.checks || {}; S.checks[d] = t.checked; save(); refresh(render); }
+      else setLogged(t.checked, d);
+    }
     else if (t.dataset.stretch) { const s = ensure(day); s.stretch[t.dataset.stretch] = t.checked; save(); refresh(render); }
     else if (t.dataset.run) { const s = ensure(day); s.run[t.dataset.run] = num(t.value); save(); }
   }

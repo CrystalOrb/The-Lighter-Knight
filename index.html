@@ -575,17 +575,17 @@ html.fx-lock{overflow:hidden}
   <div class="ap-logo-wrap"><span class="ap-logo" aria-hidden="true">L</span><span class="ap-lbl ap-brand-t"><b>Lighter</b><small>Daily dashboard</small></span></div>
   <nav aria-label="Tabs">
     <ul class="ap-nav">
-      <li><a class="ap-link" href="#today" data-nav="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Today</span></a></li>
-      <li><a class="ap-link" href="#planner" data-nav="planner"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Planner</span></a></li>
-      <li><a class="ap-link" href="#journey" data-nav="workout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Workout &amp; health</span></a></li>
+      <li><a class="ap-link" href="#today" data-nav="day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Day</span></a></li>
+      <li><a class="ap-link" href="#habits" data-nav="workout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Workout &amp; Health</span></a></li>
       <li><a class="ap-link" href="#money" data-nav="money"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16" cy="14.5" r="1.3"/></svg><span>Money</span></a></li>
-      <li><a class="ap-link" href="#goals" data-nav="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg><span>Goals &amp; notes</span></a></li>
+      <li><a class="ap-link" href="#goals" data-nav="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg><span>Goals &amp; Notes</span></a></li>
     </ul>
   </nav>
   <a class="ap-link ap-foot" href="#settings" data-nav="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span>Backup &amp; settings</span></a>
 </aside>
 <div class="hd-wrap" role="main" id="main" tabindex="-1">
-  <nav class="hd-nav wk-nav" aria-label="Workout and health pages"><a class="hd-tab" href="#journey" data-page="journey" aria-current="page">Progress</a><a class="hd-tab" href="#meals" data-page="meals">Meals</a><a class="hd-tab" href="#forge" data-page="forge">Training</a><a class="hd-tab" href="#camp" data-page="camp">Sleep &amp; water</a><a class="hd-tab" href="#health" data-page="health">Health</a></nav>
+  <nav class="hd-nav day-nav" aria-label="Day pages"><a class="hd-tab" href="#today" data-page="today">Today</a><a class="hd-tab" href="#tasks" data-page="tasks">Tasks</a><a class="hd-tab" href="#planner" data-page="planner">Calendar</a><a class="hd-tab" href="#work" data-page="work">Work</a></nav>
+  <nav class="hd-nav wk-nav" aria-label="Workout and health pages"><a class="hd-tab" href="#habits" data-page="habits">Habits</a><a class="hd-tab" href="#forge" data-page="forge">Fitness</a><a class="hd-tab" href="#meals" data-page="meals">Food</a><a class="hd-tab" href="#supps" data-page="supps">Supple&shy;ments</a></nav>
   <nav class="hd-nav gn-nav" aria-label="Goals and notes pages"><a class="hd-tab" href="#goals" data-page="goals">Goals &amp; journal</a><a class="hd-tab" href="#notes" data-page="notes">Notes</a></nav>
   <section class="hd-card hd-prog" id="summit" data-embeddable aria-labelledby="prog-h">
     <div class="hd-prog-top">
@@ -937,9 +937,9 @@ html.fx-lock{overflow:hidden}
   </section>
 
   <!-- THE FORGE · workouts (js/forge.js) -->
-  <section class="lk-sub fx" id="forge-page" hidden aria-label="Training">
+  <section class="lk-sub fx" id="forge-page" hidden aria-label="Fitness">
     <header class="fx-head">
-      <div><p class="fx-eyebrow" id="fx-eyebrow">Training</p><h1 class="fx-title" id="fx-title">Training</h1></div>
+      <div><p class="fx-eyebrow" id="fx-eyebrow">Fitness</p><h1 class="fx-title" id="fx-title">Fitness</h1></div>
       <div class="fx-daynav">
         <button type="button" class="fx-round" data-act="day-prev" aria-label="Previous day">‹</button>
         <input class="fx-date" type="date" id="fg-date" aria-label="Day">
@@ -947,6 +947,8 @@ html.fx-lock{overflow:hidden}
         <button type="button" class="fx-pill" data-act="day-today">Today</button>
       </div>
     </header>
+    <section class="fx-card wc-card" id="fx-week" aria-label="This week's plan"></section>
+    <nav class="fx-more" aria-label="More fitness pages"><a href="#journey">Progress &amp; weight ›</a><a href="#camp">Sleep &amp; water ›</a><a href="#health">Apple Health numbers ›</a></nav>
     <div class="fx-grid">
       <div class="fx-col">
         <section class="fx-quest" id="fx-quest" aria-label="Today's workout"></section>
@@ -954,7 +956,6 @@ html.fx-lock{overflow:hidden}
         <section class="fx-stats" id="fx-stats" aria-label="Your numbers"></section>
       </div>
       <div class="fx-col">
-        <section class="fx-card" id="fx-week" aria-label="Days this week"></section>
         <section id="fx-record" aria-label="Records"></section>
         <section class="fx-card" id="fx-list" aria-label="Today's session"></section>
         <section class="fx-card" id="fx-stretch" aria-label="Stretch"></section>
@@ -994,14 +995,14 @@ html.fx-lock{overflow:hidden}
   <section class="lk-sub fx" id="today-page" hidden aria-labelledby="td-hello">
     <header class="td-hero" id="td-hero"><div class="td-art" id="td-art" aria-hidden="true"></div>
       <div class="td-hero-t"><p class="td-date" id="td-date"></p><h1 class="td-hello" id="td-hello">Hello</h1><p class="td-sub" id="td-sub"></p></div></header>
-    <section class="fx-card hb-big" id="hb-box" aria-labelledby="hb-box-h"></section>
+    <section class="fx-card rt-today" id="rt-today" aria-labelledby="rt-today-h"></section>
     <div class="fx-grid td-grid" id="td-grid"></div>
   </section>
 
   <!-- PLANNER (js/planner.js) -->
-  <section class="lk-sub fx" id="planner-page" hidden aria-label="Planner">
+  <section class="lk-sub fx" id="planner-page" hidden aria-label="Calendar">
     <header class="fx-head">
-      <div><p class="fx-eyebrow" id="pl-eyebrow"></p><h1 class="fx-title">Planner</h1></div>
+      <div><p class="fx-eyebrow" id="pl-eyebrow"></p><h1 class="fx-title">Calendar</h1></div>
       <div class="fx-daynav">
         <button type="button" class="fx-round" data-act="prev" aria-label="Previous day">‹</button>
         <input class="fx-date" type="date" id="pl-date" aria-label="Day">
@@ -1012,7 +1013,59 @@ html.fx-lock{overflow:hidden}
     <section class="fx-card" id="pl-week"></section>
     <div class="fx-grid">
       <div class="fx-col"><section class="fx-card" id="pl-sched" aria-label="Schedule"></section></div>
+      <div class="fx-col"><section class="fx-card" id="pl-dayto" aria-label="To-dos this day"></section></div>
+    </div>
+  </section>
+
+  <!-- TASKS (js/planner.js: the to-dos half of the planner) -->
+  <section class="lk-sub fx" id="tasks-page" hidden aria-label="Tasks">
+    <header class="fx-head">
+      <div><p class="fx-eyebrow" id="tk-eyebrow"></p><h1 class="fx-title">Tasks</h1></div>
+      <div class="fx-daynav">
+        <button type="button" class="fx-round" data-act="prev" aria-label="Previous day">‹</button>
+        <input class="fx-date" type="date" id="tk-date" aria-label="Day">
+        <button type="button" class="fx-round" data-act="next" aria-label="Next day">›</button>
+        <button type="button" class="fx-pill" data-act="today">Today</button>
+      </div>
+    </header>
+    <div class="fx-grid">
       <div class="fx-col"><section class="fx-card" id="pl-todo" aria-label="To-dos"></section></div>
+      <div class="fx-col"><section class="fx-card" id="pl-up" aria-label="Coming up"></section></div>
+    </div>
+  </section>
+
+  <!-- WORK (js/work.js) -->
+  <section class="lk-sub fx" id="work-page" hidden aria-label="Work">
+    <header class="fx-head"><div><p class="fx-eyebrow">On the job</p><h1 class="fx-title">Work</h1></div></header>
+    <div class="fx-grid">
+      <div class="fx-col"><section class="fx-card" id="wk-todo" aria-label="Work to-dos"></section></div>
+      <div class="fx-col"><section class="fx-card" id="wk-notes" aria-label="Work notes"></section></div>
+    </div>
+  </section>
+
+  <!-- HABITS (js/routine.js): a timed daily list, 6:00 AM to 10:30 PM, plus water, steps and miles counters -->
+  <section class="lk-sub fx" id="habits-page" hidden aria-label="Habits">
+    <header class="fx-head"><div><p class="fx-eyebrow">Every day</p><h1 class="fx-title">Habits</h1></div></header>
+    <div class="rt-wrap">
+      <section class="fx-card rt-box" id="rt-box" aria-labelledby="rt-h"></section>
+      <div class="rt-side" id="rt-side"></div>
+    </div>
+  </section>
+
+  <!-- SUPPLEMENTS (js/supps.js) -->
+  <section class="lk-sub fx" id="supps-page" hidden aria-label="Supplements">
+    <header class="fx-head">
+      <div><p class="fx-eyebrow" id="sp-eyebrow"></p><h1 class="fx-title">Supplements</h1></div>
+      <div class="fx-daynav">
+        <button type="button" class="fx-round" data-act="prev" aria-label="Previous day">‹</button>
+        <input class="fx-date" type="date" id="sp-date" aria-label="Day">
+        <button type="button" class="fx-round" data-act="next" aria-label="Next day">›</button>
+        <button type="button" class="fx-pill" data-act="today">Today</button>
+      </div>
+    </header>
+    <div class="fx-grid">
+      <div class="fx-col"><section class="fx-card" id="sp-list" aria-label="Today's supplements"></section></div>
+      <div class="fx-col"><section class="fx-card" id="sp-edit" aria-label="Your supplements"></section></div>
     </div>
   </section>
 
@@ -1726,6 +1779,9 @@ dash.draw('recent-body', (el) => {
 <script src="js/notes.js"></script>
 <script src="js/health.js"></script>
 <script src="js/habits.js"></script>
+<script src="js/routine.js"></script>
+<script src="js/supps.js"></script>
+<script src="js/work.js"></script>
 <script src="js/money.js"></script>
 <script src="js/goals.js"></script>
 <script src="js/today.js"></script>
