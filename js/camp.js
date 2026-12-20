@@ -67,6 +67,13 @@
         <div class="hd-chips" role="group" aria-labelledby="cp-rested-l">${RESTED.map((n, i) => `<button type="button" class="hd-chip" data-act="rested" data-q="${i + 1}" aria-pressed="${r.q === i + 1}">${n}</button>`).join('')}</div></div>
       ${r.bed || r.wake ? '<button type="button" class="hd-btn ghost cp-clear" data-act="sleep-clear">Clear sleep</button>' : ''}`;
   }
+  // "Reset to 0" while there is water; right after a reset, "Undo" for a few seconds
+  function undoBtn(d, cls, w) {
+    const was = lastReset && lastReset.d === d ? lastReset.v : null;
+    if (was != null) return `<button type="button" class="${cls} lk-undo" data-act="water-undo" aria-label="Undo reset, back to ${was} ounces">↶ Undo (${was} oz)</button><span class="hd-sr" role="status">Water reset to 0. Undo is available for a few seconds.</span>`;
+    return w ? `<button type="button" class="${cls}" data-act="water-reset" aria-label="Reset water to 0 ounces">Reset to 0</button>` : '';
+  }
+  LK.waterUndoBtn = undoBtn;
   function renderWater() {
     const el = $('cp-water'); if (!el) return;
     const w = rec(day).water || 0, g = S.goals.water, pct = Math.min(100, w / g * 100);
@@ -75,7 +82,8 @@
         <div class="cp-glass" role="meter" aria-label="Water toward goal" aria-valuemin="0" aria-valuemax="${g}" aria-valuenow="${w}" aria-valuetext="${w} of ${g} ounces">${LK.glass('cp', w / g, 96, 134)}<span>${Math.round(pct)}%</span></div>
         <div><div class="cp-big"><b>${w} oz</b><span class="mp-sub">${w >= g ? 'Goal hit ✓' : `${g - w} oz to go`}</span></div>
           <div class="cp-add">${[[8, 'Glass'], [16, 'Bottle'], [24, 'Big bottle']].map(([oz, n]) => `<button type="button" class="hd-btn" data-act="water" data-oz="${oz}">+${oz} oz <small>${n}</small></button>`).join('')}
-            <button type="button" class="hd-btn ghost" data-act="water" data-oz="-8" ${w ? '' : 'disabled'}>−8 oz</button></div></div>
+            <button type="button" class="hd-btn ghost" data-act="water" data-oz="-8" ${w ? '' : 'disabled'}>−8 oz</button>
+            ${undoBtn(day, 'hd-btn ghost', w)}</div></div>
       </div>`;
     LK.glassFill(el);
   }
@@ -113,6 +121,8 @@
     else if (a === 'day-next') { day = addDays(day, 1); render(); }
     else if (a === 'day-today') { day = todayISO(); render(); }
     else if (a === 'water') { const r = ensure(day); r.water = Math.max(0, (r.water || 0) + +b.dataset.oz); save(); renderWater(); renderShine(); renderWeek(); }
+    else if (a === 'water-reset') { resetWater(day); const u = document.querySelector('#cp-water [data-act="water-undo"]'); if (u) u.focus(); }
+    else if (a === 'water-undo') { undoReset(); const r = document.querySelector('#cp-water [data-act="water-reset"]'); if (r) r.focus(); }
     else if (a === 'rested') { const r = ensure(day); r.q = r.q === +b.dataset.q ? null : +b.dataset.q; save(); renderSleep(); }
     else if (a === 'sleep-clear') { const r = ensure(day); delete r.bed; delete r.wake; delete r.q; save(); render(); }
   }
@@ -131,12 +141,34 @@
     page.addEventListener('change', onChange);
     window.addEventListener('lk:page', (e) => { if (e.detail === 'camp') render(); });
   }
+  // ---- reset water to 0, with a short-lived undo (shared with the Today page) ----
+  let lastReset = null, resetTimer = 0;
+  function resetWater(d) {
+    const r = ensure(d), prev = r.water || 0; if (!prev) return;
+    r.water = 0; save(); lastReset = {d, v: prev};
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => { lastReset = null; refreshAll(); }, 8000);
+    refreshAll();
+  }
+  function undoReset() {
+    if (!lastReset) return; const r = ensure(lastReset.d); r.water = lastReset.v; save();
+    lastReset = null; clearTimeout(resetTimer); refreshAll();
+  }
+  function refreshAll() {
+    // if the Undo button had keyboard focus when it goes away, put focus on that box's first water button
+    const a = document.activeElement, box = a && a.dataset && a.dataset.act === 'water-undo' ? a.closest('#cp-water, #td-water') : null;
+    render(); window.dispatchEvent(new CustomEvent('lk:water'));
+    if (box && !document.activeElement.closest('#cp-water, #td-water')) { const id = box.id, b = document.querySelector(`#${id} [data-act="water-reset"], #${id} [data-act="water"]`); if (b) b.focus(); }
+  }
   window.LK = window.LK || {};
   LK.camp = {
     water: (d) => rec(d || todayISO()).water || 0,
     goals: () => S.goals,
     sleep: (d) => sleepH(d || todayISO()),
     addWater: (oz, d) => { const r = ensure(d || todayISO()); r.water = Math.max(0, (r.water || 0) + oz); save(); render(); return r.water; },
+    resetWater: (d) => resetWater(d || todayISO()),
+    undoReset,
+    lastReset: (d) => (lastReset && lastReset.d === (d || todayISO()) ? lastReset.v : null),
     refresh: () => render()
   };
   window.lighterKnight = Object.assign(window.lighterKnight || {}, {

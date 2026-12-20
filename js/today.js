@@ -56,7 +56,8 @@
     const w = C.water(), g = C.goals().water, f = Math.min(1, w / g);
     return card('td-water', 'Water', 'camp', 'Sleep & water', `<div class="td-water"><div class="td-glass" role="img" aria-label="Glass of water ${Math.round(f * 100)}% full: ${w} of ${g} ounces">${LK.glass('td', f, 76, 106)}</div>
       <div><b class="td-big">${w} <small>of ${g} oz</small></b><p class="fx-sub">${w >= g ? 'Goal hit ✓' : `${g - w} oz to go`}</p></div></div>
-      <div class="fx-row"><button type="button" class="fx-btn" data-act="water" data-oz="16">+16 oz</button><button type="button" class="fx-ghost" data-act="water" data-oz="8">+8 oz</button></div>`);
+      <div class="fx-row"><button type="button" class="fx-btn" data-act="water" data-oz="16">+16 oz</button><button type="button" class="fx-ghost" data-act="water" data-oz="8">+8 oz</button>
+        ${w ? '<button type="button" class="fx-ghost" data-act="water" data-oz="-8" aria-label="Take away 8 ounces">−8 oz</button>' : ''}${LK.waterUndoBtn ? LK.waterUndoBtn(today(), 'fx-ghost', w) : ''}</div>`);
   }
   function moneyCard() {
     const M = LK.money; if (!M) return '';
@@ -92,6 +93,8 @@
     const a = b.dataset.act;
     if (a === 'habit') { LK.habits.toggle(b.dataset.id); render(); }
     else if (a === 'water') { const v = LK.camp.addWater(+b.dataset.oz); LK.toast(`Water: ${v} oz`); render(); }
+    else if (a === 'water-reset') { LK.camp.resetWater(); render(); const u = document.querySelector('#td-water [data-act="water-undo"]'); if (u) u.focus(); }
+    else if (a === 'water-undo') { LK.camp.undoReset(); render(); const r = document.querySelector('#td-water [data-act="water-reset"]'); if (r) r.focus(); }
     else if (a === 'mood') { LK.goals.setMood(+b.dataset.m); render(); }
     else if (a === 'paste') { LK.health.paste().then(render); }
     else if (a === 'note') { LK.notes.open(b.dataset.id); }
@@ -107,6 +110,7 @@
     const p = $('today-page'); if (!p) return;
     p.addEventListener('click', onClick); p.addEventListener('change', onChange); p.addEventListener('submit', onSubmit);
     LK.onPage('today', render);
+    window.addEventListener('lk:water', render);
     // a new day, or numbers changed in another app tab: refresh when the app comes back
     document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
   }
