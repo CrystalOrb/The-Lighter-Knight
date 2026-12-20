@@ -4,11 +4,11 @@
  * fresh copies in the background, so an update shows up the next time the app is opened.
  * Bump VERSION when files are added or removed.
  */
-const VERSION = 'lk-v1';
+const VERSION = 'lk-v2';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'css/tokens.css', 'vendor/d3.min.js', 'data/seed.js',
-  'js/dash-shim.js', 'js/scene.js', 'js/meals.js', 'js/backup.js',
+  'js/dash-shim.js', 'js/scene.js', 'js/meals.js', 'js/forge.js', 'js/camp.js', 'js/backup.js', 'js/pages.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
 

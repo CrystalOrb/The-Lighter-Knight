@@ -440,19 +440,6 @@
     }
   }
 
-  // ---- page switching: #meals shows The Cauldron, anything else shows the journey dashboard ----
-  function route() {
-    const wrap = document.querySelector('.hd-wrap'), page = $('meals-page');
-    if (!wrap || !page) return;
-    const m = location.hash === '#meals';
-    const was = wrap.classList.contains('show-meals');
-    wrap.classList.toggle('show-meals', m);
-    page.hidden = !m;
-    document.querySelectorAll('.hd-nav a').forEach((a) => { if ((a.dataset.page === 'meals') === m) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    if (m) renderAll();
-    if (was !== m) { window.scrollTo(0, 0); if (!m && window.dash) dash.refresh(); }
-  }
-
   function start() {
     const page = $('meals-page');
     if (!page) return;
@@ -463,8 +450,7 @@
     $('mp-ov').addEventListener('click', (e) => { if (e.target.id === 'mp-ov') { ov = null; renderOv(); } });
     document.addEventListener('keydown', trapTab);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ov) { ov = null; renderOv(); } if (e.key === 'Enter' && ov && ov.kind === 'add' && e.target.matches('#mp-ov-qty, #mq-name, #mq-serving, [id^="mq-"]')) { e.preventDefault(); ov.meal = $('mp-ov-meal').value; addFromDialog(); } });
-    window.addEventListener('hashchange', route);
-    route();
+    window.addEventListener('lk:page', (e) => { if (e.detail === 'meals') renderAll(); });
   }
   window.lighterKnight = Object.assign(window.lighterKnight || {}, {
     exportMeals: () => JSON.stringify(S, null, 2),

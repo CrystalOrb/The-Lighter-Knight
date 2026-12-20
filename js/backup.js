@@ -1,6 +1,6 @@
 /*
  * backup.js — the Backup card on The Journey page.
- * "Save a backup" makes one file with every logged day plus everything in The Cauldron (meals, batches, grocery, foods).
+ * "Save a backup" makes one file with every logged day plus The Cauldron (meals), The Forge (workouts) and The Camp (sleep, water).
  * "Restore from a backup" reads such a file back in. Use it to move entries between phone and computer,
  * or to keep a copy somewhere safe (your entries otherwise live only in this browser / this home-screen app).
  */
@@ -15,7 +15,9 @@
       version: 1,
       saved: new Date().toISOString(),
       days: JSON.parse(lk.exportJSON ? lk.exportJSON() : '[]'),
-      meals: lk.exportMeals ? JSON.parse(lk.exportMeals()) : null
+      meals: lk.exportMeals ? JSON.parse(lk.exportMeals()) : null,
+      forge: lk.exportForge ? JSON.parse(lk.exportForge()) : null,
+      camp: lk.exportCamp ? JSON.parse(lk.exportCamp()) : null
     };
   }
 
@@ -50,10 +52,12 @@
       const days = Array.isArray(data) ? data : data && data.days; // plain day lists from the old console export work too
       if (!Array.isArray(days)) { say('That file isn’t a Lighter Knight backup.', false); return; }
       const when = data.saved ? ` from ${new Date(data.saved).toLocaleDateString()}` : '';
-      if (!window.confirm(`Replace everything on this device with the backup${when}? (${days.length} days${data.meals ? ' plus your Cauldron meals' : ''})`)) { say('Nothing was changed.', false); return; }
+      if (!window.confirm(`Replace everything on this device with the backup${when}? (${days.length} days${data.meals || data.forge || data.camp ? ' plus your meals, workouts, sleep and water' : ''})`)) { say('Nothing was changed.', false); return; }
       try {
         window.lighterKnight.importJSON(JSON.stringify(days));
         if (data.meals && window.lighterKnight.importMeals) window.lighterKnight.importMeals(JSON.stringify(data.meals));
+        if (data.forge && window.lighterKnight.importForge) window.lighterKnight.importForge(JSON.stringify(data.forge));
+        if (data.camp && window.lighterKnight.importCamp) window.lighterKnight.importCamp(JSON.stringify(data.camp));
         say(`Restored ${days.length} days${when}.`, true);
       } catch (e) { say('That backup couldn’t be read. Nothing was changed.', false); }
     };

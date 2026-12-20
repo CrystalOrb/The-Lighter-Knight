@@ -252,7 +252,7 @@
 .hd-nav{display:flex;justify-content:flex-end;gap:var(--cds-gap-sm);position:relative;z-index:4;margin-bottom:calc(var(--cds-gap-lg) * -0.5)}
 .hd-nav .hd-tab{text-decoration:none;font-size:calc(var(--cds-font-size-body) * 1.08)}
 .hd-nav .hd-tab[aria-current="page"]{color:var(--color-fg);background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 45%,var(--color-panel)),color-mix(in srgb,var(--acc) 18%,var(--color-panel))) !important;font-weight:var(--cds-font-weight-medium)}
-.hd-wrap.show-meals>:not(.hd-nav):not(#meals-page){display:none !important}
+.hd-wrap.show-sub>:not(.hd-nav):not(.lk-sub.active){display:none !important}
 .hd-link{color:var(--hd-gold);text-underline-offset:3px}
 /* ---- the cauldron (meal prep & food) ---- */
 .mp-page{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
@@ -335,6 +335,99 @@
 .hd-recent td button:focus-visible,.hd-btn.ghost:focus-visible{outline:2px solid var(--hd-gold,#C4A15A);outline-offset:2px}
 .hd-knight:focus-visible{outline:2px solid var(--hd-gold,#C4A15A);outline-offset:-6px;border-radius:4px}
 .hd-msgs{display:contents}
+/* ---- The Forge (workouts) ---- */
+.hd-nav{flex-wrap:wrap}
+@media (max-width:560px){.hd-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.hd-nav .hd-tab{box-sizing:border-box;justify-content:center;text-align:center;padding:8px 6px 14px !important;font-size:15px}}
+.fg-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:var(--cds-gap-sm)}
+.fg-day{appearance:none;font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;min-height:64px;border-radius:2px;cursor:pointer;color:var(--color-fg-muted);
+  background:color-mix(in srgb,var(--color-panel) 80%,transparent);border:1px solid color-mix(in srgb,var(--hd-gold) 25%,var(--color-border-line))}
+.fg-day b{font-size:18px;color:var(--color-fg);font-variant-numeric:tabular-nums}
+.fg-day small,.fg-day span{font-size:12px}
+.fg-day.k-lift span{color:#D9A27A}.fg-day.k-run span{color:#A9C38F}.fg-day.k-rest span{color:#9FAAA0}
+.fg-day.today{border-color:var(--hd-gold)}
+.fg-day.sel{background:color-mix(in srgb,var(--acc) 35%,var(--color-panel));color:var(--color-fg);box-shadow:inset 0 0 0 1px var(--hd-gold)}
+.fg-day.done span{color:#E8C76A;font-weight:600}
+.fg-day:focus-visible{outline:2px solid var(--hd-gold);outline-offset:2px}
+.fg-kinds,.fg-ab,.fg-rounds{margin:var(--cds-gap-sm) 0}
+.fg-exlist{list-style:none;margin:var(--cds-gap-sm) 0 0;padding:0;display:flex;flex-direction:column;gap:var(--cds-gap-md)}
+.fg-ex{padding:var(--cds-pad-md);border:1px solid color-mix(in srgb,var(--hd-gold) 30%,transparent);background:color-mix(in srgb,var(--acc) 8%,var(--color-panel));border-radius:2px}
+.fg-ex-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.fg-ex-h b{font-family:var(--font-anthropic-serif);font-size:17px}
+.fg-last{margin:4px 0 8px}
+.fg-sets{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fg-set{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 48px;gap:8px;align-items:center}
+.fg-setn{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fg-num{display:flex;align-items:center;gap:6px}
+.fg-num .hd-in{min-width:0;text-align:right}
+.fg-num small{font-size:12px;color:var(--color-fg-muted);width:30px}
+.fg-tick{appearance:none;width:48px;height:44px;border-radius:2px;font-size:20px;cursor:pointer;color:var(--color-fg-muted);background:var(--color-bg);border:1px solid #7E7A5E}
+.fg-tick[aria-pressed="true"]{background:linear-gradient(180deg,#E3C27A,#B08A42);color:#1A140A;border-color:#E3C27A}
+.fg-tick:focus-visible{outline:2px solid var(--hd-gold);outline-offset:2px}
+.fg-set.done .hd-in{color:#E8C76A}
+.fg-runtxt{font-family:var(--font-anthropic-serif);font-size:22px;margin:4px 0;color:var(--color-fg)}
+.fg-runplan{margin:var(--cds-gap-sm) 0 0;color:var(--color-fg-muted)}
+.fg-runplan b{color:var(--color-fg)}
+.fg-runnums,.cp-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cds-gap-sm);margin-top:var(--cds-gap-sm)}
+.fg-finish{margin:var(--cds-gap-md) 0;align-items:center}
+.fg-logged{color:#E8C76A;font-weight:600}
+.fg-stretch{margin-top:var(--cds-gap-md);padding-top:var(--cds-gap-sm);border-top:1px solid color-mix(in srgb,var(--hd-gold) 25%,transparent)}
+.fg-h3{margin:0;font-size:var(--cds-font-size-body);color:var(--color-fg);font-family:var(--font-anthropic-serif);font-variant:small-caps;letter-spacing:.05em}
+.fg-sched{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:var(--cds-gap-sm) 0 var(--cds-gap-md)}
+.fg-sched .hd-in{padding-inline:4px;font-size:14px}
+.fg-addex{display:grid;grid-template-columns:minmax(0,2fr) 64px minmax(0,1fr);gap:8px;align-items:end;margin-top:8px}
+.fg-addex .hd-btn{grid-column:1/-1;justify-self:start}
+.fg-bwchk{grid-column:1/-1}
+.fg-set.bw{grid-template-columns:52px minmax(0,1fr) 48px}
+@media (max-width:520px){.fg-set.bw{grid-template-columns:40px minmax(0,1fr) 44px}}
+.fg-runs summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.fg-runs summary::-webkit-details-marker{display:none}
+.fg-runs summary .hd-h::before{content:'▸ ';color:var(--hd-gold)}
+.fg-runs details[open] summary .hd-h::before{content:'▾ '}
+.fg-runs summary:focus-visible{outline:2px solid var(--hd-gold);outline-offset:4px}
+.fg-runlist{list-style:none;margin:var(--cds-gap-sm) 0;padding:0}
+.fg-runlist li{display:grid;grid-template-columns:84px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--hd-gold) 15%,var(--color-border-line));color:var(--color-fg-muted)}
+.fg-runlist li b{color:var(--color-fg);font-weight:500}
+.fg-runlist li.cur{color:var(--color-fg)}
+.fg-runlist li.cur b{color:#E8C76A}
+@media (max-width:520px){.fg-sched{grid-template-columns:repeat(4,minmax(0,1fr))}.fg-set{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 44px;gap:6px}.fg-tick{width:44px}.fg-num small{width:auto}}
+
+/* ---- The Camp (sleep & water) ---- */
+.cp-shine-row{display:flex;gap:var(--cds-gap-md);align-items:center}
+.cp-shine-row .hd-h{margin:0}
+.cp-gem{font-size:34px;line-height:1;color:#6F7A78;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;border:1px solid #5A6260;flex:none}
+.cp-shine.lvl1 .cp-gem{color:#F4D58A;border-color:#C9A24A;text-shadow:0 0 12px rgba(255,210,120,.8)}
+.cp-shine.lvl2 .cp-gem{color:#FFF1C9;border-color:#F4D58A;text-shadow:0 0 10px #FFE7A8,0 0 24px rgba(255,200,100,.9);box-shadow:0 0 22px rgba(255,200,100,.45)}
+.cp-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:var(--cds-gap-sm)}
+.cp-badge{padding:6px 12px;border:1px solid #5A6260;border-radius:2px;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.cp-badge.ok{color:#1A140A;background:linear-gradient(180deg,#E3C27A,#B08A42);border-color:#E3C27A;font-weight:600}
+.cp-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:var(--cds-gap-sm) 0}
+.cp-big b{font-family:var(--font-anthropic-serif);font-size:30px;font-weight:400;font-variant-numeric:tabular-nums}
+.cp-bar .f{background:#8A7397}
+.cp-rested{margin-top:var(--cds-gap-md)}
+.cp-rested .hd-chips{margin-top:6px}
+.cp-clear{margin-top:var(--cds-gap-sm)}
+.cp-water-row{display:flex;gap:var(--cds-gap-md);align-items:center}
+.cp-flask{position:relative;flex:none;width:64px;height:120px;border:2px solid #9AA8A4;border-top-width:6px;border-radius:6px 6px 22px 22px;overflow:hidden;background:color-mix(in srgb,var(--color-bg) 80%,transparent)}
+.cp-fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#7FB7C9,#3E7D93);transition:height .6s cubic-bezier(.2,.8,.2,1)}
+.cp-fill::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:rgba(220,240,245,.6)}
+.cp-flask span{position:absolute;inset:auto 0 6px;text-align:center;font-size:12px;color:#EAF4F6;text-shadow:0 1px 2px #000;font-variant-numeric:tabular-nums}
+.cp-add{display:flex;flex-wrap:wrap;gap:8px}
+.cp-add .hd-btn{flex-direction:column;gap:0;line-height:1.15}
+.cp-add .hd-btn small{display:block;font-size:11px;opacity:.85;font-variant:normal;letter-spacing:0}
+.cp-chart{list-style:none;margin:var(--cds-gap-sm) 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cp-chart li{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:2px}
+.cp-chart li.sel{background:color-mix(in srgb,var(--acc) 22%,transparent)}
+.cp-chart b{font-size:12px;font-weight:500}
+.cp-chart small{font-size:12px;color:#E8C76A;min-height:1em}
+.cp-cols{height:96px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px}
+.cp-cols i,.cp-key i{display:inline-block;width:10px;border-radius:2px 2px 0 0}
+.cp-cols i.s,.cp-key i.s{background:#8A7397}
+.cp-cols i.w,.cp-key i.w{background:#5E9DB2}
+.cp-key i{height:10px;margin:0 4px 0 10px;border-radius:2px}
+.hd-gleam{display:inline-block;margin-top:8px;font-size:12px;color:#FFE7A8;text-decoration:none;text-shadow:0 0 10px rgba(255,200,100,.7)}
+.hd-gleam:focus-visible{outline:2px solid var(--hd-gold);outline-offset:2px}
+@media (max-width:520px){.cp-water-row{align-items:flex-start}}
+
 /* backup card + home-screen app (Dec 2026) */
 .bk-restore{cursor:pointer;position:relative}
 .bk-restore:focus-within{outline:2px solid var(--hd-gold,#C4A15A);outline-offset:2px}
@@ -369,7 +462,7 @@
 <div class="hd-stage">
 <div class="hd-bg" data-draw="pxsky" data-source="summit" aria-hidden="true"></div>
 <div class="hd-wrap" role="main">
-  <nav class="hd-nav" aria-label="Pages"><a class="hd-tab t-weight" href="#journey" data-page="journey" aria-current="page">The Journey</a><a class="hd-tab t-calories" href="#meals" data-page="meals">The Cauldron</a></nav>
+  <nav class="hd-nav" aria-label="Pages"><a class="hd-tab t-weight" href="#journey" data-page="journey" aria-current="page">The Journey</a><a class="hd-tab t-calories" href="#meals" data-page="meals">The Cauldron</a><a class="hd-tab t-training" href="#forge" data-page="forge">The Forge</a><a class="hd-tab t-macros" href="#camp" data-page="camp">The Camp</a></nav>
   <section class="hd-summit" id="summit" data-embeddable aria-label="Sword in the stone progress">
     <div class="hd-knight" data-draw="pxknight" data-source="summit" role="button" tabindex="0" aria-label="Painted knight by a campfire: at 0% he rests, then rises, walks to the stone and pulls the sword free at 100%. Press to make him heave."></div>
     <div class="hd-glass hd-summit-card">
@@ -380,6 +473,7 @@
         <div>Weight <b><span data-draw="s-wpct" data-source="summit" data-field="weight_pct" data-row="0" class="dash-skeleton">—</span>%</b> · <span data-draw="s-lost" data-source="summit" data-field="weight_lost" data-row="0">—</span> of 30 lb</div>
         <div>Workouts <b><span data-draw="s-spct" data-source="summit" data-field="sessions_pct" data-row="0" class="dash-skeleton">—</span>%</b> · <span data-draw="s-done" data-source="summit" data-field="sessions_done" data-row="0">—</span> of 156 sessions</div>
       </div>
+      <a class="hd-gleam" id="summit-gleam" href="#camp" hidden></a>
     </div>
     <p class="hd-summit-hint">0% he rests by the fire · he rises, walks to the stone and pulls · 100% the sword is drawn. Weight is 70%, workouts 30%.</p>
   </section>
@@ -704,7 +798,7 @@
   </section>
 
   <!-- PROVISIONS · meal prep & food tracking (js/meals.js) -->
-  <section class="mp-page t-calories" id="meals-page" hidden aria-label="Meal prep and food tracking">
+  <section class="mp-page lk-sub t-calories" id="meals-page" hidden aria-label="Meal prep and food tracking">
     <div class="hd-top">
       <div class="hd-eyebrow">Meal prep &amp; food</div>
       <h1 class="hd-title">The Cauldron</h1>
@@ -724,6 +818,47 @@
       <section class="hd-card t-macros" id="mp-foods" aria-label="My foods"></section>
     </div>
     <div class="mp-ov" id="mp-ov" hidden></div>
+  </section>
+
+  <!-- THE FORGE · workouts (js/forge.js) -->
+  <section class="mp-page lk-sub t-training" id="forge-page" hidden aria-label="Workouts">
+    <div class="hd-top">
+      <div class="hd-eyebrow">Training</div>
+      <h1 class="hd-title">The Forge</h1>
+      <p class="hd-lede">Lift <b>3</b> days, run <b>3</b> days, rest <b>1</b>. Every lift or run you finish and log moves the knight closer to the sword.</p>
+      <div class="mp-daybar">
+        <button type="button" class="hd-btn ghost" data-act="day-prev" aria-label="Previous day">‹</button>
+        <input class="hd-in" type="date" id="fg-date" aria-label="Day">
+        <button type="button" class="hd-btn ghost" data-act="day-next" aria-label="Next day">›</button>
+        <button type="button" class="hd-btn ghost" data-act="day-today">Today</button>
+      </div>
+    </div>
+    <section class="hd-card" id="fg-week" aria-label="This week"></section>
+    <section class="hd-card fg-session" id="fg-session" aria-label="Today's session"></section>
+    <section class="hd-card" id="fg-plan" aria-label="Your plan"></section>
+    <section class="hd-card fg-runs" id="fg-runs" aria-label="Run/walk build-up"></section>
+  </section>
+
+  <!-- THE CAMP · sleep and water (js/camp.js) -->
+  <section class="mp-page lk-sub t-macros" id="camp-page" hidden aria-label="Sleep and water">
+    <div class="hd-top">
+      <div class="hd-eyebrow">Rest &amp; recovery</div>
+      <h1 class="hd-title">The Camp</h1>
+      <p class="hd-lede">Sleep and water. Hit your sleep goal or your water goal and the knight's armour gleams; hit both and it shines.</p>
+      <div class="mp-daybar">
+        <button type="button" class="hd-btn ghost" data-act="day-prev" aria-label="Previous day">‹</button>
+        <input class="hd-in" type="date" id="cp-date" aria-label="Day">
+        <button type="button" class="hd-btn ghost" data-act="day-next" aria-label="Next day">›</button>
+        <button type="button" class="hd-btn ghost" data-act="day-today">Today</button>
+      </div>
+    </div>
+    <section class="hd-card cp-shine" id="cp-shine" aria-label="Armour shine" aria-live="polite"></section>
+    <div class="hd-grid">
+      <section class="hd-card" id="cp-sleep" aria-label="Sleep"></section>
+      <section class="hd-card" id="cp-water" aria-label="Water"></section>
+    </div>
+    <section class="hd-card" id="cp-week" aria-label="Last 7 days"></section>
+    <section class="hd-card" id="cp-goals" aria-label="Goals"></section>
   </section>
 </div>
 
@@ -1335,7 +1470,10 @@ dash.draw('recent-body', (el) => {
 </script>
 <script src="js/scene.js"></script>
 <script src="js/meals.js"></script>
+<script src="js/forge.js"></script>
+<script src="js/camp.js"></script>
 <script src="js/backup.js"></script>
+<script src="js/pages.js"></script>
 <script>
   // Offline support: once installed, the app opens without internet. (Only runs on a real web address, not a double-clicked file.)
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

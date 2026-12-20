@@ -859,6 +859,59 @@
         ctx.drawImage(scv, 0, 0);
         unit(ctx);
         ctx.lineCap = 'round';
+        // ---- armour gleam: sleep goal or water goal hit today (js/camp.js sets window.hdGleam = 0, 1 or 2) ----
+        const gl = window.hdGleam || 0;
+        if (gl > 0) {
+          if (!st.kc || st.kc[0].width !== scv.width || st.kc[0].height !== scv.height) st.kc = mk(scv.width, scv.height);
+          const [kcv, k] = st.kc;
+          const pulse = st.motion ? 0.82 + 0.18 * Math.sin(now / 650) : 1;
+          // the knight's silhouette, filled warm gold-white
+          k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'source-over'; k.clearRect(0, 0, kcv.width, kcv.height);
+          unit(k); k.lineJoin = 'round'; k.lineCap = 'round';
+          drawKnight(k, kn, now, false);
+          k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'source-in';
+          k.fillStyle = gl === 2 ? '#FFEFC4' : '#FFDA94'; k.fillRect(0, 0, kcv.width, kcv.height);
+          // halo around him, built on its own layer with his shape cut out, so the armour's detail stays readable
+          if (!st.hc || st.hc[0].width !== kcv.width || st.hc[0].height !== kcv.height) st.hc = mk(kcv.width, kcv.height);
+          const [hcv, h] = st.hc;
+          h.setTransform(1, 0, 0, 1, 0, 0); h.globalCompositeOperation = 'source-over'; h.clearRect(0, 0, hcv.width, hcv.height);
+          const far = kcv.width * 4;
+          h.shadowOffsetX = far; h.shadowOffsetY = 0;
+          h.shadowColor = `rgba(255,200,105,${gl === 2 ? 1 : 0.85})`; h.shadowBlur = dpr * U * (gl === 2 ? 1.7 : 1.35);
+          h.drawImage(kcv, -far, 0);
+          if (gl === 2) h.drawImage(kcv, -far, 0); // twice for a fuller glow
+          h.shadowColor = `rgba(255,240,200,${gl === 2 ? 0.95 : 0.7})`; h.shadowBlur = dpr * U * 0.35;
+          h.drawImage(kcv, -far, 0); // tight bright rim
+          h.shadowColor = 'transparent'; h.shadowBlur = 0; h.shadowOffsetX = 0;
+          h.globalCompositeOperation = 'destination-out'; h.drawImage(kcv, 0, 0);
+          ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = pulse; ctx.drawImage(hcv, 0, 0);
+          // the plate itself brightens a little
+          ctx.globalAlpha = (gl === 2 ? 0.16 : 0.11) * pulse; ctx.drawImage(kcv, 0, 0); ctx.globalAlpha = 1;
+          // a bright sheen sweeping across the armour
+          const cyc = st.motion ? (now / 2600) % 1 : 0.45;
+          const bx = kn.hip[0] - 2.4 + cyc * 4.8, by = kn.sh[1];
+          unit(k); k.globalCompositeOperation = 'source-in';
+          const sg = k.createLinearGradient(bx - 0.9, by - 1.2, bx + 0.9, by + 0.6);
+          sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.45, 'rgba(255,250,230,.95)'); sg.addColorStop(0.55, 'rgba(255,250,230,.95)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+          k.fillStyle = sg; k.fillRect(-40, -30, 80, 60);
+          ctx.globalAlpha = gl === 2 ? 0.55 : 0.38; ctx.drawImage(kcv, 0, 0); ctx.globalAlpha = 1;
+          ctx.restore();
+          // twinkling glints on helm, pauldrons and breastplate
+          ctx.globalCompositeOperation = 'lighter';
+          const pts = [[kn.head[0] + 0.15, kn.head[1] - 0.35], [kn.sh[0] - 0.7, kn.sh[1] + 0.05], [kn.sh[0] + 0.72, kn.sh[1] + 0.1], [kn.hip[0] + 0.2, lerp(kn.sh[1], kn.hip[1], 0.4)], [kn.hip[0] - 0.3, kn.hip[1] + 0.2]];
+          const nG = gl === 2 ? pts.length : 3;
+          for (let i = 0; i < nG; i++) {
+            const [x, y] = pts[i];
+            const tw = st.motion ? Math.max(0, Math.sin(now / 520 + i * 2.1)) : 0.8;
+            if (tw < 0.05) continue;
+            const r = (gl === 2 ? 0.55 : 0.4) * tw;
+            blob(ctx, '#FFE7A8', x, y, r * 1.6, 0.5 * tw);
+            ctx.strokeStyle = `rgba(255,252,235,${0.95 * tw})`; ctx.lineWidth = 0.05;
+            ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x + r, y); ctx.moveTo(x, y - r * 1.3); ctx.lineTo(x, y + r * 1.3); ctx.stroke();
+          }
+          ctx.globalCompositeOperation = 'source-over';
+        }
         // smoke
         st.smoke.forEach((q) => blob(ctx, '#9AA8A4', q.x, q.y, q.s, Math.sin(q.age * Math.PI) * 0.12));
         ctx.globalCompositeOperation = 'lighter';
