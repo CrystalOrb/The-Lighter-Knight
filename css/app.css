@@ -60,14 +60,16 @@ html,body{background:#E2DACA}
 .ap .hd-tab:focus-visible{outline:3px solid #1F1A14;outline-offset:2px}
 .ap .hd-tab i{box-shadow:0 0 0 1.5px rgba(243,233,216,.5)}
 
-/* workout sub-tabs (Progress · Meals · Training · Sleep & water) */
+/* sub-tabs: Workout & health (Progress · Meals · Training · Sleep & water · Health) and Goals & notes (Goals & journal · Notes) */
 .ap .hd-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 auto 4px;width:100%;max-width:1080px;background:#CFC5B2;border-radius:18px;padding:5px;box-sizing:border-box}
 .ap .hd-nav .hd-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;background:transparent !important;color:#1F1A14;
   padding:8px 6px !important;border-radius:14px !important;font-size:15px !important;font-weight:700;min-height:48px;white-space:normal;line-height:1.15}
 .ap .hd-nav .hd-tab small{font-size:12px;font-weight:600;color:#1F1A14}
 .ap .hd-nav .hd-tab[aria-current="page"]{background:#5E5750 !important;color:#F3E9D8 !important}
 .ap .hd-nav .hd-tab[aria-current="page"] small{color:#E9E2D3}
-.ap .hd-wrap:not(.in-workout)>.hd-nav{display:none !important}
+.ap .hd-wrap:not(.in-workout)>.wk-nav,.ap .hd-wrap:not(.in-gn)>.gn-nav{display:none !important}
+.ap .wk-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+.ap .gn-nav{grid-template-columns:repeat(2,minmax(0,1fr));max-width:520px}
 @media (max-width:560px){.ap .hd-nav .hd-tab{font-size:13px !important;padding:6px 2px !important}.ap .hd-nav .hd-tab small{font-size:11px}}
 
 /* The Journey: overall progress card */
@@ -477,3 +479,4 @@ html.fx-lock .hd-stage::after{content:"";position:fixed;left:0;right:0;top:0;hei
   .hb-row>span:first-child{font-size:12.5px}
   .hb-cell{aspect-ratio:auto;height:36px;min-height:0;border-radius:9px}
 }
+@media (max-width:400px){.ap .wk-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
