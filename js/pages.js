@@ -1,5 +1,5 @@
 /*
- * pages.js — switches the app's tabs from the address hash and runs the pill menu.
+ * pages.js — switches the app's tabs from the address hash and marks the current tab in the menu bar at the top.
  *   #today (or nothing) → Today · #planner · #health · #habits · #money · #goals · #notes · #settings (Backup)
  *   Workout: #journey (or #workout) → The Journey · #meals → The Cauldron · #forge → The Forge · #camp → The Camp
  *   The Journey's chart tabs (#weight, #steps, #calories, #macros, #training) also open The Journey.
@@ -33,7 +33,9 @@
     document.querySelectorAll('[data-nav]').forEach((a) => { if (a.dataset.nav === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const t = $('ap-title'); if (t) t.textContent = TITLE[name] || 'Today';
     document.title = (TITLE[name] || 'Today') + ' · ' + BASE;
-    closeMenu(false);
+    // tiny phones: the menu bar can scroll sideways, so keep the current tab in view
+    const cur = document.querySelector('.ap-link[aria-current="page"]'), bar = $('ap-side');
+    if (cur && bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = Math.max(0, cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2);
     const was = current; current = name;
     window.dispatchEvent(new CustomEvent('lk:page', {detail: name}));
     if (was !== null && was !== name) {
@@ -44,26 +46,7 @@
     }
   }
 
-  // ---- the pill menu ----
-  // Computers: the pill widens on mouse hover or keyboard focus (CSS only).
-  // Phones/tablets (no hover): the "L" button at the top of the pill widens it to show the tab names.
-  function openMenu() {
-    const side = $('ap-side'), b = $('ap-menu'); if (!side) return;
-    side.classList.add('open'); if (b) { b.setAttribute('aria-expanded', 'true'); b.setAttribute('aria-label', 'Hide tab names'); }
-  }
-  function closeMenu(restore) {
-    const side = $('ap-side'), b = $('ap-menu'); if (!side || !side.classList.contains('open')) return;
-    side.classList.remove('open'); if (b) { b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Show tab names'); }
-    if (restore !== false && b && side.contains(document.activeElement)) b.focus();
-  }
   function start() {
-    const b = $('ap-menu'), side = $('ap-side');
-    if (b) b.addEventListener('click', () => { if (side.classList.contains('open')) closeMenu(); else openMenu(); });
-    // tapping a tab (even the one you're on) folds the pill back
-    if (side) side.addEventListener('click', (e) => { if (e.target.closest('a')) closeMenu(false); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && side && side.classList.contains('open')) { e.preventDefault(); closeMenu(); } });
-    // tapping anywhere outside the open pill folds it back
-    document.addEventListener('pointerdown', (e) => { if (side && side.classList.contains('open') && !side.contains(e.target)) closeMenu(false); });
     route();
   }
   window.addEventListener('hashchange', route);

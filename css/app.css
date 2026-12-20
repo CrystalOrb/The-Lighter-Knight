@@ -3,7 +3,7 @@
  * buttons and selected items in the background bone with dark text, light bone (#E9E2D3) for accents, sage for "done".
  * To try another background colour, swap #E2DACA throughout (and in index.html, manifest.webmanifest).
  * Loaded after the page's own styles, so it replaces the old medieval look everywhere.
- * Layout: a vertical pill menu on the left (icons; widens on hover to show names).
+ * Layout: a horizontal pill menu across the top (icons; the current tab and hovered/focused tabs show their names).
  */
 
 /* ---------- palette ---------- */
@@ -103,64 +103,47 @@ html,body{background:#E2DACA}
 .ap .mp-daybar .hd-btn[data-act="day-prev"],.ap .mp-daybar .hd-btn[data-act="day-next"]{font-variant:normal}
 
 
-/* ---------- the shell: a vertical pill menu on the left ----------
-   Icons only; hover (or keyboard focus) widens it to show each tab's name over the page.
-   On touch screens the "L" button at the top widens it instead (pages.js). */
-.ap{min-height:100vh;--rail:64px;--rail-gap:16px;--rail-open:224px}
-.ap>.hd-wrap{padding:28px 32px 56px calc(var(--rail) + var(--rail-gap) + 22px);min-width:0;outline:none}
-.ap-side{position:fixed;z-index:90;left:max(var(--rail-gap),env(safe-area-inset-left));top:50%;transform:translateY(-50%);
-  width:var(--rail);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  box-sizing:border-box;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;
-  display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:999px;
-  background:#5E5750;color:#F3E9D8;font-family:var(--font-anthropic-sans);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 28px rgba(31,26,20,.28);
-  transition:width .22s ease,border-radius .22s ease}
+/* ---------- the shell: a horizontal pill menu across the top ----------
+   Icons in a row; the page you're on shows its name, and hovering (or keyboard focus) on any icon shows its name too.
+   Phones: icons only (names stay readable by screen readers). */
+.ap{min-height:100vh;--bar-top:max(12px,calc(env(safe-area-inset-top) + 8px))}
+.ap>.hd-wrap{padding:calc(var(--bar-top) + 84px) 32px 56px;min-width:0;outline:none}
+.ap-side{position:fixed;z-index:90;top:var(--bar-top);left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:row;align-items:center;gap:4px;padding:6px;border-radius:999px;box-sizing:border-box;
+  max-width:calc(100vw - 24px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  background:#5E5750;color:#F3E9D8;font-family:var(--font-anthropic-sans);box-shadow:0 10px 28px rgba(31,26,20,.22)}
 .ap-side::-webkit-scrollbar{display:none}
 .ap-side nav{display:contents}
 .ap-skip{position:absolute;left:12px;top:-60px;z-index:200;background:#F3E9D8;color:#1F1A14;padding:10px 16px;border-radius:12px;font-weight:700;text-decoration:none}
 .ap-skip:focus{top:12px}
-/* the "L" mark at the top: a plain logo with a mouse, a button on touch screens */
-.ap-menu,.ap-logo-wrap{appearance:none;border:0;background:none;color:inherit;font:inherit;padding:0;margin:0 0 6px;
-  display:flex;align-items:center;gap:12px;min-height:48px;width:100%;flex:none;text-align:left;border-radius:999px}
-.ap-menu{cursor:pointer;display:none}
-.ap-logo{flex:none;width:48px;height:48px;border-radius:50%;background:#E2DACA;color:#1F1A14;display:grid;place-items:center;
-  font:700 22px/1 var(--font-anthropic-serif);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
-.ap-brand-t b{display:block;font:700 18px/1.1 var(--font-anthropic-serif)}
-.ap-brand-t small{display:block;font-size:12px;color:#E2D7C4;margin-top:2px}
-.ap-nav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-.ap-link{display:flex;align-items:center;gap:14px;min-height:48px;padding:0 13px;border-radius:999px;color:#EDE3D2;text-decoration:none;
-  font-size:15px;font-weight:600;white-space:nowrap;flex:none}
+.ap-menu{display:none !important}
+.ap-logo-wrap{display:flex;align-items:center;flex:none;margin-right:4px}
+.ap-logo-wrap .ap-lbl{display:none}
+.ap-logo{flex:none;width:44px;height:44px;border-radius:50%;background:#E2DACA;color:#1F1A14;display:grid;place-items:center;
+  font:700 20px/1 var(--font-anthropic-serif)}
+.ap-nav{list-style:none;margin:0;padding:0;display:flex;flex-direction:row;gap:2px}
+.ap-link{display:flex;align-items:center;min-height:44px;padding:0 11px;border-radius:999px;color:#EDE3D2;text-decoration:none;
+  font-size:14.5px;font-weight:600;white-space:nowrap;flex:none;transition:background .15s ease}
 .ap-link svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ap-link span{display:inline-block;max-width:0;opacity:0;overflow:hidden;margin-left:0;transition:max-width .25s ease,opacity .15s ease,margin .25s ease}
 .ap-link:hover{background:#4C4640;color:#F3E9D8}
+.ap-link:hover span,.ap-link:focus-visible span,.ap-link[aria-current="page"] span{max-width:170px;opacity:1;margin-left:8px}
 .ap-link[aria-current="page"]{background:#E2DACA;color:#1F1A14;font-weight:700}
-.ap-foot{margin-top:8px;position:relative}
-.ap-foot::before{content:"";position:absolute;left:10px;right:10px;top:-6px;height:1px;background:rgba(243,233,216,.18)}
-.ap-link:focus-visible,.ap-menu:focus-visible{outline:3px solid #F3E9D8;outline-offset:-3px}
-/* names are hidden while the pill is narrow (still read out by screen readers) */
-.ap-link span,.ap-lbl{opacity:0;transition:opacity .12s ease;white-space:nowrap;overflow:hidden}
-.ap-side:not(.open):not(:has(:focus-visible)) .ap-link span,.ap-side:not(.open):not(:has(:focus-visible)) .ap-lbl{pointer-events:none}
-/* widen: mouse hover, keyboard focus, or the touch button */
-.ap-side.open,.ap-side:has(:focus-visible){width:var(--rail-open);border-radius:30px}
-.ap-side.open .ap-link span,.ap-side.open .ap-lbl,.ap-side:has(:focus-visible) .ap-link span,.ap-side:has(:focus-visible) .ap-lbl{opacity:1;transition-delay:.08s}
-@media (hover:hover){
-  .ap-side:hover{width:var(--rail-open);border-radius:30px}
-  .ap-side:hover .ap-link span,.ap-side:hover .ap-lbl{opacity:1;transition-delay:.08s}
-}
-@media (hover:none){
-  .ap-menu{display:flex}
-  .ap-logo-wrap{display:none}
-}
-@media (prefers-reduced-motion:reduce){.ap-side,.ap-link span,.ap-lbl{transition:none !important}}
+.ap-foot{position:relative;margin-left:9px}
+.ap-foot::before{content:"";position:absolute;left:-6px;top:10px;bottom:10px;width:1px;background:rgba(243,233,216,.22)}
+.ap-link:focus-visible{outline:3px solid #F3E9D8;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.ap-link span{transition:none !important}}
 
-/* phones and small tablets: a slimmer pill */
-@media (max-width:860px){
-  .ap{--rail:52px;--rail-gap:8px;--rail-open:216px}
-  .ap>.hd-wrap{padding:calc(16px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(var(--rail) + var(--rail-gap) + max(8px,env(safe-area-inset-left)))}
+/* phones and small tablets: icons only, a bit tighter */
+@media (max-width:760px){
+  .ap{--bar-top:max(8px,calc(env(safe-area-inset-top) + 4px))}
+  .ap>.hd-wrap{padding:calc(var(--bar-top) + 66px) max(12px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
   .ap-side{padding:4px;gap:2px}
-  .ap-menu,.ap-logo-wrap{min-height:44px;margin-bottom:4px;gap:10px}
-  .ap-logo{width:44px;height:44px;font-size:20px}
-  .ap-link{min-height:44px;padding:0 11px;gap:12px;font-size:15px}
-  .ap-foot{margin-top:6px}
+  .ap-logo-wrap{display:none}
+  .ap-nav{gap:0}
+  .ap-link{min-height:44px;padding:0 8px}
+  .ap-link span,.ap-link:hover span,.ap-link:focus-visible span,.ap-link[aria-current="page"] span{position:absolute;width:1px;height:1px;max-width:none;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+  .ap-foot{margin-left:5px}
 }
 /* full-screen workout mode covers everything; keep the status bar grey */
 html.fx-lock .hd-stage::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#5E5750;z-index:90}
@@ -447,3 +430,28 @@ html.fx-lock .hd-stage::after{content:"";position:fixed;left:0;right:0;top:0;hei
 .cp-glass{position:relative;flex:none;width:96px}
 .cp-glass span{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:13px;font-weight:700;color:#F3E9D8;text-shadow:0 1px 3px rgba(0,0,0,.55);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.lk-wave,.lk-glass.wet .lk-bub{animation:none !important}.lk-water{transition:none}}
+
+/* ---------- Today: big greeting box with a flat nature scene, and 3 columns of boxes ---------- */
+.ap .hd-wrap>#today-page{max-width:1320px}
+#today-page.fx{max-width:1320px}
+.td-grid.c3{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.td-hero{position:relative;overflow:hidden;border-radius:24px;min-height:clamp(170px,21vw,250px);display:flex;align-items:center;
+  box-shadow:inset 0 0 0 1px rgba(255,250,240,.16),0 12px 30px rgba(31,26,20,.16);background:#B9CFD3;isolation:isolate}
+.td-art,.td-art svg{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:-2}
+.td-hero::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,rgba(242,236,224,.86) 0%,rgba(242,236,224,.62) 34%,rgba(242,236,224,0) 62%)}
+.td-hero[data-ph="night"]::before{background:linear-gradient(90deg,rgba(24,22,26,.62) 0%,rgba(24,22,26,.38) 36%,rgba(24,22,26,0) 64%)}
+.td-hero-t{padding:26px 34px;max-width:min(560px,78%);color:#1F1A14}
+.td-hero[data-ph="night"] .td-hero-t{color:#F3E9D8}
+.td-date{font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.td-hello{margin-top:6px !important;font-family:var(--font-anthropic-serif);font-size:clamp(32px,5vw,50px);font-weight:700;line-height:1.05}
+.td-sub{margin-top:10px !important;font-size:15.5px;font-weight:600}
+.td-clouds{animation:td-drift 60s ease-in-out infinite alternate}
+@keyframes td-drift{from{transform:translateX(-30px)}to{transform:translateX(40px)}}
+@media (prefers-reduced-motion:reduce){.td-clouds{animation:none}}
+@media (max-width:760px){
+  .td-hero{min-height:168px;border-radius:20px}
+  .td-hero-t{padding:20px 20px;max-width:88%}
+  .td-hero::before{background:linear-gradient(90deg,rgba(242,236,224,.9) 0%,rgba(242,236,224,.82) 62%,rgba(242,236,224,.3) 100%)}
+  .td-hero[data-ph="night"]::before{background:linear-gradient(90deg,rgba(24,22,26,.74) 0%,rgba(24,22,26,.66) 62%,rgba(24,22,26,.25) 100%)}
+}

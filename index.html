@@ -572,7 +572,6 @@ html.fx-lock{overflow:hidden}
 <div class="hd-stage ap">
 <a class="ap-skip" href="#main">Skip to content</a>
 <aside class="ap-side" id="ap-side" aria-label="Main menu">
-  <button type="button" class="ap-menu" id="ap-menu" aria-controls="ap-side" aria-expanded="false" aria-label="Show tab names"><span class="ap-logo" aria-hidden="true">L</span><span class="ap-lbl ap-brand-t"><b>Lighter</b><small>Daily dashboard</small></span></button>
   <div class="ap-logo-wrap"><span class="ap-logo" aria-hidden="true">L</span><span class="ap-lbl ap-brand-t"><b>Lighter</b><small>Daily dashboard</small></span></div>
   <nav aria-label="Tabs">
     <ul class="ap-nav">
@@ -995,7 +994,8 @@ html.fx-lock{overflow:hidden}
 
   <!-- TODAY · home screen (js/today.js) -->
   <section class="lk-sub fx" id="today-page" hidden aria-labelledby="td-hello">
-    <header class="fx-head"><div><p class="fx-eyebrow" id="td-date"></p><h1 class="fx-title" id="td-hello">Hello</h1></div></header>
+    <header class="td-hero" id="td-hero"><div class="td-art" id="td-art" aria-hidden="true"></div>
+      <div class="td-hero-t"><p class="td-date" id="td-date"></p><h1 class="td-hello" id="td-hello">Hello</h1><p class="td-sub" id="td-sub"></p></div></header>
     <div class="fx-grid td-grid" id="td-grid"></div>
   </section>
 

@@ -79,13 +79,71 @@
     return card('td-notes', 'Recent notes', 'notes', 'Notes', `<ul class="td-notes">${N.recent(3).map((n) => `<li><a href="#notes" data-act="note" data-id="${n.id}"><b>${esc(n.title)}</b><small>${esc(n.when)}</small></a></li>`).join('')}</ul>`);
   }
 
+  // ---- the greeting box: a flat 2D nature scene that follows the time of day ----
+  const phaseOf = (h) => h >= 5 && h < 9 ? 'dawn' : h >= 9 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night';
+  const PAL = {
+    dawn:  {s1: '#E6C3A5', s2: '#F4E4C9', orb: '#F1B486', far: '#BCAF9E', mid: '#97A27F', near: '#748259', tree: '#4F5C3F', cloud: '#FBF1E1'},
+    day:   {s1: '#B9CFD3', s2: '#ECE8D8', orb: '#F6E6BC', far: '#AEB3A3', mid: '#9DAF80', near: '#7B905F', tree: '#55663F', cloud: '#FAF7EE'},
+    dusk:  {s1: '#C79A88', s2: '#EDC9A6', orb: '#E99F77', far: '#9C8A84', mid: '#7B7560', near: '#5E5B47', tree: '#403F31', cloud: '#F3D9C4'},
+    night: {s1: '#262C38', s2: '#47505F', orb: '#EFE8D4', far: '#3D4351', mid: '#323A3A', near: '#272D2A', tree: '#1A1F1C', cloud: '#5A6272'}
+  };
+  // one pine tree: three stacked triangles on a short trunk (x = centre, y = ground, s = size)
+  const pine = (x, y, s, c) => `<g fill="${c}"><rect x="${x - s * .07}" y="${y - s * .22}" width="${s * .14}" height="${s * .24}"/>
+      <path d="M${x} ${y - s}L${x - s * .26} ${y - s * .56}H${x + s * .26}Z M${x} ${y - s * .82}L${x - s * .34} ${y - s * .36}H${x + s * .34}Z M${x} ${y - s * .6}L${x - s * .42} ${y - s * .16}H${x + s * .42}Z"/></g>`;
+  const cloud = (x, y, k, c) => `<g fill="${c}" transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="0" rx="46" ry="14"/><ellipse cx="-16" cy="-10" rx="22" ry="16"/><ellipse cx="14" cy="-14" rx="26" ry="20"/></g>`;
+  function scene(ph) {
+    const c = PAL[ph];
+    const orb = ph === 'night'
+      ? `<mask id="td-moon"><rect width="1200" height="300" fill="#fff"/><circle cx="844" cy="84" r="26" fill="#000"/></mask><circle cx="830" cy="92" r="30" fill="${c.orb}" mask="url(#td-moon)"/>`
+      : ph === 'day' ? `<circle cx="820" cy="96" r="54" fill="${c.orb}" opacity=".35"/><circle cx="820" cy="96" r="36" fill="${c.orb}"/>`
+      : `<circle cx="${ph === 'dawn' ? 700 : 860}" cy="156" r="66" fill="${c.orb}" opacity=".3"/><circle cx="${ph === 'dawn' ? 700 : 860}" cy="156" r="44" fill="${c.orb}"/>`;
+    const stars = ph === 'night' ? [[620, 52], [700, 98], [780, 48], [840, 120], [1040, 58], [1110, 104], [1160, 46], [560, 110], [990, 140], [470, 66], [1080, 160]]
+      .map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1.6 : 2.4}" fill="#F3E9D8" opacity="${i % 2 ? .65 : .95}"/>`).join('') : '';
+    const clouds = ph === 'night' ? '' : `<g class="td-clouds">${cloud(640, 92, 1, c.cloud)}${cloud(1080, 118, .8, c.cloud)}${cloud(380, 84, .7, c.cloud)}</g>`;
+    const trees = [[700, 236, 52], [742, 240, 40], [1010, 222, 60], [1052, 230, 46], [1090, 226, 54], [140, 246, 40]]
+      .map(([x, y, sz]) => pine(x, y, sz, c.tree)).join('');
+    const nearTrees = [[860, 292, 78], [910, 298, 58], [1150, 290, 70], [60, 296, 56]].map(([x, y, sz]) => pine(x, y, sz, c.tree)).join('');
+    return `<svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <defs><linearGradient id="td-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.s1}"/><stop offset="1" stop-color="${c.s2}"/></linearGradient></defs>
+      <rect width="1200" height="300" fill="url(#td-sky)"/>${stars}${orb}${clouds}
+      <path fill="${c.far}" d="M0 210 L120 150 L210 182 L330 120 L450 178 L560 140 L680 186 L800 128 L930 176 L1040 136 L1200 186 V300 H0Z"/>
+      <path fill="${c.mid}" d="M0 238 Q160 196 320 226 T640 222 T960 214 T1200 220 V300 H0Z"/>${trees}
+      <path fill="${c.near}" d="M0 272 Q220 240 460 266 T900 258 T1200 262 V300 H0Z"/>${nearTrees}
+    </svg>`;
+  }
+  function subLine() {
+    const P = LK.planner; if (!P) return '';
+    const hol = P.holidays ? P.holidays(today()) : [];
+    const ev = P.events().length, left = P.tasks().filter((x) => !x.done).length;
+    const bits = [];
+    if (hol.length) bits.push(esc(hol[0].name || hol[0]));
+    if (ev) bits.push(`${ev} event${ev > 1 ? 's' : ''} today`);
+    if (left) bits.push(`${left} to-do${left > 1 ? 's' : ''} left`);
+    return bits.length ? bits.join(' · ') : 'Nothing planned yet. Enjoy the day.';
+  }
+  function hero() {
+    const ph = phaseOf(new Date().getHours()), art = $('td-art'), box = $('td-hero');
+    if (art && art.dataset.ph !== ph) { art.innerHTML = scene(ph); art.dataset.ph = ph; }
+    if (box) box.dataset.ph = ph;
+    $('td-hello').textContent = hello();
+    $('td-date').textContent = fmt(today(), {weekday: 'long', month: 'long', day: 'numeric'});
+    const sub = $('td-sub'); if (sub) sub.innerHTML = subLine();
+  }
+
+  // ---- boxes: 3 columns on a computer, 2 on a tablet, 1 on a phone ----
+  const wide3 = window.matchMedia('(min-width: 1100px)'), wide2 = window.matchMedia('(min-width: 900px)');
+  const cols = () => wide3.matches ? 3 : wide2.matches ? 2 : 1;
+
   function render() {
     const page = $('today-page'); if (!page || page.hidden) return;
     LK.keep(page, () => {
-      $('td-hello').textContent = hello();
-      $('td-date').textContent = fmt(today(), {weekday: 'long', month: 'long', day: 'numeric'});
-      $('td-grid').innerHTML = `<div class="td-col">${workout()}${plan()}${water()}</div><div class="td-col">${habits()}${health()}${moneyCard()}${journal()}${notes()}</div>`;
-      LK.glassFill($('td-grid'));
+      hero();
+      const n = cols(), g = $('td-grid');
+      const W = workout(), Pl = plan(), Wa = water(), Ha = habits(), He = health(), M = moneyCard(), J = journal(), N = notes();
+      const col = (...x) => `<div class="td-col">${x.join('')}</div>`;
+      g.classList.toggle('c3', n === 3);
+      g.innerHTML = n === 3 ? col(W, Pl) + col(Ha, He) + col(Wa, M, J, N) : col(W, Pl, Wa) + col(Ha, He, M, J, N);
+      LK.glassFill(g);
     });
   }
 
@@ -112,6 +170,7 @@
     p.addEventListener('click', onClick); p.addEventListener('change', onChange); p.addEventListener('submit', onSubmit);
     LK.onPage('today', render);
     window.addEventListener('lk:water', render);
+    wide3.addEventListener('change', render);
     // a new day, or numbers changed in another app tab: refresh when the app comes back
     document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
   }
