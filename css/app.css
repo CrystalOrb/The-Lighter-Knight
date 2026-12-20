@@ -567,3 +567,29 @@ html.fx-lock .hd-stage::after{content:"";position:fixed;left:0;right:0;top:0;hei
 .fx-more{display:flex;gap:6px 18px;flex-wrap:wrap;margin:-4px 2px 0}
 .fx-more a{color:#1F1A14;font-weight:700;font-size:14.5px;min-height:36px;display:inline-flex;align-items:center;text-underline-offset:3px}
 html:has(.ap){scroll-padding-top:100px;scroll-padding-bottom:16px}
+
+/* ---------- Today: moving boxes ("Move boxes" button; drag by the top bar or use the arrows) ---------- */
+.td-tools{display:flex;justify-content:flex-end;align-items:center;gap:8px 10px;flex-wrap:wrap;margin:-6px 0 -4px}
+.td-tool{appearance:none;font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:0 18px;border-radius:999px;background:transparent;border:1.5px solid #5E5750;color:#1F1A14;cursor:pointer}
+.td-tool:hover{background:rgba(94,87,80,.12)}
+.td-tool[aria-pressed="true"]{background:#5E5750;color:#F3E9D8}
+.td-tool:focus-visible{outline:3px solid #1F1A14;outline-offset:2px}
+.td-mvhint{margin:0 auto 0 0 !important;font-size:14px;font-weight:600;color:#1F1A14;flex:1 1 260px}
+.mv-box{min-width:0}
+.td-moving .td-col{min-height:140px;border-radius:24px;background:rgba(94,87,80,.08);padding:6px;outline:2px dashed rgba(31,26,20,.18);outline-offset:-2px}
+.td-moving .mv-box{cursor:grab}
+.td-moving .mv-box>:not(.mv-bar){opacity:.92}
+.mv-bar{display:flex;align-items:center;gap:6px;background:#E2DACA;color:#1F1A14;border-radius:16px;padding:4px 4px 4px 12px;margin-bottom:6px;
+  box-shadow:inset 0 0 0 1.5px rgba(31,26,20,.3);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.mv-grip{font-size:18px;line-height:1}
+.mv-t{flex:1;min-width:0;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mv-arrows{display:flex;gap:4px}
+.mv-a{appearance:none;width:40px;height:40px;border-radius:50%;border:0;background:#5E5750;color:#F3E9D8;font:inherit;font-size:17px;font-weight:800;cursor:pointer;display:grid;place-items:center}
+.mv-a:hover:not([disabled]){background:#47423D}
+.mv-a[disabled]{opacity:.28;cursor:default}
+.mv-a:focus-visible{outline:3px solid #1F1A14;outline-offset:2px}
+.mv-drag{position:fixed !important;z-index:80;margin:0;cursor:grabbing;transform:rotate(1.2deg) scale(1.02);filter:drop-shadow(0 22px 34px rgba(31,26,20,.35))}
+.mv-ph{border:2.5px dashed rgba(31,26,20,.5);border-radius:22px;background:rgba(94,87,80,.14);box-sizing:border-box}
+html:has(.mv-drag),html:has(.mv-drag) *{cursor:grabbing !important;user-select:none}
+@media (prefers-reduced-motion:reduce){.mv-drag{transform:none}}
+@media (max-width:760px){.td-tools{margin:-2px 0 -2px}.td-mvhint{font-size:13.5px}}
