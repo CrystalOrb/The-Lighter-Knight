@@ -46,7 +46,7 @@
     rest: {name: 'Rest-day mobility · about 10 min', items: [['Cat-cow', '10 slow reps'], ["World's greatest stretch", '5 each side'], ['Pigeon pose', '45 s each side'], ['Thoracic rotations', '8 each side'], ['Couch stretch', '45 s each side'], ['Deep squat hold', '45 s'], ["Child's pose", '60 s']]}
   };
   const REST_SEC = (e) => (isBW(e) ? 60 : 90);
-  const COL = {track: '#5A4433', gold: '#F0C877', ember: '#E9875A', sage: '#A9C08A', sageOnBone: '#5F7A48', goldOnBone: '#A8742C', boneTrack: '#C6BCAB'};
+  const COL = {track: '#4C4640', gold: '#E9E2D3', ember: '#FFC2A3', sage: '#A9C08A', sageOnBone: '#5F7A48', goldOnBone: '#3A3226', boneTrack: '#C6BCAB'};
 
   const fresh = () => ({schedule: ['rest', 'lift', 'run', 'lift', 'run', 'lift', 'run'], workouts: WORKOUTS(), sessions: {}});
   let S;
@@ -615,7 +615,7 @@
     window.addEventListener('lk:page', (e) => {
       const on = e.detail === 'forge';
       document.documentElement.classList.toggle('lk-forge', on);
-      const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', '#3B2A1E');
+      const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', '#5E5750');
       if (on) render(); else if (F.open) closeFocus();
     });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && F.open) tick(); });

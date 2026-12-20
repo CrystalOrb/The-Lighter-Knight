@@ -23,7 +23,7 @@
       $('mn-month').textContent = monName(mon);
       const tot = spent(mon), bud = budgetTotal(), left = bud - tot;
       $('mn-sum').innerHTML = `<p class="fx-qk">${esc(monName(mon))}</p>
-        <div class="mn-sumrow"><svg width="108" height="108" viewBox="0 0 108 108" aria-hidden="true">${LK.ring(108, 46, 11, bud ? tot / bud : 0, tot > bud && bud ? '#E9875A' : '#A9C08A', '#5A4433')}</svg>
+        <div class="mn-sumrow"><svg width="108" height="108" viewBox="0 0 108 108" aria-hidden="true">${LK.ring(108, 46, 11, bud ? tot / bud : 0, tot > bud && bud ? '#E9875A' : '#A9C08A', '#4C4640')}</svg>
         <div><h2 class="fx-qt">${money(tot)}</h2><p class="fx-qm">spent${bud ? ` of ${money(bud)} budget` : ''}</p>
         ${bud ? `<p class="mn-left ${left < 0 ? 'over' : ''}">${left < 0 ? money(-left) + ' over budget' : money(left) + ' left'}</p>` : '<p class="fx-qm">Set a budget below to see what’s left.</p>'}</div></div>`;
       $('mn-add').innerHTML = `<div class="fx-h"><h2 class="fx-h2">Add spending</h2></div>

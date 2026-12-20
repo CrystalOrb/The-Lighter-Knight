@@ -54,7 +54,7 @@
   function water() {
     const C = LK.camp; if (!C) return '';
     const w = C.water(), g = C.goals().water, f = Math.min(1, w / g);
-    return card('td-water', 'Water', 'camp', 'Sleep & water', `<div class="td-water"><svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">${LK.ring(84, 34, 9, f, f >= 1 ? '#A9C08A' : '#8DB7C9', '#5A4433')}</svg>
+    return card('td-water', 'Water', 'camp', 'Sleep & water', `<div class="td-water"><svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">${LK.ring(84, 34, 9, f, f >= 1 ? '#A9C08A' : '#8DB7C9', '#4C4640')}</svg>
       <div><b class="td-big">${w} <small>of ${g} oz</small></b><p class="fx-sub">${w >= g ? 'Goal hit ✓' : `${g - w} oz to go`}</p></div></div>
       <div class="fx-row"><button type="button" class="fx-btn" data-act="water" data-oz="16">+16 oz</button><button type="button" class="fx-ghost" data-act="water" data-oz="8">+8 oz</button></div>`);
   }

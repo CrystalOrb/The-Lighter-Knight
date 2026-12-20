@@ -31,7 +31,7 @@
       const t = today(), hs = st.S.habits, nDone = hs.filter((h) => isDone(h.id, t)).length;
       $('hb-eyebrow').textContent = fmt(t, {weekday: 'long', month: 'long', day: 'numeric'});
       $('hb-today').innerHTML = `<div class="fx-h"><h2 class="fx-h2">Today</h2><span class="fx-sub">${nDone} of ${hs.length} done</span></div>
-        <div class="hb-ring"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">${LK.ring(96, 40, 10, hs.length ? nDone / hs.length : 0, '#A9C08A', '#5A4433')}</svg>
+        <div class="hb-ring"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">${LK.ring(96, 40, 10, hs.length ? nDone / hs.length : 0, '#A9C08A', '#4C4640')}</svg>
           <p>${nDone === hs.length && hs.length ? 'All done today. Nice work.' : hs.length ? `${hs.length - nDone} to go today.` : 'Add a habit to start.'}</p></div>
         <ul class="hb-list">${hs.map((h) => { const on = isDone(h.id, t), s = streak(h.id); return `<li><button type="button" class="hb-item${on ? ' on' : ''}" data-act="tick" data-id="${h.id}" aria-pressed="${on}">
           <span class="hb-ic" aria-hidden="true">${esc(h.icon || '•')}</span><span class="hb-n">${esc(h.name)}</span><span class="hb-s">${s ? `🔥 ${s} day${s > 1 ? 's' : ''}` : ''}</span><span class="hb-box" aria-hidden="true">${on ? '✓' : ''}</span></button></li>`; }).join('')}</ul>`;

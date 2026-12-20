@@ -65,7 +65,7 @@
     const vals = days.map((d) => rec(d)[key]);
     const max = Math.max(goal || 0, ...vals.filter((v) => v != null)) || 1;
     const W = 280, H = 90, bw = W / 14;
-    const g = goal ? `<line x1="0" x2="${W}" y1="${(H - goal / max * H).toFixed(1)}" y2="${(H - goal / max * H).toFixed(1)}" stroke="#E2B566" stroke-dasharray="4 4" stroke-width="1.5"/>` : '';
+    const g = goal ? `<line x1="0" x2="${W}" y1="${(H - goal / max * H).toFixed(1)}" y2="${(H - goal / max * H).toFixed(1)}" stroke="#E9E2D3" stroke-dasharray="4 4" stroke-width="1.5"/>` : '';
     return `<svg viewBox="0 0 ${W} ${H + 16}" class="hl-bars" role="img" aria-label="${esc(F.find((f) => f.k === key).label)}, last 14 days">${g}${vals.map((v, i) => v == null ? '' : `<rect x="${(i * bw + 2).toFixed(1)}" y="${(H - v / max * H).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${Math.max(1, v / max * H).toFixed(1)}" rx="3" fill="${goal && v >= goal ? '#A9C08A' : color}"/>`).join('')}
       ${days.map((d, i) => (i % 2 ? '' : `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H + 13}" text-anchor="middle">${parse(d).getDate()}</text>`)).join('')}</svg>`;
   }
@@ -91,7 +91,7 @@
       }).join('');
       $('hl-charts').innerHTML = `<div class="fx-h"><h2 class="fx-h2">Last 14 days</h2><span class="fx-sub">green = goal hit · dashed line = goal</span></div>
         <div class="hl-chartgrid"><div><h3 class="fx-mini">Steps</h3>${bars('steps', g.steps, '#E9875A')}</div><div><h3 class="fx-mini">Sleep (hours)</h3>${bars('sleep', g.sleep, '#9C86AE')}</div>
-        <div><h3 class="fx-mini">Active calories</h3>${bars('active', g.active, '#E2B566')}</div><div><h3 class="fx-mini">Resting heart rate</h3>${bars('rhr', 0, '#C77B6B')}</div></div>`;
+        <div><h3 class="fx-mini">Active calories</h3>${bars('active', g.active, '#E9E2D3')}</div><div><h3 class="fx-mini">Resting heart rate</h3>${bars('rhr', 0, '#C77B6B')}</div></div>`;
       $('hl-manual').innerHTML = `<details><summary><h2 class="fx-h2">Type numbers in yourself</h2><span class="fx-sub">for ${isT ? 'today' : esc(fmt(day))}</span></summary>
         <form class="hl-form" id="hl-form">${F.map((f) => `<label class="fx-field">${f.label}${f.k === 'sleep' ? ' (hours)' : f.unit ? ` (${f.unit})` : ''}<input class="fx-in" name="${f.k}" type="number" inputmode="decimal" min="0" step="${f.k === 'sleep' || f.k === 'weight' ? '0.1' : '1'}" value="${r[f.k] != null ? r[f.k] : ''}"></label>`).join('')}
         <button class="fx-btn" type="submit">Save</button></form>
