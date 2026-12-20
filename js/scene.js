@@ -1031,35 +1031,5 @@
     window.addEventListener('resize', () => document.querySelectorAll('[data-hs-w]').forEach((b) => delete b.dataset.hsW));
   })();
 
-  // ---- lantern glow: a low warm light that trails the mouse (mouse/trackpad only, never blocks clicks) ----
-  (function lantern() {
-    if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const g = document.createElement('div');
-    g.className = 'hd-lantern';
-    g.setAttribute('aria-hidden', 'true');
-    g.innerHTML = '<span class="hd-lantern-i"></span>';
-    document.body.appendChild(g);
-    // over a box the light swells wide and soft; off it, it pulls back into a small bright glow
-    const BOX = '.hd-card, .hd-hero, .hd-glass, .hd-top, .hd-summit-hint, .hd-group, .mp-dlg';
-    let big = false;
-    const setBig = (t) => { const b = !!(t && t.closest && t.closest(BOX)); if (b !== big) { big = b; g.classList.toggle('big', b); } };
-    let tx = -999, ty = -999, x = tx, y = ty, raf = 0, on = false;
-    const place = () => { g.style.transform = `translate3d(${x}px, ${y}px, 0)`; };
-    const tick = () => {
-      // ease toward the pointer so the light drifts like a carried lantern
-      x += (tx - x) * 0.14; y += (ty - y) * 0.14; place();
-      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(tick) : 0;
-    };
-    document.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      tx = e.clientX; ty = e.clientY;
-      setBig(e.target);
-      if (!on) { x = tx; y = ty; place(); g.classList.add('on'); on = true; }
-      if (!motionOK()) { x = tx; y = ty; place(); return; }
-      if (!raf) raf = requestAnimationFrame(tick);
-    }, {passive: true});
-    const hide = () => { g.classList.remove('on'); on = false; };
-    document.documentElement.addEventListener('mouseleave', hide);
-    window.addEventListener('blur', hide);
-  })();
+  // (the mouse "lantern" glow was removed with the medieval look in the daily dashboard redesign)
 })();

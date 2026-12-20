@@ -299,7 +299,7 @@
     for (let i = 0; i < R.n; i++) { out.push({t: 'Run', min: R.r, round: i}); if (R.wk && i < R.n - 1) out.push({t: 'Walk', min: R.wk, round: i}); }
     return out;
   }
-  const setInert = (on) => document.querySelectorAll('.hd-nav, #forge-page > :not(#fx-focus)').forEach((el) => { el.inert = on; });
+  const setInert = (on) => document.querySelectorAll('.hd-nav, .ap-side, .ap-top, .ap-bar, #forge-page > :not(#fx-focus)').forEach((el) => { el.inert = on; });
 
   function openFocus(i, opener) {
     const s = ensure(day), k = kindOf(day);
@@ -615,11 +615,22 @@
     window.addEventListener('lk:page', (e) => {
       const on = e.detail === 'forge';
       document.documentElement.classList.toggle('lk-forge', on);
-      const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', on ? '#3B2A1E' : '#121A1D');
+      const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', '#3B2A1E');
       if (on) render(); else if (F.open) closeFocus();
     });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && F.open) tick(); });
   }
+  // for the Today page: what today's workout is and whether it's logged
+  window.LK = window.LK || {};
+  LK.forge = {
+    today() {
+      const d = todayISO(), k = kindOf(d), lk = loggedKinds(d), s = sess(d);
+      let title = 'Rest day', meta = 'Mobility routine and an easy walk.';
+      if (k === 'lift') { const W = S.workouts[liftLetter(d)], total = W.ex.reduce((a, e) => a + e.sets, 0), done = W.ex.reduce((a, e) => a + nDone(s, e), 0); title = W.name; meta = `${W.ex.length} exercises · ${total} sets` + (done ? ` · ${done} done` : ''); }
+      else if (k === 'run') { const R = runFor(d); title = `Run & walk · week ${Math.min(R.w, RUNPLAN.length)}`; meta = `${runText(R)} · about ${R.total} min`; }
+      return {kind: k, title, meta, logged: k === 'rest' ? stretchDone(d) : !!lk[k], streak: streak()};
+    }
+  };
   window.lighterKnight = Object.assign(window.lighterKnight || {}, {
     exportForge: () => JSON.stringify(S, null, 2),
     importForge: (text) => { S = Object.assign(fresh(), JSON.parse(text) || {}); save(); render(); }

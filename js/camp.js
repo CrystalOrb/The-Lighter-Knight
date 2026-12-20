@@ -34,7 +34,9 @@
     return m / 60;
   };
   const hm = (h) => (h == null ? '—' : `${Math.floor(h)} h ${pad(Math.round((h % 1) * 60))} min`);
-  const sleepOK = (d) => { const h = hoursOf(rec(d)); return h != null && h >= S.goals.sleep - 1e-6; };
+  // sleep hours for a day: the Camp entry, or else what the Health tab synced from the Apple Watch
+  const sleepH = (d) => { const h = hoursOf(rec(d)); if (h != null) return h; const L = window.LK && LK.health; return L ? L.sleep(d) : null; };
+  const sleepOK = (d) => { const h = sleepH(d); return h != null && h >= S.goals.sleep - 1e-6; };
   const waterOK = (d) => (rec(d).water || 0) >= S.goals.water;
 
   // ---- the gleam the scene reads ----
@@ -141,6 +143,14 @@
     page.addEventListener('change', onChange);
     window.addEventListener('lk:page', (e) => { if (e.detail === 'camp') render(); });
   }
+  window.LK = window.LK || {};
+  LK.camp = {
+    water: (d) => rec(d || todayISO()).water || 0,
+    goals: () => S.goals,
+    sleep: (d) => sleepH(d || todayISO()),
+    addWater: (oz, d) => { const r = ensure(d || todayISO()); r.water = Math.max(0, (r.water || 0) + oz); save(); render(); return r.water; },
+    refreshGleam: () => gleam()
+  };
   window.lighterKnight = Object.assign(window.lighterKnight || {}, {
     exportCamp: () => JSON.stringify(S, null, 2),
     importCamp: (text) => { S = Object.assign(fresh(), JSON.parse(text) || {}); S.goals = Object.assign(fresh().goals, S.goals || {}); save(); render(); }

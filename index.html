@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#121A1D">
+<meta name="theme-color" content="#3B2A1E">
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="A personal health dashboard with a knight who draws his sword as you reach your goal.">
+<meta name="description" content="A daily life dashboard: today, planner, workouts, health, habits, money, goals and notes.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -18,6 +18,7 @@
 <script src="vendor/d3.min.js"></script>
 <script src="data/seed.js"></script>
 <script src="js/dash-shim.js"></script>
+<script src="js/lkcore.js"></script>
 </head>
 <body>
 <div id="dash-root">
@@ -345,11 +346,6 @@ html.lk-forge .hd-bg{visibility:hidden}
 html.lk-forge .hd-lantern{display:none}
 html.lk-forge .hd-stage::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#3B2A1E;z-index:90}
 html.fx-lock{overflow:hidden}
-html.lk-forge .hd-nav{margin-bottom:0}
-html.lk-forge .hd-nav .hd-tab{clip-path:none;border-radius:999px !important;border:0 !important;background:#3B2A1E !important;color:#EDE3D0;padding:10px 18px !important;backdrop-filter:none;-webkit-backdrop-filter:none;font-variant:normal;letter-spacing:.01em}
-html.lk-forge .hd-nav .hd-tab[aria-current="page"]{background:linear-gradient(180deg,#F0C877,#D49A3E) !important;color:#2A1D14 !important;font-weight:700}
-html.lk-forge .hd-nav .hd-tab:focus-visible{outline:3px solid #2A1D14;outline-offset:2px}
-@media (max-width:560px){html.lk-forge .hd-nav .hd-tab{padding:10px 6px !important}}
 .fx{--bone:#E3DAC9;--brown:#3B2A1E;--brown2:#4E3A2B;--ink:#2A1D14;--mut:#5A4936;--cream:#F3E9D8;--mutb:#C9B597;--gold:#E2B566;--sage:#A9C08A;--sageD:#5F7A48;--sageT:#46592F;
   color:var(--ink);font-family:var(--font-anthropic-sans);display:flex;flex-direction:column;gap:16px;width:100%;max-width:1080px;margin:0 auto}
 .fx h1,.fx h2,.fx h3,.fx p{margin:0}
@@ -518,7 +514,6 @@ html.lk-forge .hd-nav .hd-tab:focus-visible{outline:3px solid #2A1D14;outline-of
 .fx-rest-idle b{color:var(--sageT)}
 .fx-f-in .fx-big{margin-top:4px}
 @media (max-height:700px){.fx-num{font-size:60px}.fx-timer{width:140px;height:140px}.fx-timer svg{width:140px;height:140px}.fx-timer small{bottom:28px}.fx-timer b{font-size:36px}}
-html.lk-forge .hd-nav .hd-tab{font-family:var(--font-anthropic-sans) !important;font-weight:600;font-size:15px !important;min-height:44px;line-height:1.2}
 .fx-f-in .fx-big{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));z-index:2;box-shadow:0 3px 0 #94682A,0 10px 24px rgba(42,29,20,.25)}
 @media (max-width:600px){.fx-daynav{width:100%;flex-wrap:nowrap}.fx-date{flex:1;min-width:0;padding:0 10px}.fx-pill{padding:0 14px}
   .fx-f-in{gap:12px}.fx-timer{width:140px;height:140px}.fx-timer svg{width:140px;height:140px}.fx-timer small{bottom:28px}.fx-timer b{font-size:36px}
@@ -590,12 +585,43 @@ html.lk-forge .hd-nav .hd-tab{font-family:var(--font-anthropic-sans) !important;
 @media (prefers-reduced-motion: reduce){.hd-lantern.on .hd-lantern-i{animation:none}.hd-lantern-i{transition:opacity .2s linear}}
 @media print{.hd-lantern{display:none}}
 </style>
+<link rel="stylesheet" href="css/app.css">
 
-<div class="hd-stage">
-<div class="hd-bg" data-draw="pxsky" data-source="summit" aria-hidden="true"></div>
-<div class="hd-wrap" role="main">
-  <nav class="hd-nav" aria-label="Pages"><a class="hd-tab t-weight" href="#journey" data-page="journey" aria-current="page">The Journey</a><a class="hd-tab t-calories" href="#meals" data-page="meals">The Cauldron</a><a class="hd-tab t-training" href="#forge" data-page="forge">The Forge</a><a class="hd-tab t-macros" href="#camp" data-page="camp">The Camp</a></nav>
+<div class="hd-stage ap">
+<a class="ap-skip" href="#main">Skip to content</a>
+<header class="ap-top">
+  <button type="button" class="ap-menu" id="ap-menu" aria-controls="ap-side" aria-expanded="false" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <span class="ap-top-t" id="ap-title">Today</span>
+</header>
+<aside class="ap-side" id="ap-side" aria-label="Main menu">
+  <div class="ap-brand"><span class="ap-logo" aria-hidden="true">L</span><span><b>Lighter</b><small>Daily dashboard</small></span>
+    <button type="button" class="ap-close" id="ap-close" aria-label="Close menu">✕</button></div>
+  <nav aria-label="Tabs">
+    <ul class="ap-nav">
+      <li><a class="ap-link" href="#today" data-nav="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Today</span></a></li>
+      <li><a class="ap-link" href="#planner" data-nav="planner"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Planner</span></a></li>
+      <li><a class="ap-link" href="#journey" data-nav="workout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Workout</span></a></li>
+      <li><a class="ap-link" href="#health" data-nav="health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.5 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M7 12h3l1.5-2.5 2 4 1.5-1.5h2"/></svg><span>Health</span></a></li>
+      <li><a class="ap-link" href="#habits" data-nav="habits"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/></svg><span>Habits</span></a></li>
+      <li><a class="ap-link" href="#money" data-nav="money"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16" cy="14.5" r="1.3"/></svg><span>Money</span></a></li>
+      <li><a class="ap-link" href="#goals" data-nav="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg><span>Goals &amp; journal</span></a></li>
+      <li><a class="ap-link" href="#notes" data-nav="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l4 4v13H6z"/><path d="M15 3.5v4h4M9 12h7M9 16h5"/></svg><span>Notes</span></a></li>
+    </ul>
+  </nav>
+  <a class="ap-link ap-foot" href="#settings" data-nav="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span>Backup &amp; settings</span></a>
+</aside>
+<div class="ap-scrim" id="ap-scrim" hidden></div>
+<nav class="ap-bar" aria-label="Quick tabs">
+    <a class="ap-bt" href="#today" data-nav="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Today</span></a>
+    <a class="ap-bt" href="#planner" data-nav="planner"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Planner</span></a>
+    <a class="ap-bt" href="#journey" data-nav="workout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Workout</span></a>
+    <a class="ap-bt" href="#health" data-nav="health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.5 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M7 12h3l1.5-2.5 2 4 1.5-1.5h2"/></svg><span>Health</span></a>
+    <button type="button" class="ap-bt" id="ap-more" aria-controls="ap-side" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>More</span></button>
+</nav>
+<div class="hd-wrap" role="main" id="main" tabindex="-1">
+  <nav class="hd-nav" aria-label="Workout pages"><a class="hd-tab" href="#journey" data-page="journey" aria-current="page">The Journey<small>Progress</small></a><a class="hd-tab" href="#meals" data-page="meals">The Cauldron<small>Meals</small></a><a class="hd-tab" href="#forge" data-page="forge">The Forge<small>Training</small></a><a class="hd-tab" href="#camp" data-page="camp">The Camp<small>Sleep &amp; water</small></a></nav>
   <section class="hd-summit" id="summit" data-embeddable aria-label="Sword in the stone progress">
+    <div class="hd-bg" data-draw="pxsky" data-source="summit" aria-hidden="true"></div>
     <div class="hd-knight" data-draw="pxknight" data-source="summit" role="button" tabindex="0" aria-label="Painted knight by a campfire: at 0% he rests, then rises, walks to the stone and pulls the sword free at 100%. Press to make him heave."></div>
     <div class="hd-glass hd-summit-card">
       <div class="hd-eyebrow">The knight's journey · 200 lb</div>
@@ -919,15 +945,6 @@ html.lk-forge .hd-nav .hd-tab{font-family:var(--font-anthropic-sans) !important;
     <button type="button" class="hd-btn ghost hd-more" id="recent-more" hidden>Show more</button>
   </section>
 
-  <section class="hd-card" id="backup-card" aria-labelledby="bk-h">
-    <h2 class="hd-h" id="bk-h">Backup</h2>
-    <p class="hd-sub">Your entries are saved only on this device. Save a backup now and then, and use it to move everything to another phone or computer.</p>
-    <div class="hd-actions">
-      <button type="button" class="hd-btn" id="bk-save">Save a backup</button>
-      <label class="hd-btn ghost bk-restore">Restore from a backup<input type="file" id="bk-file" accept="application/json,.json" class="hd-sr"></label>
-      <span class="hd-msg ok" id="bk-msg" role="status"></span>
-    </div>
-  </section>
 
   <!-- PROVISIONS · meal prep & food tracking (js/meals.js) -->
   <section class="mp-page lk-sub t-calories" id="meals-page" hidden aria-label="Meal prep and food tracking">
@@ -1004,6 +1021,135 @@ html.lk-forge .hd-nav .hd-tab{font-family:var(--font-anthropic-sans) !important;
     </div>
     <section class="hd-card" id="cp-week" aria-label="Last 7 days"></section>
     <section class="hd-card" id="cp-goals" aria-label="Goals"></section>
+  </section>
+
+  <!-- TODAY · home screen (js/today.js) -->
+  <section class="lk-sub fx" id="today-page" hidden aria-labelledby="td-hello">
+    <header class="fx-head"><div><p class="fx-eyebrow" id="td-date"></p><h1 class="fx-title" id="td-hello">Hello</h1></div></header>
+    <div class="fx-grid td-grid" id="td-grid"></div>
+  </section>
+
+  <!-- PLANNER (js/planner.js) -->
+  <section class="lk-sub fx" id="planner-page" hidden aria-label="Planner">
+    <header class="fx-head">
+      <div><p class="fx-eyebrow" id="pl-eyebrow"></p><h1 class="fx-title">Planner</h1></div>
+      <div class="fx-daynav">
+        <button type="button" class="fx-round" data-act="prev" aria-label="Previous day">‹</button>
+        <input class="fx-date" type="date" id="pl-date" aria-label="Day">
+        <button type="button" class="fx-round" data-act="next" aria-label="Next day">›</button>
+        <button type="button" class="fx-pill" data-act="today">Today</button>
+      </div>
+    </header>
+    <section class="fx-card" id="pl-week"></section>
+    <div class="fx-grid">
+      <div class="fx-col"><section class="fx-card" id="pl-sched" aria-label="Schedule"></section></div>
+      <div class="fx-col"><section class="fx-card" id="pl-todo" aria-label="To-dos"></section></div>
+    </div>
+  </section>
+
+  <!-- HEALTH · Apple Watch via a Shortcut (js/health.js) -->
+  <section class="lk-sub fx" id="health-page" hidden aria-label="Health">
+    <header class="fx-head">
+      <div><p class="fx-eyebrow" id="hl-eyebrow"></p><h1 class="fx-title">Health</h1></div>
+      <div class="fx-daynav">
+        <button type="button" class="fx-round" data-act="prev" aria-label="Previous day">‹</button>
+        <input class="fx-date" type="date" id="hl-date" aria-label="Day">
+        <button type="button" class="fx-round" data-act="next" aria-label="Next day">›</button>
+        <button type="button" class="fx-pill" data-act="today">Today</button>
+      </div>
+    </header>
+    <div class="fx-grid">
+      <div class="fx-col">
+        <section class="fx-quest" id="hl-sync" aria-label="Apple Health sync"></section>
+        <section class="fx-card hl-setup fx-plan"><details><summary><h2 class="fx-h2">Set up the Apple Watch sync</h2><span class="fx-sub">one time, about 5 minutes</span></summary>
+          <p class="fx-sub">A web app can't read Apple Health by itself, so a free Apple Shortcut does it for you. Make it once on your iPhone:</p>
+          <ol class="hl-steps">
+            <li>Open the <b>Shortcuts</b> app, tap <b>+</b>, and name the shortcut exactly <b>Lighter Health</b>.</li>
+            <li>Add <b>Find Health Samples</b>: type <b>Steps</b>, start date <b>is today</b>. Then add <b>Calculate Statistics</b>: <b>Sum</b> of those samples.</li>
+            <li>Do the same for <b>Active Energy</b> (Sum), <b>Resting Heart Rate</b> (Average) and <b>Weight</b> (sort latest first, limit 1). Sleep is optional: <b>Sleep Analysis</b> samples from the last day, Sum. If sleep is fiddly, skip it and log sleep on The Camp instead.</li>
+            <li>Add a <b>Text</b> action and build this line, tapping each number from the steps above:<br><code>LK|steps=…|sleep=…|rhr=…|active=…|weight=…</code></li>
+            <li>Add <b>Copy to Clipboard</b> at the end. Run it once from the Shortcuts app and allow Health access when it asks.</li>
+            <li>From then on: tap <b>Sync</b> here, let the shortcut finish, switch back to this app, and tap <b>Paste</b>.</li>
+          </ol>
+          <p class="fx-sub">Leave out anything you don't track; the app takes whatever numbers are there. You can also type numbers in below.</p>
+        </details></section>
+      </div>
+      <div class="fx-col">
+        <div class="fx-stats hl-tiles" id="hl-tiles"></div>
+        <section class="fx-card" id="hl-charts" aria-label="Charts"></section>
+        <section class="fx-card fx-plan" id="hl-manual"></section>
+      </div>
+    </div>
+  </section>
+
+  <!-- HABITS (js/habits.js) -->
+  <section class="lk-sub fx" id="habits-page" hidden aria-label="Habits">
+    <header class="fx-head">
+      <div><p class="fx-eyebrow" id="hb-eyebrow"></p><h1 class="fx-title">Habits</h1></div>
+      
+    </header>
+    <div class="fx-grid">
+      <div class="fx-col"><section class="fx-card" id="hb-today" aria-label="Today's habits"></section></div>
+      <div class="fx-col"><section class="fx-card" id="hb-week" aria-label="This week"></section><section class="fx-card" id="hb-edit" aria-label="Edit habits"></section></div>
+    </div>
+  </section>
+
+  <!-- MONEY (js/money.js) -->
+  <section class="lk-sub fx" id="money-page" hidden aria-label="Money">
+    <header class="fx-head">
+      <div><p class="fx-eyebrow">Spending &amp; bills</p><h1 class="fx-title">Money</h1></div>
+      <div class="fx-daynav">
+        <button type="button" class="fx-round" data-act="mprev" aria-label="Previous month">‹</button>
+        <span class="mn-month" id="mn-month" aria-live="polite"></span>
+        <button type="button" class="fx-round" data-act="mnext" aria-label="Next month">›</button>
+        <button type="button" class="fx-pill" data-act="mnow">This month</button>
+      </div>
+    </header>
+    <div class="fx-grid">
+      <div class="fx-col"><section class="fx-quest" id="mn-sum" aria-label="This month"></section><section class="fx-card" id="mn-add"></section><section class="fx-card" id="mn-list"></section></div>
+      <div class="fx-col"><section class="fx-card" id="mn-cats"></section><section class="fx-card" id="mn-bills"></section></div>
+    </div>
+  </section>
+
+  <!-- GOALS & JOURNAL (js/goals.js) -->
+  <section class="lk-sub fx" id="goals-page" hidden aria-label="Goals and journal">
+    <header class="fx-head">
+      <div><p class="fx-eyebrow" id="gl-eyebrow"></p><h1 class="fx-title">Goals &amp; journal</h1></div>
+      
+    </header>
+    <div class="fx-grid">
+      <div class="fx-col"><section class="fx-card" id="gl-journal" aria-label="Journal"></section><section class="fx-card fx-plan" id="gl-past"></section></div>
+      <div class="fx-col"><section class="fx-card" id="gl-goals" aria-label="Goals"></section></div>
+    </div>
+  </section>
+
+  <!-- NOTES (js/notes.js) -->
+  <section class="lk-sub fx" id="notes-page" hidden aria-label="Notes">
+    <header class="fx-head"><div><p class="fx-eyebrow">Write it down</p><h1 class="fx-title">Notes</h1></div>
+      <button type="button" class="fx-btn" id="nt-new" data-act="new">+ New note</button></header>
+    <div class="nt-wrap">
+      <section class="fx-card nt-side" aria-label="All notes">
+        <label class="hd-sr" for="nt-search">Search notes</label><input class="fx-in" type="search" id="nt-search" placeholder="Search notes">
+        <ul class="nt-list" id="nt-list"></ul>
+      </section>
+      <section class="fx-card nt-edit" id="nt-edit" aria-label="Note"></section>
+    </div>
+  </section>
+
+  <!-- BACKUP & SETTINGS (js/backup.js) -->
+  <section class="lk-sub fx" id="settings-page" hidden aria-label="Backup and settings">
+    <header class="fx-head"><div><p class="fx-eyebrow">Keep your data safe</p><h1 class="fx-title">Backup &amp; settings</h1></div></header>
+    <section class="fx-card" id="backup-card" aria-labelledby="bk-h">
+    <h2 class="fx-h2" id="bk-h">Backup</h2>
+    <p class="fx-sub">Your entries are saved only on this device. Save a backup now and then, and use it to move everything to another phone or computer.</p>
+    <div class="fx-row">
+      <button type="button" class="fx-btn" id="bk-save">Save a backup</button>
+      <label class="fx-ghost bk-restore">Restore from a backup<input type="file" id="bk-file" accept="application/json,.json" class="hd-sr"></label>
+      <span class="fx-msg" id="bk-msg" role="status"></span>
+    </div>
+  </section>
+    <section class="fx-card"><h2 class="fx-h2">About your data</h2>
+      <p class="fx-sub">Everything you enter stays on this device only, in this browser or the home-screen app. Nothing is sent anywhere. A backup file holds every tab: workouts, meals, sleep and water, planner, health, habits, money, goals, journal and notes.</p></section>
   </section>
 </div>
 
@@ -1617,6 +1763,13 @@ dash.draw('recent-body', (el) => {
 <script src="js/meals.js"></script>
 <script src="js/forge.js"></script>
 <script src="js/camp.js"></script>
+<script src="js/planner.js"></script>
+<script src="js/notes.js"></script>
+<script src="js/health.js"></script>
+<script src="js/habits.js"></script>
+<script src="js/money.js"></script>
+<script src="js/goals.js"></script>
+<script src="js/today.js"></script>
 <script src="js/backup.js"></script>
 <script src="js/pages.js"></script>
 <script>
