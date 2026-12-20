@@ -72,11 +72,12 @@
     const w = rec(day).water || 0, g = S.goals.water, pct = Math.min(100, w / g * 100);
     el.innerHTML = `<div class="mp-sec-h"><h2 class="hd-h">Water</h2><span class="mp-sub">Goal ${g} oz</span></div>
       <div class="cp-water-row">
-        <div class="cp-flask" role="meter" aria-label="Water toward goal" aria-valuemin="0" aria-valuemax="${g}" aria-valuenow="${w}"><div class="cp-fill" style="height:${pct}%"></div><span>${Math.round(pct)}%</span></div>
+        <div class="cp-glass" role="meter" aria-label="Water toward goal" aria-valuemin="0" aria-valuemax="${g}" aria-valuenow="${w}" aria-valuetext="${w} of ${g} ounces">${LK.glass('cp', w / g, 96, 134)}<span>${Math.round(pct)}%</span></div>
         <div><div class="cp-big"><b>${w} oz</b><span class="mp-sub">${w >= g ? 'Goal hit ✓' : `${g - w} oz to go`}</span></div>
           <div class="cp-add">${[[8, 'Glass'], [16, 'Bottle'], [24, 'Big bottle']].map(([oz, n]) => `<button type="button" class="hd-btn" data-act="water" data-oz="${oz}">+${oz} oz <small>${n}</small></button>`).join('')}
             <button type="button" class="hd-btn ghost" data-act="water" data-oz="-8" ${w ? '' : 'disabled'}>−8 oz</button></div></div>
       </div>`;
+    LK.glassFill(el);
   }
   function renderWeek() {
     const el = $('cp-week'); if (!el) return;

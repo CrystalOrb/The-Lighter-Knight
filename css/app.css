@@ -403,3 +403,27 @@ html.fx-lock .hd-stage::after{content:"";position:fixed;left:0;right:0;top:0;hei
 /* browsers without blur: keep the boxes solid so text stays easy to read */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .fx-card,.fx-quest,.fx-stat,.fx-pr,.fx-wcard,.ap .hd-card,.ap .hd-top,.ap .hd-hero,.ap-side{background-color:#5E5750 !important}}
+
+/* ---------- glass of water (Today and Sleep & water; drawn by LK.glass in lkcore.js) ---------- */
+.lk-glass{display:block;overflow:visible}
+.lk-glass-back{fill:rgba(243,233,216,.07)}
+.lk-glass-edge{fill:none;stroke:rgba(243,233,216,.85);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.lk-glass-base{fill:none;stroke:rgba(243,233,216,.45);stroke-width:2}
+.lk-glass-shine{stroke:rgba(255,255,255,.4);stroke-width:3;stroke-linecap:round}
+.lk-marks line{stroke:rgba(243,233,216,.4);stroke-width:1.6;stroke-linecap:round}
+.lk-water{transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.lk-wave{animation:lk-wave 3.2s linear infinite}
+.lk-wave.b{animation-duration:5s;animation-direction:reverse}
+@keyframes lk-wave{from{transform:translateX(0)}to{transform:translateX(-50px)}}
+.lk-wave.b{transform:translate(-50px,-3px)}
+@keyframes lk-wave-b{from{transform:translate(-50px,-3px)}to{transform:translate(0,-3px)}}
+.lk-wave.b{animation-name:lk-wave-b;animation-direction:normal}
+.lk-bub{fill:rgba(255,255,255,.55);opacity:0}
+.lk-glass.wet .lk-bub{animation:lk-bub 3.6s ease-in infinite}
+.lk-bub.d2{animation-delay:1.2s !important}.lk-bub.d3{animation-delay:2.3s !important}
+@keyframes lk-bub{0%{transform:translateY(0);opacity:0}15%{opacity:.9}80%{opacity:.6}100%{transform:translateY(-60px);opacity:0}}
+.lk-glass:not(.wet) .lk-wave{opacity:0}
+.td-glass{flex:none;width:76px;display:grid;place-items:center}
+.cp-glass{position:relative;flex:none;width:96px}
+.cp-glass span{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:13px;font-weight:700;color:#F3E9D8;text-shadow:0 1px 3px rgba(0,0,0,.55);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.lk-wave,.lk-glass.wet .lk-bub{animation:none !important}.lk-water{transition:none}}

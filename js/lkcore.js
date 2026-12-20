@@ -8,6 +8,7 @@
   const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const parse = (s) => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
   const LK = window.LK = window.LK || {};
+  LK._glassPrev = LK._glassPrev || {};
   Object.assign(LK, {
     $: (id) => document.getElementById(id),
     esc: (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
@@ -33,6 +34,33 @@
     },
     onPage(name, fn) { window.addEventListener('lk:page', (e) => { if (e.detail === name) fn(); }); },
     current: () => (document.querySelector('.lk-sub.active') || {}).id || 'journey-page',
+    // a drinking glass that fills with water (frac 0..1). key keeps ids unique and remembers the last level,
+    // so after a re-render LK.glassFill(scope) animates the water from the old level to the new one.
+    glass(key, frac, w, h) {
+      const f = Math.max(0, Math.min(1, frac || 0)), BOT = 124, TOP = 16, y = BOT - f * (BOT - TOP);
+      const prev = LK._glassPrev[key] == null ? y : LK._glassPrev[key];
+      LK._glassPrev[key] = y;
+      const id = 'lkg-' + key, wave = 'M0 6 Q12.5 0 25 6 T50 6 T75 6 T100 6 T125 6 T150 6 T175 6 T200 6 V160 H0 Z';
+      const marks = [0.25, 0.5, 0.75].map((m) => { const my = BOT - m * (BOT - TOP), half = 37 - (BOT - my) * 0.0786; return `<line x1="${50 - half + 3}" x2="${50 - half + 11}" y1="${my}" y2="${my}"/>`; }).join('');
+      return `<svg class="lk-glass${f > 0 ? ' wet' : ''}${f >= 1 ? ' full' : ''}" width="${w}" height="${h}" viewBox="0 0 100 140" aria-hidden="true">
+        <defs><clipPath id="${id}-c"><path d="M14.5 12 L22.5 122 Q23 126 27 126 L73 126 Q77 126 77.5 122 L85.5 12 Z"/></clipPath>
+          <linearGradient id="${id}-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A8D3E2"/><stop offset="1" stop-color="#4F8FA6"/></linearGradient></defs>
+        <path class="lk-glass-back" d="M14.5 12 L22.5 122 Q23 126 27 126 L73 126 Q77 126 77.5 122 L85.5 12 Z"/>
+        <g clip-path="url(#${id}-c)"><g class="lk-water" data-y="${y.toFixed(2)}" style="transform:translateY(${prev.toFixed(2)}px)">
+          <path class="lk-wave b" d="${wave}" fill="#7DB4C8" opacity=".55" transform="translate(-50 -3)"/>
+          <path class="lk-wave" d="${wave}" fill="url(#${id}-w)"/>
+          <circle class="lk-bub" cx="38" cy="96" r="2.2"/><circle class="lk-bub d2" cx="58" cy="108" r="1.6"/><circle class="lk-bub d3" cx="47" cy="118" r="2.6"/>
+        </g></g>
+        <g class="lk-marks">${marks}</g>
+        <path class="lk-glass-edge" d="M8 8 L18 124 Q19 132 26 132 L74 132 Q81 132 82 124 L92 8"/>
+        <path class="lk-glass-base" d="M21 126 Q22 130 27 130 L73 130 Q78 130 79 126"/>
+        <path class="lk-glass-shine" d="M17 18 L23.5 104"/>
+      </svg>`;
+    },
+    glassFill(scope) {
+      const els = (scope || document).querySelectorAll('.lk-water[data-y]');
+      requestAnimationFrame(() => requestAnimationFrame(() => els.forEach((g) => { g.style.transform = `translateY(${g.dataset.y}px)`; })));
+    },
     ring(size, r, sw, frac, color, track) {
       const c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac || 0)), h = size / 2;
       return `<circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="${track}" stroke-width="${sw}"/>` +
