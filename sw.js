@@ -4,7 +4,7 @@
  * fresh copies in the background, so an update shows up the next time the app is opened.
  * Bump VERSION when files are added or removed.
  */
-const VERSION = 'lk-v5';
+const VERSION = 'lk-v6';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'css/tokens.css', 'css/app.css', 'vendor/d3.min.js', 'data/seed.js',

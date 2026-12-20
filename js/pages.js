@@ -11,7 +11,7 @@
   const WORKOUT = ['journey', 'meals', 'forge', 'camp'];
   const JOURNEY = ['journey', 'workout', 'weight', 'steps', 'calories', 'macros', 'training', 'log', 'header', 'summit'];
   const TITLE = {today: 'Today', planner: 'Planner', health: 'Health', habits: 'Habits', money: 'Money', goals: 'Goals & journal', notes: 'Notes',
-    settings: 'Backup & settings', journey: 'Workout', meals: 'Workout · Meals', forge: 'Workout · Training', camp: 'Workout · Sleep & water'};
+    settings: 'Backup & settings', journey: 'Workout · Progress', meals: 'Workout · Meals', forge: 'Workout · Training', camp: 'Workout · Sleep & water'};
   const BASE = document.title.replace(/^.*·\s*/, '') || 'Lighter';
   let current = null;
   const $ = (id) => document.getElementById(id);

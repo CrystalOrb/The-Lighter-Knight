@@ -601,7 +601,7 @@ html.fx-lock{overflow:hidden}
     <button type="button" class="ap-bt" id="ap-more" aria-controls="ap-side" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>More</span></button>
 </nav>
 <div class="hd-wrap" role="main" id="main" tabindex="-1">
-  <nav class="hd-nav" aria-label="Workout pages"><a class="hd-tab" href="#journey" data-page="journey" aria-current="page">The Journey<small>Progress</small></a><a class="hd-tab" href="#meals" data-page="meals">The Cauldron<small>Meals</small></a><a class="hd-tab" href="#forge" data-page="forge">The Forge<small>Training</small></a><a class="hd-tab" href="#camp" data-page="camp">The Camp<small>Sleep &amp; water</small></a></nav>
+  <nav class="hd-nav" aria-label="Workout pages"><a class="hd-tab" href="#journey" data-page="journey" aria-current="page">Progress</a><a class="hd-tab" href="#meals" data-page="meals">Meals</a><a class="hd-tab" href="#forge" data-page="forge">Training</a><a class="hd-tab" href="#camp" data-page="camp">Sleep &amp; water</a></nav>
   <section class="hd-card hd-prog" id="summit" data-embeddable aria-labelledby="prog-h">
     <div class="hd-prog-top">
       <div>
@@ -904,7 +904,7 @@ html.fx-lock{overflow:hidden}
       <div class="hd-actions">
         <button type="submit" class="hd-btn" id="log-save">Save day</button>
         <button type="button" class="hd-btn ghost" id="log-clear">Clear</button>
-        <a class="hd-btn ghost" href="#meals">Track food in The Cauldron</a>
+        <a class="hd-btn ghost" href="#meals">Track food in Meals</a>
         <span class="hd-msgs" role="status" aria-live="polite">
         <span class="hd-msg ok" id="msg-saved" hidden>Saved. Your dashboard and climb are updated.</span>
         <span class="hd-msg bad" id="msg-unsaved" hidden>That wasn't saved. Only editors of this dashboard can save.</span>
@@ -932,7 +932,7 @@ html.fx-lock{overflow:hidden}
   <section class="mp-page lk-sub t-calories" id="meals-page" hidden aria-label="Meal prep and food tracking">
     <div class="hd-top">
       <div class="hd-eyebrow">Meal prep &amp; food</div>
-      <h1 class="hd-title">The Cauldron</h1>
+      <h1 class="hd-title">Meals</h1>
       <p class="hd-lede">Log what you eat, cook in batches and build your grocery list. Daily targets: <b>2,200</b> cal · <b>180</b> g protein · <b>210</b> g carbs · <b>65</b> g fat · <b>35</b> g fiber, about 45 g protein a meal.</p>
       <div class="mp-daybar">
         <button type="button" class="hd-btn ghost" data-act="day-prev" aria-label="Previous day">‹</button>
@@ -952,9 +952,9 @@ html.fx-lock{overflow:hidden}
   </section>
 
   <!-- THE FORGE · workouts (js/forge.js) -->
-  <section class="lk-sub fx" id="forge-page" hidden aria-label="The Forge: workouts">
+  <section class="lk-sub fx" id="forge-page" hidden aria-label="Training">
     <header class="fx-head">
-      <div><p class="fx-eyebrow" id="fx-eyebrow">The Forge</p><h1 class="fx-title" id="fx-title">The Forge</h1></div>
+      <div><p class="fx-eyebrow" id="fx-eyebrow">Training</p><h1 class="fx-title" id="fx-title">Training</h1></div>
       <div class="fx-daynav">
         <button type="button" class="fx-round" data-act="day-prev" aria-label="Previous day">‹</button>
         <input class="fx-date" type="date" id="fg-date" aria-label="Day">
@@ -987,7 +987,7 @@ html.fx-lock{overflow:hidden}
   <section class="mp-page lk-sub t-macros" id="camp-page" hidden aria-label="Sleep and water">
     <div class="hd-top">
       <div class="hd-eyebrow">Rest &amp; recovery</div>
-      <h1 class="hd-title">The Camp</h1>
+      <h1 class="hd-title">Sleep &amp; water</h1>
       <p class="hd-lede">Sleep and water, each with a daily goal.</p>
       <div class="mp-daybar">
         <button type="button" class="hd-btn ghost" data-act="day-prev" aria-label="Previous day">‹</button>
@@ -1048,7 +1048,7 @@ html.fx-lock{overflow:hidden}
           <ol class="hl-steps">
             <li>Open the <b>Shortcuts</b> app, tap <b>+</b>, and name the shortcut exactly <b>Lighter Health</b>.</li>
             <li>Add <b>Find Health Samples</b>: type <b>Steps</b>, start date <b>is today</b>. Then add <b>Calculate Statistics</b>: <b>Sum</b> of those samples.</li>
-            <li>Do the same for <b>Active Energy</b> (Sum), <b>Resting Heart Rate</b> (Average) and <b>Weight</b> (sort latest first, limit 1). Sleep is optional: <b>Sleep Analysis</b> samples from the last day, Sum. If sleep is fiddly, skip it and log sleep on The Camp instead.</li>
+            <li>Do the same for <b>Active Energy</b> (Sum), <b>Resting Heart Rate</b> (Average) and <b>Weight</b> (sort latest first, limit 1). Sleep is optional: <b>Sleep Analysis</b> samples from the last day, Sum. If sleep is fiddly, skip it and log sleep on Workout › Sleep &amp; water instead.</li>
             <li>Add a <b>Text</b> action and build this line, tapping each number from the steps above:<br><code>LK|steps=…|sleep=…|rhr=…|active=…|weight=…</code></li>
             <li>Add <b>Copy to Clipboard</b> at the end. Run it once from the Shortcuts app and allow Health access when it asks.</li>
             <li>From then on: tap <b>Sync</b> here, let the shortcut finish, switch back to this app, and tap <b>Paste</b>.</li>

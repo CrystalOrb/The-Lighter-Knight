@@ -54,7 +54,7 @@
       t.textContent = text; t.classList.add('on');
       clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 3200);
     },
-    // write fields into The Journey's day log (merged with what's there)
+    // write fields into the day log (merged with what's there)
     async logDay(date, fields, opts) {
       let prev = {};
       try { const L = dash.data('log'); if (L.status === 'ok') prev = Object.assign({}, L.data.find((r) => r.date === date) || {}); } catch (e) {}

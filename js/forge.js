@@ -5,7 +5,7 @@
  * Focus mode (full screen): one exercise at a time with big weight and reps, set pills, a rest timer after each set,
  *   and "Set done". Run days get a run/walk interval timer instead.
  * Plan: which weekday is lift, run or rest, and the exercises in Workout A and B (editable, under "Your plan & workouts").
- * "Finish & log" writes the lift or run into The Journey's day log, which counts toward overall progress (30%).
+ * "Finish & log" writes the lift or run into the day log, which counts toward overall progress (30%).
  * Saved in localStorage key lighter-knight.forge.v1 (same format as before, so old entries carry over).
  */
 (function () {
@@ -140,7 +140,7 @@
 
   function renderHead() {
     const k = kindOf(day), lk = loggedKinds(day), t = todayISO();
-    $('fx-eyebrow').textContent = `${longDate(day)} · The Forge`;
+    $('fx-eyebrow').textContent = `${longDate(day)} · Training`;
     $('fx-title').textContent = day === t ? (k === 'rest' ? 'Rest and recover' : lk[k] ? 'Nice work today' : 'Ready to train')
       : day < t ? 'Looking back' : 'Looking ahead';
   }
@@ -168,7 +168,7 @@
       meta = 'Recovery is part of the plan. Do the mobility routine, and an easy walk counts toward your steps.';
       main = `<button type="button" class="fx-btn fx-big" data-act="go-stretch">Start mobility</button>`;
     }
-    if (logged) main = `<p class="fx-logged">✓ ${KIND[k]} logged to The Journey</p><div class="fx-row"><button type="button" class="fx-ghost" data-act="f-open">Review</button><button type="button" class="fx-ghost" data-act="unlog">Remove from log</button></div>`;
+    if (logged) main = `<p class="fx-logged">✓ ${KIND[k]} logged to your progress</p><div class="fx-row"><button type="button" class="fx-ghost" data-act="f-open">Review</button><button type="button" class="fx-ghost" data-act="unlog">Remove from log</button></div>`;
     const quick = (k !== 'rest' && !logged) ? `<button type="button" class="fx-link" data-act="log">Already done? Just log the ${k}</button>` : '';
     el.innerHTML = `<p class="fx-qk">${eyebrow}</p>
       <h2 class="fx-qt">${esc(title)}</h2><p class="fx-qm">${esc(meta)}</p>
@@ -356,7 +356,7 @@
     let main;
     if (!curDone && !exDone(s, e)) main = `<button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-strike">Set ${F.set + 1} done · ${cur.r === '' ? '' : cur.r + ' '}${unit}</button>`;
     else if (!allDone && nextIdx >= 0) main = `<button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-goto" data-i="${nextIdx}">Next: ${esc(W.ex[nextIdx].name)} ›</button>`;
-    else main = logged ? `<p class="fx-f-done">✓ Workout logged</p><button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-close">Back to The Forge</button>`
+    else main = logged ? `<p class="fx-f-done">✓ Workout logged</p><button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-close">Back to Training</button>`
       : `<button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-finish">Finish &amp; log workout</button>`;
     const bigNum = bw
       ? `<div class="fx-w"><button type="button" class="fx-pm" data-act="f-r" data-d="${timed ? -5 : -1}" aria-label="${timed ? '5 seconds less' : 'One rep less'}">−</button>
@@ -397,7 +397,7 @@
         <div class="fx-wcard"><div class="fx-fields">
           <label class="fx-field"><span>Total minutes</span><input class="fx-in" data-run="min" type="number" inputmode="decimal" min="0" max="300" step="1" value="${s.run.min != null ? s.run.min : R.total}"></label>
           <label class="fx-field"><span>Miles (optional)</span><input class="fx-in" data-run="mi" type="number" inputmode="decimal" min="0" max="50" step="0.01" value="${s.run.mi != null ? s.run.mi : ''}"></label></div></div>
-        ${logged ? `<p class="fx-f-done">✓ Run logged to The Journey</p><button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-close">Back to The Forge</button>`
+        ${logged ? `<p class="fx-f-done">✓ Run logged to your progress</p><button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-close">Back to Training</button>`
                  : `<button type="button" class="fx-btn fx-big" id="fx-main" data-act="f-finish">Finish &amp; log the run</button>`}
         <div class="fx-row fx-center"><button type="button" class="fx-pill" data-act="run-restart">Start the timer again</button></div>`;
     }
@@ -473,7 +473,7 @@
     if (t && t !== document.activeElement) t.focus({preventScroll: true});
   }
 
-  // ---- write the lift or run into The Journey's day log ----
+  // ---- write the lift or run into the day log ----
   async function setLogged(on) {
     const k = kindOf(day);
     const prev = Object.assign({}, logRow(day) || {});
