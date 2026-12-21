@@ -57,16 +57,21 @@
     }
   }
 
-  // the light highlight in the menu pill slides over to the tab you picked (Dec 21 2026)
-  function slide(anim) {
-    const side = $('ap-side'); if (!side) return;
-    let ind = side.querySelector('.ap-ind');
-    if (!ind) { ind = document.createElement('span'); ind.className = 'ap-ind'; ind.setAttribute('aria-hidden', 'true'); side.prepend(ind); }
-    const cur = side.querySelector('.ap-link[aria-current="page"]');
-    if (!cur || !cur.offsetWidth) { ind.style.opacity = '0'; return; }
-    if (!anim) ind.classList.add('still');
+  // the highlight in the menu pill (bone) and in the sub-tab bars (grey) slides over to the tab you picked (Dec 21 2026).
+  // A sub-tab bar that has only just appeared puts its highlight in place without sliding.
+  function slideIn(bar, cur, anim) {
+    let ind = bar.querySelector(':scope > .ap-ind');
+    if (!ind) { ind = document.createElement('span'); ind.className = 'ap-ind'; ind.setAttribute('aria-hidden', 'true'); bar.prepend(ind); }
+    if (!cur || !cur.offsetWidth) { ind.style.opacity = '0'; bar._shown = false; return; }
+    const go = anim && bar._shown;
+    if (!go) ind.classList.add('still');
     Object.assign(ind.style, {width: cur.offsetWidth + 'px', height: cur.offsetHeight + 'px', transform: `translate(${cur.offsetLeft}px, ${cur.offsetTop}px)`, opacity: '1'});
-    if (!anim) { void ind.offsetWidth; ind.classList.remove('still'); }
+    if (!go) { void ind.offsetWidth; ind.classList.remove('still'); }
+    bar._shown = true;
+  }
+  function slide(anim) {
+    const side = $('ap-side'); if (side) slideIn(side, side.querySelector('.ap-link[aria-current="page"]'), anim);
+    document.querySelectorAll('.hd-nav').forEach((n) => slideIn(n, n.offsetWidth ? n.querySelector('.hd-tab[aria-current="page"]') : null, anim));
   }
   function start() {
     route();

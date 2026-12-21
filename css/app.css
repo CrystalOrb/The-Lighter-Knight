@@ -655,3 +655,8 @@ html:has(.mv-drag),html:has(.mv-drag) *{cursor:grabbing !important;user-select:n
   .ap-link span,.ap-link:hover span,.ap-link:focus-visible span,.ap-link[aria-current="page"] span{max-width:none;opacity:1;margin-left:8px;transition:none}
 }
 @media (prefers-reduced-motion:reduce){.ap-ind{transition:none}}
+/* sub-tab bars: the grey highlight slides too */
+.ap .hd-nav{position:relative}
+.ap .hd-nav > .ap-ind{background:#5E5750;border-radius:14px}
+.ap .hd-nav .hd-tab{position:relative;z-index:1;transition:color .25s ease}
+.ap .hd-nav .hd-tab[aria-current="page"]{background:transparent !important}
