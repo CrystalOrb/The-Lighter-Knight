@@ -128,149 +128,47 @@
   const wide3 = window.matchMedia('(min-width: 1100px)'), wide2 = window.matchMedia('(min-width: 900px)');
   const cols = () => wide3.matches ? 3 : wide2.matches ? 2 : 1;
 
-  // ---- moving boxes (Dec 2026): "Move boxes" turns on move mode; drag a box by its top bar, or use its arrows ----
-  // The layout is saved per screen size (3, 2 or 1 columns) in localStorage key lk.layout.v1.
+  // ---- moving and stretching boxes (Dec 2026): the board in js/mover.js does it; Today only says which boxes there are ----
+  // Layouts are saved per number of columns (3, 2, 1) in localStorage key lk.layout.v1 (grid.today).
   const NAMES = {'td-daily': 'Daily list', 'td-workout': 'Workout', 'td-plan': 'Today’s plan', 'td-health': 'Health', 'td-water': 'Water', 'td-money': 'Money', 'td-journal': 'How’s today', 'td-notes': 'Recent notes'};
-  const ALL = Object.keys(NAMES);
   // the Daily list (same list as Habits, drawn by routine.js) is long, so by default it has the first column to itself
   const DEF = {3: [['td-daily'], ['td-workout', 'td-plan', 'td-health'], ['td-water', 'td-money', 'td-journal', 'td-notes']],
     2: [['td-daily'], ['td-workout', 'td-plan', 'td-water', 'td-health', 'td-money', 'td-journal', 'td-notes']],
     1: [['td-daily', 'td-workout', 'td-plan', 'td-water', 'td-health', 'td-money', 'td-journal', 'td-notes']]};
-  const LAY = LK.mover.store; // shared with the other pages' mover (js/mover.js), which also puts it in backups
-  let moving = false, drag = null;
-  const MV = LK.mover; // trash can + removed boxes (shared with the other pages)
-  function layoutFor(n) {
-    const saved = LAY.S.today && LAY.S.today[n];
-    if (!Array.isArray(saved) || saved.length !== n) { const gone = MV.goneOf('today'); return DEF[n].map((c) => c.filter((id) => !gone.includes(id))); }
-    const gone = new Set(MV.goneOf('today'));
-    const seen = new Set(), L = saved.map((c) => (Array.isArray(c) ? c : []).filter((id) => NAMES[id] && !seen.has(id) && seen.add(id)));
-    // a box added later goes at the end (the Daily list, added Dec 21 2026, goes to the top of the first column)
-    ALL.forEach((id) => { if (!seen.has(id)) { if (id === 'td-daily') L[0].unshift(id); else L[L.length - 1].push(id); } });
-    return L.map((c) => c.filter((id) => !gone.has(id)));
+  const LAY = LK.mover.store;
+  // columns → board layout {order, box: {id: {x, w}}}
+  const fromCols = (C) => { const order = [], box = {}; C.forEach((c, x) => c.forEach((id) => { order.push(id); box[id] = {x, w: 1}; })); return {order, box}; };
+  // a layout saved before boxes could stretch (a list of columns) is carried over
+  function defaults(n) {
+    const old = LAY.S.today && LAY.S.today[n];
+    if (Array.isArray(old) && old.length === n) { const L = fromCols(old.map((c) => (Array.isArray(c) ? c.filter((id) => NAMES[id]) : []))); if (!L.order.includes('td-daily')) { L.order.unshift('td-daily'); L.box['td-daily'] = {x: 0, w: 1}; } return L; }
+    return fromCols(DEF[n]);
   }
-  function saveLayout(n, L) { LAY.S.today = LAY.S.today || {}; LAY.S.today[n] = L; LAY.save(); }
-  const mvBar = (id, ci, i, L) => {
-    const n = L.length, nm = NAMES[id], last = i === L[ci].length - 1;
-    const btn = (dir, sym, label, off) => `<button type="button" class="mv-a" data-act="mv" data-id="${id}" data-dir="${dir}" aria-label="Move ${esc(nm)} ${label}" ${off ? 'disabled' : ''}>${sym}</button>`;
-    return `<div class="mv-bar"><span class="mv-grip" aria-hidden="true">⠿</span><span class="mv-t">${esc(nm)}</span><span class="mv-arrows">${n > 1 ? btn('left', '←', 'one column left', ci === 0) : ''}${btn('up', '↑', 'up', i === 0)}${btn('down', '↓', 'down', last)}${n > 1 ? btn('right', '→', 'one column right', ci === n - 1) : ''}<button type="button" class="mv-a mv-del" data-act="mv-del" data-id="${id}" aria-label="Remove ${esc(nm)}">${MV.BIN}</button></span></div>`;
-  };
+  let BD = null; // the board
 
   function render() {
-    const page = $('today-page'); if (!page || page.hidden || drag) return;
+    const page = $('today-page'); if (!page || page.hidden || LK.mover.busy()) return;
     LK.keep(page, () => {
       hero();
       const n = cols(), g = $('td-grid');
-      // the Daily list box is kept as the same element between redraws (routine.js draws into it and listens on it)
+      // the Daily list box is kept as the same element between redraws (routine.js draws into it)
       let daily = $('rt-today');
       if (!daily) { daily = document.createElement('section'); daily.className = 'fx-card rt-box rt-today'; daily.id = 'rt-today'; daily.setAttribute('aria-labelledby', 'rtt-h'); }
       daily.remove();
       const H = {'td-daily': '<div data-slot="daily"></div>', 'td-workout': workout(), 'td-plan': plan(), 'td-water': water(), 'td-health': health(), 'td-money': moneyCard(), 'td-journal': journal(), 'td-notes': notes()};
-      const L = layoutFor(n);
-      g.classList.toggle('c3', n === 3);
-      g.classList.toggle('c1', n === 1);
-      g.classList.toggle('td-moving', moving);
-      g.innerHTML = L.map((c, ci) => `<div class="td-col" data-col="${ci}">${c.map((id) => (H[id] ? `<div class="mv-box" data-mv="${id}">${moving ? mvBar(id, ci, c.indexOf(id), L) : ''}${H[id]}</div>` : '')).join('')}</div>`).join('');
-      // in move mode the boxes' own buttons and fields are switched off so a drag can start anywhere on the box
+      g.innerHTML = BD.state(n).order.map((id) => `<div class="mv-box" data-mv="${id}">${H[id] || ''}</div>`).join('');
       const slot = g.querySelector('[data-slot="daily"]'); if (slot) slot.replaceWith(daily);
       daily.inert = false;
-      if (moving) g.querySelectorAll('.mv-box > :not(.mv-bar)').forEach((x) => { x.inert = true; });
-      $('td-move').setAttribute('aria-pressed', String(moving)); $('td-move').textContent = moving ? 'Done moving' : 'Move boxes';
-      $('td-reset').hidden = !moving; $('td-mvhint').hidden = !moving;
-      const gl = $('td-gone'); gl.innerHTML = moving ? MV.goneHTML('today', NAMES, 'data-act') : ''; gl.hidden = !gl.innerHTML;
-      MV.trash.show(moving);
+      BD.refresh();
       LK.glassFill(g);
     });
     if (LK.routine) LK.routine.renderToday();
   }
-  const say = (t) => { const l = $('td-mvlive'); if (l) { l.textContent = ''; setTimeout(() => { l.textContent = t; }, 30); } };
-  // the order as it stands on screen (boxes that are hidden right now, like notes with no notes yet, keep their place)
-  function domLayout(n) {
-    const L = layoutFor(n), shown = [...$('td-grid').querySelectorAll('.td-col')].map((c) => [...c.querySelectorAll(':scope > [data-mv]')].map((x) => x.dataset.mv));
-    const gone = MV.goneOf('today'), hidden = ALL.filter((id) => !shown.flat().includes(id) && !gone.includes(id));
-    hidden.forEach((id) => { const ci = L.findIndex((c) => c.includes(id)); (shown[ci] || shown[shown.length - 1]).push(id); });
-    return shown;
-  }
-  function moveBy(id, dir) {
-    const n = cols(), L = layoutFor(n), ci = L.findIndex((c) => c.includes(id)); if (ci < 0) return;
-    const i = L[ci].indexOf(id);
-    if (dir === 'up' && i > 0) [L[ci][i - 1], L[ci][i]] = [L[ci][i], L[ci][i - 1]];
-    else if (dir === 'down' && i < L[ci].length - 1) [L[ci][i + 1], L[ci][i]] = [L[ci][i], L[ci][i + 1]];
-    else if ((dir === 'left' && ci > 0) || (dir === 'right' && ci < n - 1)) { const to = ci + (dir === 'left' ? -1 : 1); L[ci].splice(i, 1); L[to].splice(Math.min(i, L[to].length), 0, id); }
-    else return;
-    saveLayout(n, L); render();
-    const nc = L.findIndex((c) => c.includes(id));
-    say(`${NAMES[id]} moved${n > 1 ? ` to column ${nc + 1},` : ''} position ${L[nc].indexOf(id) + 1}.`);
-    // keep focus on an arrow of the same box (the one pressed, or another if that one is now switched off)
-    const box = document.querySelector(`[data-mv="${id}"]`); if (!box) return;
-    const same = box.querySelector(`[data-dir="${dir}"]:not([disabled])`) || box.querySelector('.mv-a:not([disabled])'); if (same) same.focus();
-  }
 
-  // ---- dragging: mouse anywhere on a box; touch only from the box's top bar so the page can still scroll ----
-  function onDown(e) {
-    if (!moving || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    if (e.target.closest('.mv-a')) return;
-    const box = e.target.closest('[data-mv]'); if (!box) return;
-    if (e.pointerType !== 'mouse' && !e.target.closest('.mv-bar')) return;
-    e.preventDefault();
-    const r = box.getBoundingClientRect(), ph = document.createElement('div');
-    ph.className = 'mv-ph'; ph.style.height = r.height + 'px';
-    box.after(ph);
-    drag = {box, ph, dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY, raf: 0};
-    Object.assign(box.style, {width: r.width + 'px', left: r.left + 'px', top: r.top + 'px'});
-    box.classList.add('mv-drag');
-    try { box.setPointerCapture(e.pointerId); } catch (err) {}
-    box.addEventListener('pointermove', onMove); box.addEventListener('pointerup', onUp); box.addEventListener('pointercancel', onUp);
-    drag.raf = requestAnimationFrame(autoScroll);
-  }
-  function place() {
-    const {box, ph, x, y} = drag;
-    box.style.left = (x - drag.dx) + 'px'; box.style.top = (y - drag.dy) + 'px';
-    box.classList.toggle('mv-bin', MV.trash.over(x, y)); if (box.classList.contains('mv-bin')) return;
-    const colsEl = [...$('td-grid').querySelectorAll('.td-col')];
-    let col = colsEl.find((c) => { const r = c.getBoundingClientRect(); return x >= r.left && x <= r.right; });
-    if (!col) col = colsEl.reduce((a, c) => { const r = c.getBoundingClientRect(), d = Math.abs(x - (r.left + r.right) / 2); return !a || d < a.d ? {c, d} : a; }, null).c;
-    const sibs = [...col.querySelectorAll(':scope > [data-mv]')].filter((b) => b !== box);
-    const before = sibs.find((b) => { const r = b.getBoundingClientRect(); return y < r.top + r.height / 2; });
-    if (before) { if (ph.nextSibling !== before) col.insertBefore(ph, before); } else if (col.lastElementChild !== ph) col.appendChild(ph);
-  }
-  function onMove(e) { if (!drag) return; drag.x = e.clientX; drag.y = e.clientY; place(); }
-  // near the top or bottom of the screen the page scrolls so a box can go anywhere
-  function autoScroll() {
-    if (!drag) return;
-    const edge = 90, top = 110, y = drag.y, h = window.innerHeight;
-    const v = MV.trash.over(drag.x, y) ? 0 : y < top ? -Math.min(18, (top - y) / 4) : y > h - edge ? Math.min(18, (y - (h - edge)) / 4) : 0;
-    if (v) { window.scrollBy(0, v); place(); }
-    drag.raf = requestAnimationFrame(autoScroll);
-  }
-  function onUp() {
-    if (!drag) return;
-    const {box, ph} = drag; cancelAnimationFrame(drag.raf);
-    box.removeEventListener('pointermove', onMove); box.removeEventListener('pointerup', onUp); box.removeEventListener('pointercancel', onUp);
-    const bin = MV.trash.over(drag.x, drag.y);
-    ph.replaceWith(box); box.classList.remove('mv-drag', 'mv-bin'); box.removeAttribute('style');
-    drag = null;
-    if (bin) { MV.trash.over(-99, -99); removeBox(box.dataset.mv); return; }
-    const n = cols(), L = domLayout(n), id = box.dataset.mv;
-    saveLayout(n, L); render();
-    const nc = L.findIndex((c) => c.includes(id));
-    say(`${NAMES[id]} moved${n > 1 ? ` to column ${nc + 1},` : ''} position ${L[nc].indexOf(id) + 1}.`);
-  }
-
-  // take a box off Today (trash can or its bin button); "Bring back" returns it to where it was
-  function removeBox(id) {
-    const n = cols(), L = domLayout(n); saveLayout(n, L);
-    MV.setGone('today', id, true); render();
-    say(`${NAMES[id]} removed. Bring it back with the buttons at the top.`);
-  }
   function onClick(e) {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const a = b.dataset.act;
-    if (a === 'mv-toggle') { moving = !moving; render(); $('td-move').focus(); if (!moving) say('Layout saved.'); return; }
-    if (a === 'mv-del') { removeBox(b.dataset.id); const f = document.querySelector('#td-grid .mv-a:not([disabled])') || $('td-move'); f.focus(); return; }
-    if (a === 'back') { MV.setGone('today', b.dataset.id, false); render(); const w = document.querySelector(`#td-grid [data-mv="${b.dataset.id}"]`); if (w) { w.scrollIntoView({block: 'center', behavior: 'smooth'}); const f = w.querySelector('.mv-a:not([disabled])'); if (f) f.focus(); } say(`${NAMES[b.dataset.id]} is back.`); return; }
-    if (a === 'mv-reset') { const n = cols(); if (LAY.S.today) delete LAY.S.today[n]; delete LAY.S.gone.today; LAY.save(); render(); say('Boxes back in their first places.'); $('td-reset').focus(); return; }
-    if (a === 'mv') { moveBy(b.dataset.id, b.dataset.dir); return; }
-    if (moving) return;
+    if (BD && BD.moving) return;
     if (a === 'water') { const v = LK.camp.addWater(+b.dataset.oz); LK.toast(`Water: ${v} oz`); render(); }
     else if (a === 'water-reset') { LK.camp.resetWater(); render(); const u = document.querySelector('#td-water [data-act="water-undo"]'); if (u) u.focus(); }
     else if (a === 'water-undo') { LK.camp.undoReset(); render(); const r = document.querySelector('#td-water [data-act="water-reset"]'); if (r) r.focus(); }
@@ -286,14 +184,12 @@
   }
   LK.todayRefresh = render;
   function start() {
+    BD = LK.mover.board({key: 'today', el: $('td-grid'), tools: $('td-tools'), page: $('today-page'), names: NAMES, gap: 14, cols, defaults, onReset: render});
     const p = $('today-page'); if (!p) return;
     p.addEventListener('click', onClick); p.addEventListener('change', onChange); p.addEventListener('submit', onSubmit);
     LK.onPage('today', render);
     window.addEventListener('lk:water', render);
     wide3.addEventListener('change', render); wide2.addEventListener('change', render);
-    $('td-grid').addEventListener('pointerdown', onDown);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && moving && !drag && !$('today-page').hidden) { moving = false; render(); $('td-move').focus(); say('Layout saved.'); } });
-    window.addEventListener('lk:page', (e) => { if (e.detail !== 'today' && moving) { moving = false; MV.trash.show(false); } });
     // a new day, or numbers changed in another app tab: refresh when the app comes back
     document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
   }

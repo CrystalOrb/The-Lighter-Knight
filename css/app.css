@@ -624,3 +624,24 @@ html:has(.mv-drag),html:has(.mv-drag) *{cursor:grabbing !important;user-select:n
 .mv-gone{display:none !important}
 @media (prefers-reduced-motion:reduce){.mv-trash{transition:none}.mv-drag.mv-bin{transform:none}}
 /* Daily list on Today: a regular box in the Today grid since Dec 21 2026 (today.js 'td-daily') */
+/* ---- Boards: boxes placed by js/mover.js (move + stretch, Dec 21 2026) ---- */
+.mv-board{display:block !important;position:relative;min-height:40px;grid-template-columns:none !important}
+.mv-board > .mv-box{position:absolute;top:0;left:0;box-sizing:border-box;margin:0 !important;min-width:0}
+.mv-board.mv-anim > .mv-box:not(.mv-drag):not(.mv-sizing){transition:top .22s ease,left .22s ease,width .22s ease}
+.mv-board > .mv-box > :not(.mv-bar):not(.mv-rs):not(.mv-tag){margin:0 !important;max-width:none}
+.mv-board > .mv-box:hover,.mv-board > .mv-box:focus-within{z-index:3}
+.mv-board .rt-side{position:static}
+.mv-tall{overflow:auto;box-sizing:border-box}
+.mv-board.mv-on{border-radius:22px;outline:2px dashed rgba(31,26,20,.2);outline-offset:8px;
+  background:repeating-linear-gradient(to right,rgba(94,87,80,.09) 0 var(--cw,300px),transparent var(--cw,300px) calc(var(--cw,300px) + var(--g,16px)))}
+.mv-board.mv-on > .mv-box{cursor:grab}
+.mv-board.mv-on > .mv-fixed{opacity:.55;cursor:default}
+.mv-board > .mv-ph{position:absolute;border:2.5px dashed rgba(31,26,20,.5);border-radius:22px;background:rgba(94,87,80,.14)}
+.mv-rs{position:absolute;right:8px;bottom:8px;z-index:4;width:36px;height:36px;border-radius:12px;border:1.5px solid #1F1A14;background:#E2DACA;color:#1F1A14;
+  display:grid;place-items:center;cursor:nwse-resize;touch-action:none;padding:0;box-shadow:0 4px 12px rgba(31,26,20,.25)}
+.mv-rs:hover{background:#F3E9D8}
+.mv-rs:focus-visible{outline:3px solid #1F1A14;outline-offset:2px}
+.mv-sizing{z-index:5 !important;outline:3px solid #E2DACA;outline-offset:3px;border-radius:22px}
+.mv-tag{position:absolute;right:52px;bottom:10px;z-index:5;background:#1F1A14;color:#F3E9D8;font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none}
+.mv-a.mv-fit{width:auto;padding:0 12px;border-radius:999px;font-size:13px}
+.mv-a[hidden]{display:none}
