@@ -72,7 +72,8 @@
     const s = sess(d); if (s && s.w) return s.w;
     const start = parse(START); let n = 0;
     const end = parse(d);
-    if (end < start) { const dd = new Date(end); let k = 0; for (let i = 0; i < 7; i++) { if (S.schedule[dd.getDay()] === 'lift') k++; dd.setDate(dd.getDate() - 1); } return k % 2 ? 'A' : 'B'; }
+    // before the start date: count lift days from that day up to the start, so A and B keep alternating backwards too (Dec 21 2026)
+    if (end < start) { let k = 0; for (const x = new Date(end); x < start; x.setDate(x.getDate() + 1)) if (S.schedule[x.getDay()] === 'lift') k++; return k % 2 ? 'B' : 'A'; }
     for (const x = new Date(start); x < end; x.setDate(x.getDate() + 1)) if (S.schedule[x.getDay()] === 'lift') n++;
     return n % 2 ? 'B' : 'A';
   };
@@ -645,7 +646,9 @@
   // for the Today page: what today's workout is and whether it's logged
   window.LK = window.LK || {};
   LK.forge = {
-    log: (on) => setLogged(on, todayISO()), // tick today's lift/run from the Today Reminders box
+    log: (on) => setLogged(on, todayISO()),
+    // the plan for any day (the Calendar colours lift and run days): {kind: lift|run|rest, letter, name, logged}
+    plan: (d) => { const k = kindOf(d), L = k === 'lift' ? liftLetter(d) : '', W = L && S.workouts[L]; return {kind: k, letter: L, name: W ? W.name : k === 'run' ? 'Run & walk' : 'Rest', logged: k !== 'rest' && !!loggedKinds(d)[k]}; }, // tick today's lift/run from the Today Reminders box
     today() {
       const d = todayISO(), k = kindOf(d), lk = loggedKinds(d), s = sess(d);
       let title = 'Rest day', meta = 'Mobility routine and an easy walk.';

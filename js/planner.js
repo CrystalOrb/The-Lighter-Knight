@@ -50,6 +50,7 @@
     return (holCache[y] = out);
   }
   const holMode = () => st.S.hol || 'all';
+  const wkShow = () => st.S.wk !== 'off'; // workout notes on the calendar: on unless switched off
   function holidaysOn(d) {
     const mode = holMode(); if (mode === 'off') return [];
     const y = +d.slice(0, 4);
@@ -83,16 +84,20 @@
       const items = hol.map((h) => `<li class="pl-ci hol${h.fed ? ' fed' : ''}">${esc(h.name)}</li>`).concat(ev.map((e) => `<li class="pl-ci ev">${e.time ? `<b>${shortTime(e.time)}</b> ` : ''}${esc(e.title)}</li>`))
         .concat(tk.map((x) => `<li class="pl-ci tk">${esc(x.text)}</li>`));
       const n = items.length, mine = n - hol.length, out = d.slice(0, 7) !== view;
+      // workout rotation from Fitness: lift days teal blue, run days pinkish violet (asked for Dec 21 2026)
+      const wk = wkShow() && LK.forge && LK.forge.plan ? LK.forge.plan(d) : null, wkOn = wk && wk.kind !== 'rest';
+      const wkTag = wkOn ? `<span class="pl-wk ${wk.kind}" aria-hidden="true"><i></i>${wk.kind === 'lift' ? 'Lift' + (wk.letter ? ' ' + wk.letter : '') : 'Run'}${wk.logged ? ' ✓' : ''}</span>` : '';
       const cls = ['pl-cell', out ? 'out' : '', d === t ? 'today' : '', d === day ? 'sel' : '', n ? 'has' : '', hol.some((h) => h.fed) ? 'fedday' : ''].filter(Boolean).join(' ');
-      const label = `${fmt(d, {weekday: 'long', month: 'long', day: 'numeric'})}${d === t ? ', today' : ''}${hol.length ? ', ' + hol.map((h) => h.name + (h.fed ? ' (federal holiday)' : '')).join(', ') : ''}: ${mine ? mine + ' item' + (mine > 1 ? 's' : '') : 'nothing planned'}`;
+      const label = `${fmt(d, {weekday: 'long', month: 'long', day: 'numeric'})}${d === t ? ', today' : ''}${hol.length ? ', ' + hol.map((h) => h.name + (h.fed ? ' (federal holiday)' : '')).join(', ') : ''}${wkOn ? `, ${wk.kind === 'lift' ? 'lift day' : 'run day'}${wk.logged ? ', logged' : ''}` : ''}: ${mine ? mine + ' item' + (mine > 1 ? 's' : '') : 'nothing planned'}`;
       return `<button type="button" class="${cls}" data-act="pick" data-d="${d}" aria-pressed="${d === day}" aria-label="${esc(label)}">
-        <span class="pl-num">${parse(d).getDate()}</span>
+        <span class="pl-top"><span class="pl-num">${parse(d).getDate()}</span>${wkTag}</span>
         ${n ? `<ul class="pl-items" aria-hidden="true">${items.slice(0, MAXSHOW).join('')}${n > MAXSHOW ? `<li class="pl-more">+${n - MAXSHOW} more</li>` : ''}</ul><span class="pl-dots" aria-hidden="true">${hol.length ? '<i class="h"></i>' : ''}${'<i></i>'.repeat(Math.min(mine, 3))}</span>` : ''}
       </button>`;
     }).join('');
     const title = fmt(view + '-01', {month: 'long', year: 'numeric'});
     return `<div class="pl-mhead"><h2 class="fx-h2" id="pl-month-h">${esc(title)}</h2>
         <div class="pl-mnav"><label class="pl-holsel"><span>Holidays</span><select class="fx-in" id="pl-hol" aria-label="Holidays to show">${[['all', 'All'], ['fed', 'Federal only'], ['off', 'Off']].map(([v, n]) => `<option value="${v}"${holMode() === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+        <label class="pl-holsel"><span>Workouts</span><select class="fx-in" id="pl-wk" aria-label="Workouts to show">${[['on', 'Show'], ['off', 'Hide']].map(([v, n]) => `<option value="${v}"${(wkShow() ? 'on' : 'off') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
         <button type="button" class="fx-round sm" data-act="m-prev" aria-label="Previous month">‹</button>
         ${view !== t.slice(0, 7) ? '<button type="button" class="fx-ghost sm" data-act="m-today">This month</button>' : ''}
         <button type="button" class="fx-round sm" data-act="m-next" aria-label="Next month">›</button></div></div>
@@ -140,6 +145,7 @@
       $('pl-week').innerHTML = monthHTML();
       const hol = holidaysOn(day);
       $('pl-sched').innerHTML = `<div class="fx-h"><h2 class="fx-h2">Schedule</h2><span class="fx-sub">${ev.length} event${ev.length === 1 ? '' : 's'}</span></div>
+        ${(() => { const w = LK.forge && LK.forge.plan ? LK.forge.plan(day) : null; return w && w.kind !== 'rest' ? `<p class="pl-wkline ${w.kind}"><span><b>${w.kind === 'lift' ? 'Lift day' : 'Run day'}</b> · ${esc(w.name)}${w.logged ? ' · logged ✓' : ''}</span><a class="fx-link" href="#forge">Fitness ›</a></p>` : ''; })()}
         ${hol.length ? `<ul class="pl-hols">${hol.map((h) => `<li class="${h.fed ? 'fed' : ''}"><b>${esc(h.name)}</b><span>${h.fed ? 'Federal holiday' : 'National day'}${h.note ? ' · ' + esc(h.note) : ''}</span></li>`).join('')}</ul>` : ''}
         ${ev.length ? `<ul class="pl-evs">${ev.map((e) => `<li><b>${time12(e.time)}</b><span>${esc(e.title)}</span><button type="button" class="pl-x" data-act="del-ev" data-id="${e.id}" aria-label="Delete ${esc(e.title)}">✕</button></li>`).join('')}</ul>` : '<p class="fx-sub">Nothing scheduled. Add appointments, work, the gym, anything with a time.</p>'}
         <form class="pl-add" id="pl-ev-form"><label class="fx-field pl-time">Time<input class="fx-in" type="time" name="time"></label>
@@ -168,6 +174,7 @@
   function onChange(e) {
     const t = e.target;
     if ((t.id === 'pl-date' || t.id === 'tk-date') && t.value) { day = t.value; render(); }
+    else if (t.id === 'pl-wk') { st.S.wk = t.value; st.save(); keepView = true; render(); }
     else if (t.id === 'pl-hol') { st.S.hol = t.value; st.save(); keepView = true; render(); window.dispatchEvent(new CustomEvent('lk:planner')); }
     else if (t.dataset.task) { toggle(t.dataset.task, t.checked); render(); }
   }
