@@ -714,3 +714,10 @@ html:has(.mv-drag),html:has(.mv-drag) *{cursor:grabbing !important;user-select:n
 /* move mode without the bar (Dec 21 2026): the box is the handle and takes keyboard focus */
 .mv-on .mv-box:focus-visible{outline:3px solid #1F1A14;outline-offset:3px;border-radius:24px}
 .mv-board.mv-on > .mv-box:hover > :not(.mv-rs){box-shadow:0 0 0 2px rgba(31,26,20,.35),0 10px 24px rgba(31,26,20,.18)}
+/* "Move boxes" is a small faint icon until hovered or focused (Dec 21 2026); while moving it's the full "Done moving" pill */
+.td-tool.mv-quiet{min-height:32px;height:32px;padding:0 7px;border-color:transparent;color:#776D63;display:inline-flex;align-items:center;gap:6px;font-size:13px;transition:background .15s}
+.td-tool.mv-quiet .mv-lbl{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .2s}
+.td-tool.mv-quiet:hover,.td-tool.mv-quiet:focus-visible{color:#1F1A14;background:rgba(94,87,80,.1)}
+.td-tool.mv-quiet:hover .mv-lbl,.td-tool.mv-quiet:focus-visible .mv-lbl{max-width:110px;padding-right:4px}
+.td-tools:not(:has([aria-pressed="true"])){margin:-14px 0 -10px}
+@media (hover:none){.td-tool.mv-quiet{min-height:44px;height:44px;min-width:44px;justify-content:center}}

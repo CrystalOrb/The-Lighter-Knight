@@ -33,6 +33,8 @@
     LAY.save();
   }
   const BIN = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+  // the "Move boxes" switch is a small faint icon until you use it (asked Dec 21 2026: keep it discreet); the words show on hover
+  const MOVE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></g></svg>';
   const GRIP = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14 6h-2v2h2zM14 10h-2v2h2zM10 10H8v2h2zM14 14h-2v2h2zM10 14H8v2h2zM6 14H4v2h2z" transform="translate(0 -2)"/></svg>';
 
   // ---- the trash can at the bottom of the screen ----
@@ -176,7 +178,7 @@
     B.tools = function () {
       const t = o.tools; if (!t) return;
       const m = B.moving, b = t.querySelector('[data-mvact="toggle"]');
-      b.setAttribute('aria-pressed', String(m)); b.textContent = m ? 'Done moving' : 'Move boxes';
+      b.setAttribute('aria-pressed', String(m)); b.innerHTML = m ? 'Done moving' : `${MOVE}<span class="mv-lbl">Move boxes</span>`; b.classList.toggle('mv-quiet', !m); b.title = m ? '' : 'Move boxes';
       t.querySelector('[data-mvact="reset"]').hidden = !m; t.querySelector('.td-mvhint').hidden = !m;
       const gl = t.querySelector('.mv-gonelist'), g = goneOf(o.key).filter((id) => o.names[id]);
       gl.innerHTML = m && g.length ? `<span class="mv-gone-t">Removed:</span>${g.map((id) => `<button type="button" class="mv-chip" data-mvact="back" data-id="${id}" aria-label="Bring back ${esc(o.names[id])}">＋ ${esc(o.names[id])}</button>`).join('')}` : '';
@@ -428,7 +430,7 @@
     const t = document.createElement('div'); t.className = 'td-tools mv-tools';
     t.innerHTML = `<p class="td-mvhint" hidden>Drag a box to move it, drag its bottom-right corner to stretch it, or drop it on the trash to remove it. Your layout is saved on this device.</p>
       <button type="button" class="td-tool" data-mvact="reset" hidden>Reset layout</button>
-      <button type="button" class="td-tool" data-mvact="toggle" aria-pressed="false">Move boxes</button>
+      <button type="button" class="td-tool mv-quiet" data-mvact="toggle" aria-pressed="false" title="Move boxes">${MOVE}<span class="mv-lbl">Move boxes</span></button>
       <p class="mv-gonelist" hidden></p>`;
     if (head) head.after(t); else page.prepend(t);
     // the board goes where the first box was; every box moves into it inside its own wrapper
