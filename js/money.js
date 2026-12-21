@@ -89,7 +89,9 @@
   LK.money = {
     spent: () => spent(LK.month(today())), budget: budgetTotal,
     nextBill: () => { const m = LK.month(today()), dd = new Date().getDate(); const bl = billsFor(m).filter((b) => !b.isPaid); return bl.find((b) => b.day >= dd) || bl[0] || null; },
-    ordinal
+    ordinal,
+    bills: () => billsFor(LK.month(today())),
+    pay: (id, on) => { const m = LK.month(today()), bl = st.S.bills.find((x) => x.id === id); if (!bl) return; bl.paid = bl.paid || {}; if (on) bl.paid[m] = 1; else delete bl.paid[m]; st.save(); }
   };
   LK.register('money', st, fresh, render);
   function start() {

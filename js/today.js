@@ -33,6 +33,40 @@
     const hol = P.holidays ? P.holidays() : [];
     return card('td-plan', 'Today’s plan', 'tasks', 'Tasks', `${hol.length ? `<p class="td-hol">${hol.map((h) => esc(h.name) + (h.fed ? ' · federal holiday' : '')).join(' · ')}</p>` : ''}<p class="fx-sub td-count">${ev.length} event${ev.length === 1 ? '' : 's'} · ${left} to-do${left === 1 ? '' : 's'} left</p>` + body);
   }
+  // ---- Reminders (asked for Dec 21 2026): what needs you today, gathered from every tab ----
+  function remind() {
+    const t = today(), now = new Date(), hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const addD = (s, n) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + n); return LK.iso(d); };
+    const R = []; // {src, href, text, when, late, at (sort time), chk: [kind, id]}
+    const P = LK.planner;
+    if (P) {
+      P.events().filter((e) => !e.time || e.time >= hm).forEach((e) => R.push({src: 'Calendar', href: 'planner', text: e.title, when: e.time ? P.time12(e.time) : 'Today', at: e.time || '24'}));
+      P.tasks().filter((x) => !x.done).forEach((x) => R.push({src: 'Tasks', href: 'tasks', text: x.text, when: x.date && x.date < t ? 'From ' + fmt(x.date, {month: 'short', day: 'numeric'}) : 'Today', late: !!(x.date && x.date < t), chk: ['task', x.id]}));
+    }
+    if (LK.work && LK.work.list) LK.work.list().filter((x) => x.due && x.due <= addD(t, 3)).forEach((x) => R.push({src: 'Work', href: 'work', text: x.text, late: x.due < t, when: x.due < t ? 'Overdue · ' + fmt(x.due, {month: 'short', day: 'numeric'}) : x.due === t ? 'Due today' : 'Due ' + fmt(x.due, {weekday: 'short'}), at: x.due === t ? '23' : '25', chk: ['wk', x.id]}));
+    if (LK.money && LK.money.bills) {
+      const dd = now.getDate();
+      LK.money.bills().filter((b) => !b.isPaid && b.day <= dd + 5).forEach((b) => R.push({src: 'Money', href: 'money', text: `Pay ${b.name} · ${LK.usd(b.amt)}`, late: b.day < dd, when: b.day < dd ? `Was due the ${LK.money.ordinal(b.day)}` : b.day === dd ? 'Due today' : `Due the ${LK.money.ordinal(b.day)}`, at: '25', chk: ['bill', b.id]}));
+    }
+    if (LK.supps) LK.supps.list().filter((s) => !s.done).forEach((s) => R.push({src: 'Supplements', href: 'supps', text: s.name + (s.dose ? ` · ${s.dose}` : ''), when: (LK.supps.WN || {})[s.when || 'any'] || 'Any time', at: {am: '09', mid: '12', pm: '19'}[s.when] || '26', chk: ['sp', s.id]}));
+    const F = LK.forge && LK.forge.today();
+    if (F && F.kind !== 'rest' && !F.logged) R.push({src: 'Fitness', href: 'forge', text: `Workout: ${F.title}`, when: 'Today', at: '26'});
+    const C = LK.camp;
+    if (C) { const w = C.water(), g = C.goals().water; if (w < g) R.push({src: 'Water', href: 'camp', text: `Drink water: ${g - w} oz to go`, when: 'Today', at: '27'}); }
+    const RT = LK.routine && LK.routine.filled ? LK.routine.filled() : [];
+    if (RT.length) {
+      const nowSlot = `${String(now.getHours()).padStart(2, '0')}:${now.getMinutes() < 30 ? '00' : '30'}`;
+      const next = RT.find((x) => !x.done && x.time >= nowSlot), missed = RT.filter((x) => !x.done && x.time < nowSlot).length;
+      if (next) R.push({src: 'Daily list', href: 'habits', text: `Next: ${next.text}`, when: P ? P.time12(next.time) : next.time, at: next.time});
+      if (missed) R.push({src: 'Daily list', href: 'habits', text: `${missed} earlier item${missed === 1 ? '' : 's'} not ticked`, when: 'Today', at: '28'});
+    }
+    const J = LK.goals && LK.goals.journal();
+    if (J && now.getHours() >= 18 && !J.mood && !J.good && !J.notes) R.push({src: 'Journal', href: 'goals', text: 'Write in today’s journal', when: 'Tonight', at: '29'});
+    R.sort((a, b) => (b.late ? 1 : 0) - (a.late ? 1 : 0) || (a.at || '24').localeCompare(b.at || '24'));
+    const row = (r) => `<li class="rm-row${r.late ? ' late' : ''}">${r.chk ? `<label class="lk-circ"><input type="checkbox" data-rm="${r.chk[0]}" data-id="${esc(r.chk[1])}"><span aria-hidden="true"></span><span class="hd-sr">Done: ${esc(r.text)}</span></label>` : '<span class="rm-dot" aria-hidden="true"></span>'}
+        <a class="rm-main" href="#${r.href}"><b>${esc(r.text)}</b><small><span class="rm-src">${r.src}</span> · ${r.late ? 'Late · ' : ''}${esc(r.when || '')}</small></a></li>`;
+    return card('td-remind', 'Reminders', '', '', `<p class="fx-sub td-count">${R.length ? `${R.length} thing${R.length === 1 ? '' : 's'} from all your tabs` : ''}</p>${R.length ? `<ul class="rm-list">${R.map(row).join('')}</ul>` : '<p class="rm-clear">All clear. Nothing needs you right now.</p>'}`);
+  }
   function health() {
     const L = LK.health; if (!L) return '';
     const r = L.day(), g = L.goals();
@@ -130,11 +164,11 @@
 
   // ---- moving and stretching boxes (Dec 2026): the board in js/mover.js does it; Today only says which boxes there are ----
   // Layouts are saved per number of columns (3, 2, 1) in localStorage key lk.layout.v1 (grid.today).
-  const NAMES = {'td-daily': 'Daily list', 'td-workout': 'Workout', 'td-plan': 'Today’s plan', 'td-health': 'Health', 'td-water': 'Water', 'td-money': 'Money', 'td-journal': 'How’s today', 'td-notes': 'Recent notes'};
+  const NAMES = {'td-daily': 'Daily list', 'td-remind': 'Reminders', 'td-workout': 'Workout', 'td-plan': 'Today’s plan', 'td-health': 'Health', 'td-water': 'Water', 'td-money': 'Money', 'td-journal': 'How’s today', 'td-notes': 'Recent notes'};
   // the Daily list (same list as Habits, drawn by routine.js) is long, so by default it has the first column to itself
-  const DEF = {3: [['td-daily'], ['td-workout', 'td-plan', 'td-health'], ['td-water', 'td-money', 'td-journal', 'td-notes']],
-    2: [['td-daily'], ['td-workout', 'td-plan', 'td-water', 'td-health', 'td-money', 'td-journal', 'td-notes']],
-    1: [['td-daily', 'td-workout', 'td-plan', 'td-water', 'td-health', 'td-money', 'td-journal', 'td-notes']]};
+  const DEF = {3: [['td-daily'], ['td-remind', 'td-workout', 'td-plan', 'td-health'], ['td-water', 'td-money', 'td-journal', 'td-notes']],
+    2: [['td-daily'], ['td-remind', 'td-workout', 'td-plan', 'td-water', 'td-health', 'td-money', 'td-journal', 'td-notes']],
+    1: [['td-daily', 'td-remind', 'td-workout', 'td-plan', 'td-water', 'td-health', 'td-money', 'td-journal', 'td-notes']]};
   const LAY = LK.mover.store;
   // columns → board layout {order, box: {id: {x, w}}}
   const fromCols = (C) => { const order = [], box = {}; C.forEach((c, x) => c.forEach((id) => { order.push(id); box[id] = {x, w: 1}; })); return {order, box}; };
@@ -144,7 +178,7 @@
     if (Array.isArray(old) && old.length === n) { const L = fromCols(old.map((c) => (Array.isArray(c) ? c.filter((id) => NAMES[id]) : []))); if (!L.order.includes('td-daily')) { L.order.unshift('td-daily'); L.box['td-daily'] = {x: 0, w: 1}; } return L; }
     return fromCols(DEF[n]);
   }
-  let BD = null; // the board
+  let BD = null, rmT = 0; // the board; the Reminders tick timer
 
   function render() {
     const page = $('today-page'); if (!page || page.hidden || LK.mover.busy()) return;
@@ -155,7 +189,7 @@
       let daily = $('rt-today');
       if (!daily) { daily = document.createElement('section'); daily.className = 'fx-card rt-box rt-today'; daily.id = 'rt-today'; daily.setAttribute('aria-labelledby', 'rtt-h'); }
       daily.remove();
-      const H = {'td-daily': '<div data-slot="daily"></div>', 'td-workout': workout(), 'td-plan': plan(), 'td-water': water(), 'td-health': health(), 'td-money': moneyCard(), 'td-journal': journal(), 'td-notes': notes()};
+      const H = {'td-daily': '<div data-slot="daily"></div>', 'td-remind': remind(), 'td-workout': workout(), 'td-plan': plan(), 'td-water': water(), 'td-health': health(), 'td-money': moneyCard(), 'td-journal': journal(), 'td-notes': notes()};
       g.innerHTML = BD.state(n).order.map((id) => `<div class="mv-box" data-mv="${id}">${H[id] || ''}</div>`).join('');
       const slot = g.querySelector('[data-slot="daily"]'); if (slot) slot.replaceWith(daily);
       daily.inert = false;
@@ -182,7 +216,15 @@
     else if (a === 'paste') { LK.health.paste().then(render); }
     else if (a === 'note') { LK.notes.open(b.dataset.id); }
   }
-  function onChange(e) { const t = e.target; if (t.dataset.task) { LK.planner.toggle(t.dataset.task, t.checked); render(); } }
+  function onChange(e) {
+    const t = e.target;
+    if (t.dataset.rm) { // ticked in Reminders: mark it done in its own tab, then let the row go after a moment
+      const id = t.dataset.id, on = t.checked, k = t.dataset.rm;
+      if (k === 'task') LK.planner.toggle(id, on); else if (k === 'wk') LK.work.toggle(id, on); else if (k === 'sp') LK.supps.toggle(id, on); else if (k === 'bill') LK.money.pay(id, on);
+      const li = t.closest('.rm-row'); if (li) li.classList.toggle('on', on);
+      clearTimeout(rmT); rmT = setTimeout(render, 700); return;
+    }
+    if (t.dataset.task) { LK.planner.toggle(t.dataset.task, t.checked); render(); } }
   function onSubmit(e) {
     if (e.target.id !== 'td-task-form') return; e.preventDefault();
     const text = e.target.text.value.trim(); if (!text) return;

@@ -57,7 +57,7 @@
     st.S.list.push({id: uid(), name, dose: f.dose.value.trim(), when: f.when.value}); st.save(); render();
     const n = document.querySelector('#sp-form input[name="name"]'); if (n) n.focus();
   }
-  LK.supps = {list: () => st.S.list.map((s) => ({...s, done: isDone(today(), s.id)}))};
+  LK.supps = {list: () => st.S.list.map((s) => ({...s, done: isDone(today(), s.id)})), toggle: (id, on) => setDone(today(), id, on), WN};
   LK.register('supps', st, fresh, render);
   function start() {
     const p = $('supps-page'); if (!p) return;

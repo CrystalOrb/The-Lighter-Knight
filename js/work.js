@@ -58,7 +58,9 @@
     st.S.notes = e.target.value; const s = $('wk-saved'); if (s) s.textContent = '';
     clearTimeout(saveT); saveT = setTimeout(() => { st.save(); const m = $('wk-saved'); if (m) m.textContent = 'Saved'; }, 500);
   }
-  LK.work = {open: () => st.S.todos.filter((x) => !x.done).length};
+  LK.work = {open: () => st.S.todos.filter((x) => !x.done).length,
+    list: () => st.S.todos.filter((x) => !x.done).map((x) => ({...x})),
+    toggle: (id, on) => { const x = st.S.todos.find((y) => y.id === id); if (!x) return; x.done = !!on; if (x.done) x.doneOn = today(); else delete x.doneOn; st.save(); }};
   LK.register('work', st, fresh, () => { const n = $('wk-notes'); if (n) n.innerHTML = ''; render(); });
   function start() {
     const p = $('work-page'); if (!p) return;
