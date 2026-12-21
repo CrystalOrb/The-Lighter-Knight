@@ -68,7 +68,9 @@ html,body{background:#E2DACA}
 .ap .hd-nav .hd-tab[aria-current="page"]{background:#5E5750 !important;color:#F3E9D8 !important}
 .ap .hd-nav .hd-tab[aria-current="page"] small{color:#E9E2D3}
 .ap .hd-wrap:not(.in-day)>.day-nav,.ap .hd-wrap:not(.in-workout)>.wk-nav,.ap .hd-wrap:not(.in-gn)>.gn-nav{display:none !important}
-.ap .wk-nav,.ap .day-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ap .day-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ap .wk-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:760px){.ap .wk-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ap .gn-nav{grid-template-columns:repeat(2,minmax(0,1fr));max-width:520px}
 @media (max-width:560px){.ap .hd-nav .hd-tab{font-size:13px !important;padding:6px 2px !important}.ap .hd-nav .hd-tab small{font-size:11px}}
 

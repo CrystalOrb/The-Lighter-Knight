@@ -15,7 +15,7 @@
   const DAY = ['today', 'tasks', 'planner', 'work'];
   const WORKOUT = ['habits', 'forge', 'meals', 'supps', 'journey', 'camp', 'health'];
   const GN = ['goals', 'notes'];
-  const SUB = {journey: 'forge', camp: 'forge', health: 'forge'}; // pages without their own sub-tab light up Fitness
+  const SUB = {health: 'forge'}; // pages without their own sub-tab light up Fitness (Progress & weight and Sleep & water got their own, Dec 21 2026)
   const JOURNEY = ['journey', 'workout', 'weight', 'steps', 'calories', 'macros', 'training', 'log', 'header', 'summit'];
   const TITLE = {today: 'Today', tasks: 'Tasks', planner: 'Calendar', work: 'Work', habits: 'Habits', supps: 'Supplements', health: 'Apple Health', money: 'Money',
     goals: 'Goals & journal', notes: 'Notes', settings: 'Backup & settings', journey: 'Progress', meals: 'Food', forge: 'Fitness', camp: 'Sleep & water'};
