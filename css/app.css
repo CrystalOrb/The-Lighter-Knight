@@ -623,3 +623,5 @@ html:has(.mv-drag),html:has(.mv-drag) *{cursor:grabbing !important;user-select:n
 .mv-chip:focus-visible{outline:3px solid #1F1A14;outline-offset:2px}
 .mv-gone{display:none !important}
 @media (prefers-reduced-motion:reduce){.mv-trash{transition:none}.mv-drag.mv-bin{transform:none}}
+/* Daily list on Today: half the page width on desktop (Dec 21 2026) */
+@media (min-width:1001px){#rt-today{width:calc(50% - 8px)}}
