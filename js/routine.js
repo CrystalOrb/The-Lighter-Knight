@@ -1,5 +1,5 @@
 /*
- * routine.js — Workout & Health → Habits (#habits), Dec 2026:
+ * routine.js — Body → Habits (#habits), Dec 2026:
  *   a big, long box with every half hour from 6:00 AM to 10:30 PM. Write what you do at each time (the list repeats every day)
  *   and tick the round check as you finish each one. The day (top right of the box) moves with ‹ ›.
  *   Beside it: counters for water (tap the glass for +8 oz), steps and miles ran, for the same day.

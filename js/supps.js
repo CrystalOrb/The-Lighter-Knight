@@ -1,5 +1,5 @@
 /*
- * supps.js — Workout & Health → Supplements (#supps): your supplements and vitamins, ticked off each day with a round check.
+ * supps.js — Body → Supplements (#supps): your supplements and vitamins, ticked off each day with a round check.
  * Add one with how much and when (morning, midday, evening or any time). Starts empty.
  * Saved in localStorage key lk.supps.v1: {list: [{id, name, dose, when}], done: {'2026-12-20': {id: 1}}}.
  */

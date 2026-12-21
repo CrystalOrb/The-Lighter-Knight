@@ -139,7 +139,7 @@
     if (Object.keys(vals).filter((k) => k !== 'date').length) { await ingest(vals); LK.toast('Apple Health data saved'); render(); }
   }
 
-  // used by the counters on Workout & Health → Habits: set one number for a day (steps also go into the day log)
+  // used by the counters on Body → Habits: set one number for a day (steps also go into the day log)
   function setVal(d, k, v) {
     d = d || today(); const r = st.S.days[d] = Object.assign({}, st.S.days[d] || {});
     if (v == null || !isFinite(v)) delete r[k]; else r[k] = v;

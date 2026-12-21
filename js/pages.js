@@ -2,7 +2,7 @@
  * pages.js — switches the app's tabs from the address hash and marks the current tab in the menu bar at the top.
  * The menu has four tabs (plus Backup & settings), each with sub-tabs:
  *   Day:               #today (or nothing) · #tasks · #planner (Calendar) · #work
- *   Workout & Health:  #habits · #forge (Fitness) · #meals (Food) · #supps (Supplements)
+ *   Body:  #habits · #forge (Fitness) · #meals (Food) · #supps (Supplements)
  *                      also #journey (progress & weight charts, or #workout), #camp (sleep), #health (Apple Health) — shown under Fitness
  *   Money:             #money
  *   Goals & Notes:     #goals · #notes
