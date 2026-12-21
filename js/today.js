@@ -49,10 +49,10 @@
   function water() {
     const C = LK.camp; if (!C) return '';
     const w = C.water(), g = C.goals().water, f = Math.min(1, w / g);
-    return card('td-water', 'Water', 'camp', 'Sleep & water', `<div class="td-water"><div class="td-glass" role="img" aria-label="Glass of water ${Math.round(f * 100)}% full: ${w} of ${g} ounces">${LK.glass('td', f, 76, 106)}</div>
-      <div><b class="td-big">${w} <small>of ${g} oz</small></b><p class="fx-sub">${w >= g ? 'Goal hit ✓' : `${g - w} oz to go`}</p></div></div>
-      <div class="fx-row"><button type="button" class="fx-btn" data-act="water" data-oz="16">+16 oz</button><button type="button" class="fx-ghost" data-act="water" data-oz="8">+8 oz</button>
-        ${w ? '<button type="button" class="fx-ghost" data-act="water" data-oz="-8" aria-label="Take away 8 ounces">−8 oz</button>' : ''}${LK.waterUndoBtn ? LK.waterUndoBtn(today(), 'fx-ghost', w) : ''}</div>`);
+    // the glass sits in the middle; clicking it is the only way to add water (+8 oz each click, Dec 21 2026)
+    return card('td-water', 'Water', 'camp', 'Sleep & water', `<div class="lk-wc"><button type="button" class="rt-cup lk-wc-cup" data-act="water" data-oz="8" aria-label="Add 8 ounces of water. Now ${w} of ${g} ounces">${LK.glass('td', f, 104, 144)}<span class="rt-plus" aria-hidden="true">+8 oz</span></button>
+      <b class="td-big">${w} <small>of ${g} oz</small></b><p class="fx-sub">${w >= g ? 'Goal hit ✓' : `${g - w} oz to go`} · tap the glass to add 8 oz</p>
+      <div class="fx-row lk-wc-row">${w ? '<button type="button" class="fx-ghost sm" data-act="water" data-oz="-8" aria-label="Take away 8 ounces">−8 oz</button>' : ''}${LK.waterUndoBtn ? LK.waterUndoBtn(today(), 'fx-ghost sm', w) : ''}</div></div>`);
   }
   function moneyCard() {
     const M = LK.money; if (!M) return '';
