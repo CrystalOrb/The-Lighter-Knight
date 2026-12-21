@@ -268,23 +268,53 @@
     e.preventDefault();
     const r = w.getBoundingClientRect(), ph = document.createElement('div');
     ph.className = 'mv-box mv-ph'; ph.style.height = r.height + 'px'; ph._x = w._px; ph._w = w._pw; w.after(ph);
-    drag = {B, w, ph, dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY, raf: 0, kind: 'move'};
+    drag = {B, w, ph, dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY, raf: 0, kind: 'move', ox: w._px, ow: w._pw, swap: null};
     w.classList.add('mv-drag'); Object.assign(w.style, {width: r.width + 'px', left: r.left + 'px', top: r.top + 'px'});
     try { w.setPointerCapture(e.pointerId); } catch (err) {}
     w.addEventListener('pointermove', onMove); w.addEventListener('pointerup', onUp); w.addEventListener('pointercancel', onUp);
     B.layout(); drag.raf = requestAnimationFrame(autoScroll);
   }
+  // Dragging over another box (Dec 21 2026): its top edge = go above it (it shifts down), its bottom edge = go below it,
+  // the middle = swap places with it (it gets a "Swap" outline; the swap happens on drop). Over empty space: the column under the box.
+  // Box spots are read from where the layout puts them (not mid-animation), so the target doesn't flicker.
+  function spot(B, v) { const br = B.el.getBoundingClientRect(), t = parseFloat(v.style.top) || 0, l = parseFloat(v.style.left) || 0; return {top: br.top + t, left: br.left + l, right: br.left + l + v.offsetWidth, bottom: br.top + t + v.offsetHeight, h: v.offsetHeight}; }
+  function setSwap(t) {
+    if (drag.swap === t) return;
+    if (drag.swap) { drag.swap.classList.remove('mv-swapto'); const g = drag.swap.querySelector(':scope > .mv-swaptag'); if (g) g.remove(); }
+    drag.swap = t || null;
+    if (t) { t.classList.add('mv-swapto'); t.insertAdjacentHTML('beforeend', '<span class="mv-swaptag" aria-hidden="true">⇄ Swap</span>'); }
+  }
   function place() {
     const {B, w, ph, x, y} = drag;
     w.style.left = (x - drag.dx) + 'px'; w.style.top = (y - drag.dy) + 'px';
-    w.classList.toggle('mv-bin', trash.over(x, y)); if (w.classList.contains('mv-bin')) return;
-    const br = B.el.getBoundingClientRect(), step = B.colW + (B.o.gap || 16), n = B.n;
-    const nx = n === 1 ? 0 : Math.max(0, Math.min(n - ph._w, Math.round((x - drag.dx - br.left) / step)));
+    w.classList.toggle('mv-bin', trash.over(x, y)); if (w.classList.contains('mv-bin')) { setSwap(null); return; }
+    const n = B.n, inside = (r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    if (inside(spot(B, ph))) return; // over its own gap: keep things as they are
     const others = B.wraps().filter((v) => v !== w && v !== ph && B.shown(v));
-    const before = others.find((v) => { const r = v.getBoundingClientRect(); return v._px < nx + ph._w && nx < v._px + v._pw && y < r.top + r.height / 2; });
-    let changed = ph._x !== nx; ph._x = nx;
-    if (before) { if (ph.nextElementSibling !== before) { before.before(ph); changed = true; } }
-    else if (B.el.lastElementChild !== ph) { B.el.appendChild(ph); changed = true; }
+    const hit = others.find((v) => inside(spot(B, v)));
+    let changed = false;
+    if (hit) {
+      const r = spot(B, hit), edge = Math.max(36, Math.min(100, r.h * 0.25));
+      if (y > r.top + edge && y < r.bottom - edge) {
+        // middle: swap. The gap goes back to where the dragged box came from, so the page shows the real "before" picture
+        if (ph.previousElementSibling !== w || ph._x !== drag.ox || ph._w !== drag.ow) { w.after(ph); ph._x = drag.ox; ph._w = drag.ow; changed = true; }
+        setSwap(hit);
+      } else {
+        setSwap(null);
+        const nx = Math.max(0, Math.min(n - ph._w, hit._px));
+        if (ph._x !== nx) { ph._x = nx; changed = true; }
+        if (y <= r.top + edge) { if (ph.nextElementSibling !== hit) { hit.before(ph); changed = true; } }
+        else if (ph.previousElementSibling !== hit) { hit.after(ph); changed = true; }
+      }
+    } else {
+      setSwap(null);
+      const br = B.el.getBoundingClientRect(), step = B.colW + (B.o.gap || 16);
+      const nx = n === 1 ? 0 : Math.max(0, Math.min(n - ph._w, Math.round((x - drag.dx - br.left) / step)));
+      const before = others.find((v) => { const r = spot(B, v); return v._px < nx + ph._w && nx < v._px + v._pw && y < r.top + r.h / 2; });
+      if (ph._x !== nx) { ph._x = nx; changed = true; }
+      if (before) { if (ph.nextElementSibling !== before) { before.before(ph); changed = true; } }
+      else if (B.el.lastElementChild !== ph) { B.el.appendChild(ph); changed = true; }
+    }
     if (changed) B.layout();
   }
   function onMove(e) { if (!drag) return; drag.x = e.clientX; drag.y = e.clientY; if (drag.kind === 'move') place(); else sizeMove(); }
@@ -300,12 +330,18 @@
     const {B, w, ph, kind} = drag; cancelAnimationFrame(drag.raf);
     w.removeEventListener('pointermove', onMove); w.removeEventListener('pointerup', onUp); w.removeEventListener('pointercancel', onUp);
     if (kind === 'size') { const d = drag; drag = null; w.classList.remove('mv-sizing'); const t = w.querySelector('.mv-tag'); if (t) t.remove(); B.setH(w.dataset.mv, d.h); B.save(); B.layout(); say(`${B.o.names[w.dataset.mv]}: ${w._pw} column${w._pw > 1 ? 's' : ''} wide.`); return; }
-    const bin = trash.over(drag.x, drag.y);
-    w._x = ph._x; w._w = ph._w;
-    ph.replaceWith(w); w.classList.remove('mv-drag', 'mv-bin'); w.style.position = ''; w.style.width = ''; drag = null;
+    const bin = trash.over(drag.x, drag.y), t = bin ? null : drag.swap;
+    setSwap(null);
+    if (t) {
+      // swap: the other box takes the dragged box's spot (order, column, width) and the dragged box takes its spot
+      const mark = document.createComment(''), tx = t._px, tw = t._pw;
+      t.before(mark); ph.replaceWith(t); mark.replaceWith(w);
+      t._x = Math.min(drag.ox, B.n - Math.min(B.n, drag.ow)); t._w = drag.ow; w._x = tx; w._w = tw;
+    } else { w._x = ph._x; w._w = ph._w; ph.replaceWith(w); }
+    w.classList.remove('mv-drag', 'mv-bin'); w.style.position = ''; w.style.width = ''; drag = null;
     if (bin) { trash.over(-99, -99); B.remove(w); return; }
     B.save(); B.layout();
-    say(`${B.o.names[w.dataset.mv]} moved.`);
+    say(t ? `${B.o.names[w.dataset.mv]} and ${B.o.names[t.dataset.mv]} swapped places.` : `${B.o.names[w.dataset.mv]} moved.`);
   }
   function startSize(e, B, w) {
     e.preventDefault();
