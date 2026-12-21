@@ -711,3 +711,6 @@ html:has(.mv-drag),html:has(.mv-drag) *{cursor:grabbing !important;user-select:n
 .mv-bar .mv-grip{appearance:none;border:0;background:transparent;color:inherit;font:inherit;font-size:20px;line-height:1;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;cursor:grab;flex:none}
 .mv-bar .mv-grip:hover{background:rgba(31,26,20,.08)}
 .mv-bar .mv-grip:focus-visible{outline:3px solid #1F1A14;outline-offset:1px}
+/* move mode without the bar (Dec 21 2026): the box is the handle and takes keyboard focus */
+.mv-on .mv-box:focus-visible{outline:3px solid #1F1A14;outline-offset:3px;border-radius:24px}
+.mv-board.mv-on > .mv-box:hover > :not(.mv-rs){box-shadow:0 0 0 2px rgba(31,26,20,.35),0 10px 24px rgba(31,26,20,.18)}

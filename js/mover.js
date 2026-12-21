@@ -145,26 +145,21 @@
     };
 
     // ---- move mode ----
-    function bar(id) {
-      const nm = esc(o.names[id]);
-      // no arrow buttons any more (asked for Dec 21 2026: click and drag only). For the keyboard, the ⠿ grip is a button:
-      // focus it and use the arrow keys (← → column, ↑ ↓ swap with the box above/below)
-      return `<div class="mv-bar"><button type="button" class="mv-grip" data-mvgrip aria-label="Move ${nm}: drag it, or use the arrow keys" title="Drag to move">⠿</button><span class="mv-t">${nm}</span><span class="mv-arrows">
-        <button type="button" class="mv-a mv-fit" data-mvact="fit" aria-label="Fit ${nm} to its contents" title="Back to automatic height">Fit</button>
-        <button type="button" class="mv-a mv-del" data-mvact="del" aria-label="Remove ${nm}">${BIN}</button></span></div>`;
-    }
     function decorate() {
       const H = B.heights();
       wraps().forEach((w) => {
         const id = w.dataset.mv, c = cardOf(w); if (!c || !movable(id)) return;
-        if (!w.querySelector(':scope > .mv-bar')) w.insertAdjacentHTML('afterbegin', bar(id));
-        if (!w.querySelector(':scope > .mv-rs')) w.insertAdjacentHTML('beforeend', `<button type="button" class="mv-rs" data-mvact="size" aria-label="Stretch ${esc(o.names[id])}. Left and right arrows change the width, up and down the height." title="Drag to stretch">${GRIP}</button>`);
-        w.querySelector('.mv-fit').hidden = !H[id];
+        // no bar above the box any more (asked for Dec 21 2026): the whole box is the handle. For the keyboard the box
+        // itself takes focus: arrow keys move it, Delete removes it, F fits it back to its contents
+        const nm = o.names[id];
+        w.tabIndex = 0; w.setAttribute('role', 'group');
+        w.setAttribute('aria-label', `${nm}. Drag to move. Arrow keys move it, Delete removes it${H[id] ? ', F fits it to its contents' : ''}.`);
+        if (!w.querySelector(':scope > .mv-rs')) w.insertAdjacentHTML('beforeend', `<button type="button" class="mv-rs" data-mvact="size" aria-label="Stretch ${esc(nm)}. Left and right arrows change the width, up and down the height. Double-click fits it back to its contents." title="Drag to stretch · double-click to fit">${GRIP}</button>`);
         c.inert = true;
       });
     }
     function undecorate() {
-      wraps().forEach((w) => { w.querySelectorAll(':scope > .mv-bar, :scope > .mv-rs, :scope > .mv-tag').forEach((x) => x.remove()); const c = cardOf(w); if (c) c.inert = false; });
+      wraps().forEach((w) => { w.querySelectorAll(':scope > .mv-bar, :scope > .mv-rs, :scope > .mv-tag').forEach((x) => x.remove()); w.removeAttribute('tabindex'); w.removeAttribute('role'); w.removeAttribute('aria-label'); const c = cardOf(w); if (c) c.inert = false; });
     }
     B.on = function () {
       if (active && active !== B) active.off(true);
@@ -220,7 +215,7 @@
       else return;
       save(); B.layout();
       say(`${o.names[w.dataset.mv]} moved: ${where(w)}.`);
-      const g = w.querySelector('[data-mvgrip]'); if (g) g.focus();
+      w.focus();
     };
     // ---- removing and bringing back ----
     B.remove = function (w) {
@@ -234,7 +229,7 @@
       const w = wraps().find((x) => x.dataset.mv === id); if (!w) return;
       w.classList.remove('mv-gone'); if (B.moving) decorate(); B.layout(); B.tools();
       w.scrollIntoView({block: 'center', behavior: 'smooth'});
-      const f = w.querySelector('[data-mvgrip]'); if (f) f.focus();
+      if (B.moving) w.focus();
       say(`${o.names[id]} is back.`);
     };
     // ---- stretching ----
@@ -242,13 +237,13 @@
       const id = w.dataset.mv, c = cardOf(w), n = B.n;
       if (dw) { const nw = Math.max(1, Math.min(n, w._pw + dw)); w._w = nw; w._x = Math.min(w._px, n - nw); }
       else { w._w = w._pw; w._x = w._px; }
-      if (dh) { const h = Math.max(80, c.offsetHeight + dh); c.style.height = h + 'px'; c.classList.add('mv-tall'); setH(id, h); w.querySelector('.mv-fit').hidden = false; }
+      if (dh) { const h = Math.max(80, c.offsetHeight + dh); c.style.height = h + 'px'; c.classList.add('mv-tall'); setH(id, h); }
       save(); B.layout();
       say(`${o.names[id]}: ${w._pw} column${w._pw > 1 ? 's' : ''} wide, ${Math.round(c.offsetHeight)} pixels tall.`);
     };
     B.fit = function (w) {
       const id = w.dataset.mv, c = cardOf(w); c.style.height = ''; c.classList.remove('mv-tall'); setH(id, null);
-      w.querySelector('.mv-fit').hidden = true; B.layout();
+      B.layout();
       const f = w.querySelector('.mv-rs'); if (f) f.focus();
       say(`${o.names[id]} fits its contents again.`);
     };
@@ -262,7 +257,7 @@
     const B = active, w = e.target.closest('.mv-box'); if (!w || w.parentElement !== B.el || w.classList.contains('mv-fixed')) return;
     if (e.target.closest('.mv-rs')) return startSize(e, B, w);
     if (e.target.closest('.mv-a')) return;
-    if (e.pointerType !== 'mouse' && !e.target.closest('.mv-bar')) return;
+    if (e.pointerType !== 'mouse' && e.clientY - w.getBoundingClientRect().top > 64) return; // touch: grab by the title strip so the page still scrolls
     e.preventDefault();
     const r = w.getBoundingClientRect(), ph = document.createElement('div');
     ph.className = 'mv-box mv-ph'; ph.style.height = r.height + 'px'; ph._x = w._px; ph._w = w._pw; w.after(ph);
@@ -372,14 +367,20 @@
     if (a === 'toggle') { if (B.moving) B.off(); else B.on(); b.focus(); }
     else if (a === 'reset') { B.reset(); const t = B.o.tools && B.o.tools.querySelector('[data-mvact="reset"]'); if (t && !t.hidden) t.focus(); }
     else if (a === 'move' && B.moving) B.moveBy(w, b.dataset.dir);
-    else if (a === 'del' && B.moving) { const vis = B.wraps().filter(B.shown), i = vis.indexOf(w), nx = vis[i + 1] || vis[i - 1]; B.remove(w); const f = (nx && nx.querySelector('[data-mvgrip]')) || B.o.tools.querySelector('[data-mvact="toggle"]'); f.focus(); }
+    else if (a === 'del' && B.moving) { const vis = B.wraps().filter(B.shown), i = vis.indexOf(w), nx = vis[i + 1] || vis[i - 1]; B.remove(w); const f = nx || B.o.tools.querySelector('[data-mvact="toggle"]'); f.focus(); }
     else if (a === 'back' && B.moving) B.back(b.dataset.id);
     else if (a === 'fit' && B.moving) B.fit(w);
   }
   function onKey(e) {
     if (e.key === 'Escape' && active && !drag) { const B = active; B.off(); const t = B.o.tools && B.o.tools.querySelector('[data-mvact="toggle"]'); if (t) t.focus(); return; }
-    const gr = e.target.closest && e.target.closest('[data-mvgrip]');
-    if (gr && active && !drag) { const dir = {ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down'}[e.key]; if (dir) { e.preventDefault(); active.moveBy(gr.closest('.mv-box'), dir); } return; }
+    const bx = e.target.classList && e.target.classList.contains('mv-box') ? e.target : null;
+    if (bx && active && !drag && bx.parentElement === active.el) {
+      const dir = {ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down'}[e.key];
+      if (dir) { e.preventDefault(); active.moveBy(bx, dir); return; }
+      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); const vis = active.wraps().filter(active.shown), i = vis.indexOf(bx), nx = vis[i + 1] || vis[i - 1]; active.remove(bx); (nx || active.o.tools.querySelector('[data-mvact="toggle"]')).focus(); return; }
+      if (e.key === 'f' || e.key === 'F') { e.preventDefault(); active.fit(bx); bx.focus(); return; }
+      return;
+    }
     const h = e.target.closest && e.target.closest('.mv-rs'); if (!h || !active) return;
     const w = h.closest('.mv-box'), d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -40], ArrowDown: [0, 40]}[e.key]; if (!d) return;
     e.preventDefault(); active.size(w, d[0], d[1]); h.focus();
@@ -425,7 +426,7 @@
     // the toolbar under the page title
     const head = page.querySelector(':scope > .fx-head, :scope > .hd-top');
     const t = document.createElement('div'); t.className = 'td-tools mv-tools';
-    t.innerHTML = `<p class="td-mvhint" hidden>Drag a box to move it, or drag its bottom-right corner to stretch it. Your layout is saved on this device.</p>
+    t.innerHTML = `<p class="td-mvhint" hidden>Drag a box to move it, drag its bottom-right corner to stretch it, or drop it on the trash to remove it. Your layout is saved on this device.</p>
       <button type="button" class="td-tool" data-mvact="reset" hidden>Reset layout</button>
       <button type="button" class="td-tool" data-mvact="toggle" aria-pressed="false">Move boxes</button>
       <p class="mv-gonelist" hidden></p>`;
@@ -446,6 +447,7 @@
     Object.keys(PAGES).forEach(setupPage);
     document.addEventListener('click', onClick);
     document.addEventListener('pointerdown', onDown);
+    document.addEventListener('dblclick', (e) => { const h = e.target.closest && e.target.closest('.mv-rs'); if (h && active) active.fit(h.closest('.mv-box')); });
     document.addEventListener('keydown', onKey);
     window.addEventListener('lk:page', (e) => {
       if (active && !(active.o.page && !active.o.page.hidden)) active.off(true);
