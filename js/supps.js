@@ -22,7 +22,7 @@
       $('sp-eyebrow').textContent = fmt(day, {weekday: 'long', month: 'long', day: 'numeric'});
       $('sp-date').value = day;
       const groups = WHEN.map(([k, name]) => [name, L.filter((s) => (s.when || 'any') === k)]).filter(([, g]) => g.length);
-      $('sp-list').innerHTML = `<div class="fx-h"><h2 class="fx-h2">${day === today() ? 'Today' : esc(fmt(day, {weekday: 'long'}))}</h2><span class="fx-sub">${L.length ? `${n} of ${L.length} taken` : ''}${sk ? ` · 🔥 ${sk} day${sk > 1 ? 's' : ''} in a row` : ''}</span></div>
+      $('sp-list').innerHTML = `<div class="fx-h"><h2 class="fx-h2">Trackers</h2><span class="fx-sub">${day === today() ? '' : esc(fmt(day, {weekday: 'long', month: 'short', day: 'numeric'})) + ' · '}${L.length ? `${n} of ${L.length} taken` : ''}${sk ? ` · 🔥 ${sk} day${sk > 1 ? 's' : ''} in a row` : ''}</span></div>
         ${L.length ? `<span class="td-pbar rt-bar" aria-hidden="true"><i class="ok" style="width:${(n / L.length * 100).toFixed(0)}%"></i></span>` + groups.map(([name, g]) => `<h3 class="fx-mini sp-when">${name}</h3>
           <ul class="sp-list">${g.map((s) => { const on = isDone(day, s.id); return `<li class="sp-row${on ? ' on' : ''}"><span class="sp-n"><b>${esc(s.name)}</b>${s.dose ? `<small>${esc(s.dose)}</small>` : ''}</span>
             <label class="lk-circ"><input type="checkbox" data-sp="${s.id}" ${on ? 'checked' : ''}><span aria-hidden="true"></span><span class="hd-sr">${esc(s.name)} taken</span></label></li>`; }).join('')}</ul>`).join('')

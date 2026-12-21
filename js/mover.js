@@ -400,7 +400,7 @@
     forge: {page: 'forge-page', boxes: {'fx-week': 'This week', 'fx-quest': 'Today’s workout', 'fx-rings': 'Week rings', 'fx-stats': 'Your numbers',
       'fx-record': 'Records', 'fx-list': 'Today’s session', 'fx-stretch': 'Stretch', 'fg-plan': 'Your plan & workouts', 'fg-runs': 'Run/walk build-up'}, fixed: ['fx-more']},
     meals: {page: 'meals-page', boxes: {'mp-totals': 'Day totals', 'mp-meals': 'Meals', 'mp-prep': 'Meal prep', 'mp-grocery': 'Grocery list', 'mp-foods': 'My foods'}},
-    supps: {page: 'supps-page', boxes: {'sp-list': 'Today', 'sp-edit': 'Your supplements'}},
+    supps: {page: 'supps-page', boxes: {'sp-list': 'Trackers', 'sp-edit': 'Your supplements'}},
     money: {page: 'money-page', boxes: {'mn-sum': 'This month', 'mn-add': 'Add spending', 'mn-list': 'Spending list', 'mn-cats': 'Categories', 'mn-bills': 'Bills'}},
     goals: {page: 'goals-page', boxes: {'gl-journal': 'Journal', 'gl-past': 'Past entries', 'gl-goals': 'Goals'}},
     health: {page: 'health-page', boxes: {'hl-sync': 'Apple Health sync', 'hl-setup': 'Set up the sync', 'hl-tiles': 'Today’s numbers', 'hl-charts': 'Charts', 'hl-manual': 'Type it in'}},

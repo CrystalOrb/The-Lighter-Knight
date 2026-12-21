@@ -108,6 +108,16 @@
       ${j.well ? `<p class="td-well">“${esc(j.well)}”</p>` : '<p class="fx-sub"><a class="fx-link" href="#goals">Write one thing that went well ›</a></p>'}
       ${top ? `<div class="td-goal"><small>Top goal</small><b>${esc(top.title)}</b><span class="td-pbar" aria-hidden="true"><i class="gold" style="width:${(top.pct * 100).toFixed(0)}%"></i></span>${top.next ? `<p class="fx-sub">Next step: ${esc(top.next)}</p>` : ''}</div>` : ''}`);
   }
+  // ---- Trackers (asked for Dec 21 2026): your supplements and vitamins, ticked off for today (same ticks as Body → Supplements) ----
+  function trackers() {
+    const S = LK.supps; if (!S) return '';
+    const L = S.list(), n = L.filter((s) => s.done).length;
+    return card('td-trackers', 'Trackers', 'supps', 'Supplements', L.length
+      ? `<p class="fx-sub td-count">Vitamins: ${n} of ${L.length} taken</p><span class="td-pbar rt-bar" aria-hidden="true"><i class="ok" style="width:${(n / L.length * 100).toFixed(0)}%"></i></span>
+        <ul class="sp-list">${L.map((s) => `<li class="sp-row${s.done ? ' on' : ''}"><span class="sp-n"><b>${esc(s.name)}</b>${s.dose ? `<small>${esc(s.dose)}</small>` : ''}</span>
+          <label class="lk-circ"><input type="checkbox" data-trk="${s.id}" ${s.done ? 'checked' : ''}><span aria-hidden="true"></span><span class="hd-sr">${esc(s.name)} taken</span></label></li>`).join('')}</ul>`
+      : '<p class="fx-sub">No vitamins yet. <a class="fx-link" href="#supps">Add them on Supplements ›</a></p>');
+  }
   function notes() {
     const N = LK.notes; if (!N || !N.count()) return '';
     return card('td-notes', 'Recent notes', 'notes', 'Notes', `<ul class="td-notes">${N.recent(3).map((n) => `<li><a href="#notes" data-act="note" data-id="${n.id}"><b>${esc(n.title)}</b><small>${esc(n.when)}</small></a></li>`).join('')}</ul>`);
@@ -171,11 +181,11 @@
 
   // ---- moving and stretching boxes (Dec 2026): the board in js/mover.js does it; Today only says which boxes there are ----
   // Layouts are saved per number of columns (3, 2, 1) in localStorage key lk.layout.v1 (grid.today).
-  const NAMES = {'td-daily': 'Daily list', 'td-remind': 'Reminders', 'td-workout': 'Workout', 'td-plan': 'Today’s plan', 'td-health': 'Health', 'td-water': 'Water', 'td-money': 'Money', 'td-journal': 'How’s today', 'td-notes': 'Recent notes'};
+  const NAMES = {'td-daily': 'Daily list', 'td-remind': 'Reminders', 'td-workout': 'Workout', 'td-plan': 'Today’s plan', 'td-health': 'Health', 'td-water': 'Water', 'td-money': 'Money', 'td-journal': 'How’s today', 'td-notes': 'Recent notes', 'td-trackers': 'Trackers'};
   // the Daily list (same list as Habits, drawn by routine.js) is long, so by default it has the first column to itself
-  const DEF = {3: [['td-daily'], ['td-remind', 'td-workout', 'td-plan', 'td-health'], ['td-water', 'td-money', 'td-journal', 'td-notes']],
-    2: [['td-daily'], ['td-remind', 'td-workout', 'td-plan', 'td-water', 'td-health', 'td-money', 'td-journal', 'td-notes']],
-    1: [['td-daily', 'td-remind', 'td-workout', 'td-plan', 'td-water', 'td-health', 'td-money', 'td-journal', 'td-notes']]};
+  const DEF = {3: [['td-daily'], ['td-remind', 'td-workout', 'td-plan', 'td-health'], ['td-water', 'td-trackers', 'td-money', 'td-journal', 'td-notes']],
+    2: [['td-daily'], ['td-remind', 'td-workout', 'td-plan', 'td-water', 'td-trackers', 'td-health', 'td-money', 'td-journal', 'td-notes']],
+    1: [['td-daily', 'td-remind', 'td-workout', 'td-plan', 'td-water', 'td-trackers', 'td-health', 'td-money', 'td-journal', 'td-notes']]};
   const LAY = LK.mover.store;
   // columns → board layout {order, box: {id: {x, w}}}
   const fromCols = (C) => { const order = [], box = {}; C.forEach((c, x) => c.forEach((id) => { order.push(id); box[id] = {x, w: 1}; })); return {order, box}; };
@@ -196,7 +206,7 @@
       let daily = $('rt-today');
       if (!daily) { daily = document.createElement('section'); daily.className = 'fx-card rt-box rt-today'; daily.id = 'rt-today'; daily.setAttribute('aria-labelledby', 'rtt-h'); }
       daily.remove();
-      const H = {'td-daily': '<div data-slot="daily"></div>', 'td-remind': remind(), 'td-workout': workout(), 'td-plan': plan(), 'td-water': water(), 'td-health': health(), 'td-money': moneyCard(), 'td-journal': journal(), 'td-notes': notes()};
+      const H = {'td-daily': '<div data-slot="daily"></div>', 'td-remind': remind(), 'td-workout': workout(), 'td-plan': plan(), 'td-water': water(), 'td-health': health(), 'td-money': moneyCard(), 'td-journal': journal(), 'td-notes': notes(), 'td-trackers': trackers()};
       g.innerHTML = BD.state(n).order.map((id) => `<div class="mv-box" data-mv="${id}">${H[id] || ''}</div>`).join('');
       const slot = g.querySelector('[data-slot="daily"]'); if (slot) slot.replaceWith(daily);
       daily.inert = false;
@@ -231,6 +241,7 @@
       const li = t.closest('.rm-row'); if (li) li.classList.toggle('on', on);
       clearTimeout(rmT); rmT = setTimeout(render, 700); return;
     }
+    if (t.dataset.trk) { LK.supps.toggle(t.dataset.trk, t.checked); render(); return; }
     if (t.dataset.task) { LK.planner.toggle(t.dataset.task, t.checked); render(); } }
   function onSubmit(e) {
     if (e.target.id !== 'td-task-form') return; e.preventDefault();
