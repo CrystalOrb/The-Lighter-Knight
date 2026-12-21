@@ -43,6 +43,7 @@
     document.querySelectorAll('[data-nav]').forEach((a) => { if (a.dataset.nav === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const t = $('ap-title'); if (t) t.textContent = TITLE[name] || 'Today';
     document.title = (TITLE[name] || 'Today') + ' · ' + BASE;
+    slide(current !== null);
     // tiny phones: the menu bar can scroll sideways, so keep the current tab in view
     const cur = document.querySelector('.ap-link[aria-current="page"]'), bar = $('ap-side');
     if (cur && bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = Math.max(0, cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2);
@@ -56,8 +57,22 @@
     }
   }
 
+  // the light highlight in the menu pill slides over to the tab you picked (Dec 21 2026)
+  function slide(anim) {
+    const side = $('ap-side'); if (!side) return;
+    let ind = side.querySelector('.ap-ind');
+    if (!ind) { ind = document.createElement('span'); ind.className = 'ap-ind'; ind.setAttribute('aria-hidden', 'true'); side.prepend(ind); }
+    const cur = side.querySelector('.ap-link[aria-current="page"]');
+    if (!cur || !cur.offsetWidth) { ind.style.opacity = '0'; return; }
+    if (!anim) ind.classList.add('still');
+    Object.assign(ind.style, {width: cur.offsetWidth + 'px', height: cur.offsetHeight + 'px', transform: `translate(${cur.offsetLeft}px, ${cur.offsetTop}px)`, opacity: '1'});
+    if (!anim) { void ind.offsetWidth; ind.classList.remove('still'); }
+  }
   function start() {
     route();
+    // fonts and screen size change the tabs' widths: put the highlight back under the current tab without sliding
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => slide(false));
+    window.addEventListener('resize', () => slide(false));
   }
   window.addEventListener('hashchange', route);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
