@@ -54,6 +54,11 @@
     if (F && F.kind !== 'rest' && !F.logged) R.push({src: 'Fitness', href: 'forge', text: F.kind === 'lift' ? `Lift today: ${F.title}` : `Run today: ${F.title.replace(/^Run & walk · /, 'run & walk, ')}`, when: F.meta, at: '07', chk: ['fx', 'today']});
     const C = LK.camp;
     if (C) { const w = C.water(), g = C.goals().water; if (w < g) R.push({src: 'Water', href: 'habits', text: `Drink water: ${g - w} oz to go`, when: 'Today', at: '27'}); }
+    // sleep not logged yet today (typed on Sleep or synced from the watch) → log it (Dec 21 2026)
+    if (C && C.sleep() == null) R.push({src: 'Sleep', href: 'camp', text: 'Log last night’s sleep', when: 'This morning', at: '06'});
+    // steps left toward the daily goal (Habits counter or the watch)
+    const HL = LK.health;
+    if (HL) { const st = HL.day().steps, sg = HL.goals().steps || 0, left = Math.round(sg - (st || 0)); if (sg && left > 0) R.push({src: 'Steps', href: 'habits', text: `Steps: ${left.toLocaleString()} to go`, when: `${Math.round(st || 0).toLocaleString()} of ${sg.toLocaleString()} so far`, at: '27'}); }
     const RT = LK.routine && LK.routine.filled ? LK.routine.filled() : [];
     if (RT.length) {
       const nowSlot = `${String(now.getHours()).padStart(2, '0')}:${now.getMinutes() < 30 ? '00' : '30'}`;
