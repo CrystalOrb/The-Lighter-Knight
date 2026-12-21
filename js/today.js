@@ -159,8 +159,9 @@
     const ph = phaseOf(new Date().getHours()), art = $('td-art'), box = $('td-hero');
     if (art && art.dataset.ph !== ph) { art.innerHTML = scene(ph); art.dataset.ph = ph; }
     if (box) box.dataset.ph = ph;
-    $('td-hello').textContent = hello();
-    $('td-date').textContent = fmt(today(), {weekday: 'long', month: 'long', day: 'numeric'});
+    // the day and date are the big line; the greeting is the small line above it (asked for Dec 21 2026)
+    $('td-hello').textContent = fmt(today(), {weekday: 'long', month: 'long', day: 'numeric'});
+    $('td-date').textContent = hello();
     const sub = $('td-sub'); if (sub) sub.innerHTML = subLine();
   }
 

@@ -50,9 +50,11 @@
         ${f.length ? `<span class="td-pbar rt-bar" aria-hidden="true"><i class="ok" style="width:${(n / f.length * 100).toFixed(0)}%"></i></span>` : ''}
         <ol class="rt-list">${SLOTS.map((s) => {
           const v = st.S.items[s] || '', on = isDone(day, s);
-          return `<li class="rt-row${on ? ' on' : ''}${s === now ? ' now' : ''}${v ? '' : ' empty'}"><span class="rt-time">${t12(s)}</span>
+          // on Today the round check comes first, on the left (asked for Dec 21 2026); on Habits it stays on the right
+          const circ = `<label class="lk-circ"><input type="checkbox" data-rtcheck="${s}" ${on ? 'checked' : ''}><span aria-hidden="true"></span><span class="hd-sr">${t12(s)}${v ? ' ' + esc(v) : ''} done</span></label>`;
+          return `<li class="rt-row${on ? ' on' : ''}${s === now ? ' now' : ''}${v ? '' : ' empty'}">${onToday ? circ : ''}<span class="rt-time">${t12(s)}</span>
             <label class="hd-sr" for="${P}-i-${s}">What at ${t12(s)}</label><input class="rt-in" id="${P}-i-${s}" data-rtitem="${s}" value="${esc(v)}" maxlength="80" placeholder="—" autocomplete="off">
-            <label class="lk-circ"><input type="checkbox" data-rtcheck="${s}" ${on ? 'checked' : ''}><span aria-hidden="true"></span><span class="hd-sr">${t12(s)}${v ? ' ' + esc(v) : ''} done</span></label></li>`;
+            ${onToday ? '' : circ}</li>`;
         }).join('')}</ol>${onToday ? '<p class="rt-also"><a class="fx-link" href="#habits">Also on the Habits page, with water, steps and miles ›</a></p>' : ''}`;
     });
   }
