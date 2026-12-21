@@ -604,3 +604,5 @@ html:has(.mv-drag),html:has(.mv-drag) *{cursor:grabbing !important;user-select:n
 /* Habits: counters moved to the left on wide screens (phones keep the counters on top) */
 @media (min-width:1001px){.rt-wrap:has(> .rt-side:first-child),.rt-wrap:has(> .mv-box[data-mv="rt-side"]:first-child){grid-template-columns:minmax(290px,1fr) minmax(0,1.6fr)}}
 @media (max-width:1000px){.rt-wrap > .mv-box[data-mv="rt-side"]{order:-1}}
+/* the Daily list on Today (same box as Habits) */
+.rt-also{margin:12px 0 0;text-align:right}

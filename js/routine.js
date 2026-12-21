@@ -3,7 +3,8 @@
  *   a big, long box with every half hour from 6:00 AM to 10:30 PM. Write what you do at each time (the list repeats every day)
  *   and tick the round check as you finish each one. The day (top right of the box) moves with ‹ ›.
  *   Beside it: counters for water (tap the glass for +8 oz), steps and miles ran, for the same day.
- * Also draws the "Today's habits" box on Today (#rt-today).
+ * The same Daily list is also on Today (#rt-today, Dec 21 2026): one saved list, drawn in both places, so ticking or typing
+ * in one shows in the other. Each copy has its own day (Today's copy goes back to today whenever Today opens).
  * Saved in localStorage key lk.routine.v1: {items: {'06:00': 'Stretch'}, done: {'2026-12-20': {'06:00': 1}}, miles: {'2026-12-20': 2.5}}.
  * Water lives in The Camp (LK.camp), steps in Health (LK.health).
  */
@@ -11,7 +12,14 @@
   const {$, esc, today, addDays, fmt} = LK;
   const fresh = () => ({items: {}, done: {}, miles: {}});
   const st = LK.store('lk.routine.v1', fresh);
-  let day = today();
+  let day = today();      // the Habits page's day
+  let tday = today();     // the day shown in Today's copy
+  // the two copies of the Daily list: where they draw, the id prefix for their inputs, and their day
+  const BOX = {
+    habits: {id: 'rt-box', pfx: 'rt', get: () => day, set: (d) => { day = d; }},
+    today: {id: 'rt-today', pfx: 'rtt', get: () => tday, set: (d) => { tday = d; }}
+  };
+  const which = (el) => (el.closest('#rt-today') ? BOX.today : BOX.habits);
   let saveT = 0;
 
   // every half hour, 6:00 AM to 10:30 PM
@@ -29,11 +37,12 @@
   const fmtMi = (v) => (Math.round((v || 0) * 100) / 100).toString();
 
   // ---- the big list ----
-  function renderBox() {
-    const box = $('rt-box'); if (!box) return;
+  function renderBox(B = BOX.habits) {
+    const box = $(B.id); if (!box) return;
+    const day = B.get(), P = B.pfx, onToday = B === BOX.today;
     LK.keep(box, () => {
       const t = today(), f = filled(), n = f.filter((s) => isDone(day, s)).length, now = day === t ? nowSlot() : null;
-      box.innerHTML = `<div class="rt-head"><div><h2 class="fx-h2" id="rt-h">Daily list</h2><p class="fx-sub">${f.length ? `${n} of ${f.length} done` : 'Write what you do at each time. The list repeats every day.'}</p></div>
+      box.innerHTML = `<div class="rt-head"><div><h2 class="fx-h2" id="${P}-h">Daily list</h2><p class="fx-sub">${f.length ? `${n} of ${f.length} done` : 'Write what you do at each time. The list repeats every day.'}</p></div>
           <div class="rt-day"><button type="button" class="fx-round sm" data-act="rt-prev" aria-label="Previous day">‹</button>
             <p class="rt-date" aria-live="polite"><b>${esc(fmt(day, {weekday: 'long'}))}</b><span>${esc(fmt(day, {month: 'short', day: 'numeric', year: 'numeric'}))}</span></p>
             <button type="button" class="fx-round sm" data-act="rt-next" aria-label="Next day">›</button>
@@ -42,9 +51,9 @@
         <ol class="rt-list">${SLOTS.map((s) => {
           const v = st.S.items[s] || '', on = isDone(day, s);
           return `<li class="rt-row${on ? ' on' : ''}${s === now ? ' now' : ''}${v ? '' : ' empty'}"><span class="rt-time">${t12(s)}</span>
-            <label class="hd-sr" for="rt-i-${s}">What at ${t12(s)}</label><input class="rt-in" id="rt-i-${s}" data-rtitem="${s}" value="${esc(v)}" maxlength="80" placeholder="—" autocomplete="off">
+            <label class="hd-sr" for="${P}-i-${s}">What at ${t12(s)}</label><input class="rt-in" id="${P}-i-${s}" data-rtitem="${s}" value="${esc(v)}" maxlength="80" placeholder="—" autocomplete="off">
             <label class="lk-circ"><input type="checkbox" data-rtcheck="${s}" ${on ? 'checked' : ''}><span aria-hidden="true"></span><span class="hd-sr">${t12(s)}${v ? ' ' + esc(v) : ''} done</span></label></li>`;
-        }).join('')}</ol>`;
+        }).join('')}</ol>${onToday ? '<p class="rt-also"><a class="fx-link" href="#habits">Also on the Habits page, with water, steps and miles ›</a></p>' : ''}`;
     });
   }
 
@@ -71,9 +80,9 @@
     });
   }
   // after typing in a time's box: update just the count and bar, so typing and moving between boxes isn't interrupted
-  function updateCount() {
-    const box = $('rt-box'); if (!box) return;
-    const f = filled(), n = f.filter((s) => isDone(day, s)).length;
+  function updateCount(B = BOX.habits) {
+    const box = $(B.id); if (!box) return;
+    const day = B.get(), f = filled(), n = f.filter((s) => isDone(day, s)).length;
     const sub = box.querySelector('.rt-head .fx-sub'); if (sub) sub.textContent = f.length ? `${n} of ${f.length} done` : 'Write what you do at each time. The list repeats every day.';
     let bar = box.querySelector('.rt-bar');
     if (f.length && !bar) { box.querySelector('.rt-head').insertAdjacentHTML('afterend', '<span class="td-pbar rt-bar" aria-hidden="true"><i class="ok"></i></span>'); bar = box.querySelector('.rt-bar'); }
@@ -85,16 +94,10 @@
     renderBox(); renderSide();
   }
 
-  // ---- the box on Today ----
+  // ---- the copy on Today: the same list, drawn into #rt-today ----
   function renderToday() {
-    const el = $('rt-today'), page = $('today-page'); if (!el || !page || page.hidden) return;
-    LK.keep(el, () => {
-      const t = today(), f = filled(), n = f.filter((s) => isDone(t, s)).length, now = nowSlot();
-      el.innerHTML = `<div class="fx-h"><h2 class="fx-h2" id="rt-today-h">Today’s habits</h2><a class="fx-link td-more" href="#habits">${f.length ? `${n} of ${f.length} done · ` : ''}Habits<span class="hd-sr"> page</span> ›</a></div>
-        ${f.length ? `<ul class="rt-tlist">${f.map((s) => `<li class="rt-row${isDone(t, s) ? ' on' : ''}${s === now ? ' now' : ''}"><span class="rt-time">${t12(s)}</span><span class="rt-txt">${esc(st.S.items[s])}</span>
-            <label class="lk-circ"><input type="checkbox" data-rtcheck="${s}" ${isDone(t, s) ? 'checked' : ''}><span aria-hidden="true"></span><span class="hd-sr">${t12(s)} ${esc(st.S.items[s])} done</span></label></li>`).join('')}</ul>`
-        : '<p class="fx-sub">Your daily list is empty. <a class="fx-link" href="#habits">Fill in your times on the Habits page ›</a></p>'}`;
-    });
+    const page = $('today-page'); if (!page || page.hidden) return;
+    renderBox(BOX.today);
   }
 
   function setMiles(d, v) {
@@ -106,10 +109,12 @@
   function onClick(e) {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const a = b.dataset.act, C = LK.camp, H = LK.health;
-    if (a === 'rt-prev') day = addDays(day, -1);
-    else if (a === 'rt-next') day = addDays(day, 1);
-    else if (a === 'rt-today') day = today();
-    else if (a === 'rt-water' && C) { C.addWater(8, day); window.dispatchEvent(new CustomEvent('lk:water')); return; }
+    if (a === 'rt-prev' || a === 'rt-next' || a === 'rt-today') {
+      const B = which(b); B.set(a === 'rt-today' ? today() : addDays(B.get(), a === 'rt-prev' ? -1 : 1));
+      renderBox(B); const f = $(B.id).querySelector(`[data-act="${a}"]`) || $(B.id).querySelector('[data-act="rt-prev"]'); if (f) f.focus();
+      return;
+    }
+    if (a === 'rt-water' && C) { C.addWater(8, day); window.dispatchEvent(new CustomEvent('lk:water')); return; }
     else if (a === 'rt-water-minus' && C) { C.addWater(-8, day); window.dispatchEvent(new CustomEvent('lk:water')); return; }
     else if (a === 'water-reset' && C) { C.resetWater(day); window.dispatchEvent(new CustomEvent('lk:water')); const u = document.querySelector('#rt-side [data-act="water-undo"]'); if (u) u.focus(); return; }
     else if (a === 'water-undo' && C) { C.undoReset(); window.dispatchEvent(new CustomEvent('lk:water')); const r = document.querySelector('#rt-side [data-act="rt-water"]'); if (r) r.focus(); return; }
@@ -121,10 +126,10 @@
   function onChange(e) {
     const t = e.target;
     if (t.dataset.rtcheck) {
-      const d = t.closest('#rt-today') ? today() : day;
-      setDone(d, t.dataset.rtcheck, t.checked);
-      if (t.closest('#rt-today')) renderToday(); else renderBox();
-    } else if (t.dataset.rtitem) { clearTimeout(saveT); st.save(); updateCount(); }
+      const B = which(t);
+      setDone(B.get(), t.dataset.rtcheck, t.checked);
+      renderBox(B);
+    } else if (t.dataset.rtitem) { clearTimeout(saveT); st.save(); updateCount(which(t)); }
     else if (t.id === 'rt-steps' && LK.health) { const v = parseFloat(t.value); LK.health.set(day, 'steps', isFinite(v) && v > 0 ? Math.round(v) : null); renderSide(); }
     else if (t.id === 'rt-miles') { const v = parseFloat(t.value); setMiles(day, isFinite(v) ? v : 0); renderSide(); }
   }
@@ -137,7 +142,7 @@
   // Enter in a time's box jumps to the next time
   function onKey(e) {
     const t = e.target; if (e.key !== 'Enter' || !t.dataset.rtitem) return;
-    e.preventDefault(); const i = SLOTS.indexOf(t.dataset.rtitem), n = SLOTS[i + 1] && $('rt-i-' + SLOTS[i + 1]); if (n) n.focus(); else t.blur();
+    e.preventDefault(); const i = SLOTS.indexOf(t.dataset.rtitem), n = SLOTS[i + 1] && $(which(t).pfx + '-i-' + SLOTS[i + 1]); if (n) n.focus(); else t.blur();
   }
 
   LK.routine = {renderToday, filled: () => filled().map((s) => ({time: s, text: st.S.items[s], done: isDone(today(), s)}))};
@@ -145,10 +150,14 @@
   function start() {
     const p = $('habits-page');
     if (p) { p.addEventListener('click', onClick); p.addEventListener('change', onChange); p.addEventListener('input', onInput); p.addEventListener('keydown', onKey); }
-    const td = $('rt-today'); if (td) td.addEventListener('change', onChange);
+    const td = $('rt-today');
+    if (td) { td.addEventListener('click', onClick); td.addEventListener('change', onChange); td.addEventListener('input', onInput); td.addEventListener('keydown', onKey); }
+    LK.onPage('today', () => { tday = today(); renderToday(); });
+    // another window of the app changed the list: redraw whichever copy is showing
+    window.addEventListener('storage', (e) => { if (e.key === 'lk.routine.v1') { try { st.S = Object.assign(fresh(), JSON.parse(e.newValue || '{}')); } catch (err) {} render(); renderToday(); } });
     LK.onPage('habits', render);
     window.addEventListener('lk:water', () => { const pg = $('habits-page'); if (pg && !pg.hidden) renderSide(); });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); renderToday(); } });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
