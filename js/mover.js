@@ -147,12 +147,10 @@
     // ---- move mode ----
     function bar(id) {
       const nm = esc(o.names[id]);
-      return `<div class="mv-bar"><span class="mv-grip" aria-hidden="true">⠿</span><span class="mv-t">${nm}</span><span class="mv-arrows">
+      // no arrow buttons any more (asked for Dec 21 2026: click and drag only). For the keyboard, the ⠿ grip is a button:
+      // focus it and use the arrow keys (← → column, ↑ ↓ swap with the box above/below)
+      return `<div class="mv-bar"><button type="button" class="mv-grip" data-mvgrip aria-label="Move ${nm}: drag it, or use the arrow keys" title="Drag to move">⠿</button><span class="mv-t">${nm}</span><span class="mv-arrows">
         <button type="button" class="mv-a mv-fit" data-mvact="fit" aria-label="Fit ${nm} to its contents" title="Back to automatic height">Fit</button>
-        <button type="button" class="mv-a" data-mvact="move" data-dir="left" aria-label="Move ${nm} left">←</button>
-        <button type="button" class="mv-a" data-mvact="move" data-dir="up" aria-label="Move ${nm} up">↑</button>
-        <button type="button" class="mv-a" data-mvact="move" data-dir="down" aria-label="Move ${nm} down">↓</button>
-        <button type="button" class="mv-a" data-mvact="move" data-dir="right" aria-label="Move ${nm} right">→</button>
         <button type="button" class="mv-a mv-del" data-mvact="del" aria-label="Remove ${nm}">${BIN}</button></span></div>`;
     }
     function decorate() {
@@ -222,7 +220,7 @@
       else return;
       save(); B.layout();
       say(`${o.names[w.dataset.mv]} moved: ${where(w)}.`);
-      const btn = w.querySelector(`[data-dir="${dir}"]:not([disabled])`) || w.querySelector('.mv-a[data-dir]:not([disabled]):not([hidden])'); if (btn) btn.focus();
+      const g = w.querySelector('[data-mvgrip]'); if (g) g.focus();
     };
     // ---- removing and bringing back ----
     B.remove = function (w) {
@@ -236,7 +234,7 @@
       const w = wraps().find((x) => x.dataset.mv === id); if (!w) return;
       w.classList.remove('mv-gone'); if (B.moving) decorate(); B.layout(); B.tools();
       w.scrollIntoView({block: 'center', behavior: 'smooth'});
-      const f = w.querySelector('.mv-a[data-dir]:not([disabled]):not([hidden])'); if (f) f.focus();
+      const f = w.querySelector('[data-mvgrip]'); if (f) f.focus();
       say(`${o.names[id]} is back.`);
     };
     // ---- stretching ----
@@ -374,12 +372,14 @@
     if (a === 'toggle') { if (B.moving) B.off(); else B.on(); b.focus(); }
     else if (a === 'reset') { B.reset(); const t = B.o.tools && B.o.tools.querySelector('[data-mvact="reset"]'); if (t && !t.hidden) t.focus(); }
     else if (a === 'move' && B.moving) B.moveBy(w, b.dataset.dir);
-    else if (a === 'del' && B.moving) { const vis = B.wraps().filter(B.shown), i = vis.indexOf(w), nx = vis[i + 1] || vis[i - 1]; B.remove(w); const f = (nx && nx.querySelector('.mv-a[data-dir]:not([disabled]):not([hidden])')) || B.o.tools.querySelector('[data-mvact="toggle"]'); f.focus(); }
+    else if (a === 'del' && B.moving) { const vis = B.wraps().filter(B.shown), i = vis.indexOf(w), nx = vis[i + 1] || vis[i - 1]; B.remove(w); const f = (nx && nx.querySelector('[data-mvgrip]')) || B.o.tools.querySelector('[data-mvact="toggle"]'); f.focus(); }
     else if (a === 'back' && B.moving) B.back(b.dataset.id);
     else if (a === 'fit' && B.moving) B.fit(w);
   }
   function onKey(e) {
     if (e.key === 'Escape' && active && !drag) { const B = active; B.off(); const t = B.o.tools && B.o.tools.querySelector('[data-mvact="toggle"]'); if (t) t.focus(); return; }
+    const gr = e.target.closest && e.target.closest('[data-mvgrip]');
+    if (gr && active && !drag) { const dir = {ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down'}[e.key]; if (dir) { e.preventDefault(); active.moveBy(gr.closest('.mv-box'), dir); } return; }
     const h = e.target.closest && e.target.closest('.mv-rs'); if (!h || !active) return;
     const w = h.closest('.mv-box'), d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -40], ArrowDown: [0, 40]}[e.key]; if (!d) return;
     e.preventDefault(); active.size(w, d[0], d[1]); h.focus();

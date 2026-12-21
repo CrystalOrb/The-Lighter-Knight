@@ -14,7 +14,17 @@
   const inMon = (m) => st.S.spend.filter((x) => LK.month(x.date) === m);
   const spent = (m) => inMon(m).reduce((a, x) => a + x.amt, 0);
   const budgetTotal = () => st.S.cats.reduce((a, c) => a + (c.budget || 0), 0);
-  const catOf = (id) => st.S.cats.find((c) => c.id === id) || {name: 'Other', icon: '📦'};
+  const catOf = (id) => st.S.cats.find((c) => c.id === id) || {id: 'other', name: 'Other', icon: '📦'};
+  // simple line icons for the built-in categories; categories you add get a small dot
+  const ICON = {
+    groceries: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.2a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L21 7H6"/>',
+    'eating-out': '<path d="M5 3v7a3 3 0 0 0 6 0V3M8 3v18M18 21V3c-2.5 1.5-3.5 4-3.5 7v3H18"/>',
+    gas: '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
+    'home-bills': '<path d="M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6"/>',
+    fun: '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5l-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/>',
+    other: '<path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>'
+  };
+  const ic = (c, m) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px${m ? ';margin-right:6px' : ''}">${ICON[c.id] || '<circle cx="12" cy="12" r="3"/>'}</svg>`;
   const billsFor = (m) => st.S.bills.slice().sort((a, b) => a.day - b.day).map((b) => ({...b, isPaid: !!(b.paid && b.paid[m])}));
 
   function render() {
@@ -33,10 +43,10 @@
           <label class="fx-field">Date<input class="fx-in" name="date" type="date" value="${LK.month(today()) === mon ? today() : mon + '-01'}"></label>
           <button class="fx-btn" type="submit">Add</button></form><p class="fx-msg" role="status">${esc(msg)}</p>`;
       $('mn-cats').innerHTML = `<div class="fx-h"><h2 class="fx-h2">By category</h2><button type="button" class="fx-ghost" data-act="budget" aria-pressed="${editBudget}">${editBudget ? 'Done' : 'Set budget'}</button></div>
-        ${editBudget ? `<div class="mn-budgets">${st.S.cats.map((c) => `<label class="fx-field">${esc(c.icon)} ${esc(c.name)} ($ a month)<input class="fx-in" type="number" inputmode="decimal" min="0" step="10" data-budget="${c.id}" value="${c.budget || ''}" placeholder="0"></label>`).join('')}</div>
+        ${editBudget ? `<div class="mn-budgets">${st.S.cats.map((c) => `<label class="fx-field">${ic(c, 1)}${esc(c.name)} ($ a month)<input class="fx-in" type="number" inputmode="decimal" min="0" step="10" data-budget="${c.id}" value="${c.budget || ''}" placeholder="0"></label>`).join('')}</div>
           <form class="pl-add" id="mn-cat-form"><label class="fx-field pl-grow">New category<input class="fx-in" name="name" maxlength="30" required></label><button class="fx-ghost" type="submit">Add category</button></form>` : ''}
         <ul class="mn-cats">${st.S.cats.map((c) => { const s = inMon(mon).filter((x) => x.cat === c.id).reduce((a, x) => a + x.amt, 0); const f = c.budget ? s / c.budget : 0;
-          return `<li><div class="mn-ch"><span>${esc(c.icon)} ${esc(c.name)}</span><b>${money(s)}${c.budget ? ` <small>of ${money(c.budget)}</small>` : ''}</b></div>${c.budget ? `<div class="hl-bar"><i style="width:${Math.min(100, f * 100).toFixed(0)}%" class="${f > 1 ? 'over' : f > 0.85 ? 'warn' : 'ok'}"></i></div>` : ''}</li>`; }).join('')}</ul>`;
+          return `<li><div class="mn-ch"><span>${ic(c, 1)}${esc(c.name)}</span><b>${money(s)}${c.budget ? ` <small>of ${money(c.budget)}</small>` : ''}</b></div>${c.budget ? `<div class="hl-bar"><i style="width:${Math.min(100, f * 100).toFixed(0)}%" class="${f > 1 ? 'over' : f > 0.85 ? 'warn' : 'ok'}"></i></div>` : ''}</li>`; }).join('')}</ul>`;
       const bl = billsFor(mon), unpaid = bl.filter((b) => !b.isPaid).reduce((a, b) => a + b.amt, 0);
       $('mn-bills').innerHTML = `<div class="fx-h"><h2 class="fx-h2">Bills</h2><span class="fx-sub">${bl.length ? (unpaid ? money(unpaid) + ' still to pay' : 'All paid this month') : ''}</span></div>
         ${bl.length ? `<ul class="fx-checks">${bl.map((b) => `<li><label class="fx-check"><input type="checkbox" data-bill="${b.id}" ${b.isPaid ? 'checked' : ''}><span>${esc(b.name)} <em class="pl-late">due the ${ordinal(b.day)}</em></span></label><span class="pl-acts"><b>${money(b.amt)}</b><button type="button" class="pl-x" data-act="rm-bill" data-id="${b.id}" aria-label="Remove ${esc(b.name)}">✕</button></span></li>`).join('')}</ul>` : '<p class="fx-sub">Add rent, phone, car insurance… they repeat every month.</p>'}
@@ -46,7 +56,7 @@
           <button class="fx-ghost" type="submit">Add bill</button></form>`;
       const list = inMon(mon).sort((a, b) => b.date.localeCompare(a.date) || b.t - a.t);
       $('mn-list').innerHTML = `<div class="fx-h"><h2 class="fx-h2">Spending</h2><span class="fx-sub">${list.length} item${list.length === 1 ? '' : 's'}</span></div>
-        ${list.length ? `<ul class="mn-items">${list.map((x) => `<li><span class="hb-ic" aria-hidden="true">${esc(catOf(x.cat).icon)}</span><div><b>${esc(x.note || catOf(x.cat).name)}</b><small>${esc(fmt(x.date))} · ${esc(catOf(x.cat).name)}</small></div><b>${money(x.amt)}</b><button type="button" class="pl-x" data-act="rm" data-id="${x.id}" aria-label="Delete ${money(x.amt)} ${esc(x.note || catOf(x.cat).name)}">✕</button></li>`).join('')}</ul>` : '<p class="fx-sub">Nothing added for this month yet.</p>'}`;
+        ${list.length ? `<ul class="mn-items">${list.map((x) => `<li><span class="hb-ic" aria-hidden="true">${ic(catOf(x.cat))}</span><div><b>${esc(x.note || catOf(x.cat).name)}</b><small>${esc(fmt(x.date))} · ${esc(catOf(x.cat).name)}</small></div><b>${money(x.amt)}</b><button type="button" class="pl-x" data-act="rm" data-id="${x.id}" aria-label="Delete ${money(x.amt)} ${esc(x.note || catOf(x.cat).name)}">✕</button></li>`).join('')}</ul>` : '<p class="fx-sub">Nothing added for this month yet.</p>'}`;
     });
   }
   const ordinal = (n) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');

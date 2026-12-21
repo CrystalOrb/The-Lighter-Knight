@@ -707,3 +707,7 @@ html:has(.mv-drag),html:has(.mv-drag) *{cursor:grabbing !important;user-select:n
 .rt-today .rt-day{width:100%;flex-wrap:nowrap;justify-content:space-between;background:rgba(0,0,0,.12);border-radius:16px;padding:6px;box-sizing:border-box}
 .rt-today .rt-date{flex:1;min-width:0}
 .rt-today .rt-list .rt-row{grid-template-columns:44px 70px minmax(0,1fr);padding:0 10px 0 2px}
+/* move mode: the grip is a button (keyboard: arrow keys); no arrow buttons (Dec 21 2026) */
+.mv-bar .mv-grip{appearance:none;border:0;background:transparent;color:inherit;font:inherit;font-size:20px;line-height:1;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;cursor:grab;flex:none}
+.mv-bar .mv-grip:hover{background:rgba(31,26,20,.08)}
+.mv-bar .mv-grip:focus-visible{outline:3px solid #1F1A14;outline-offset:1px}
