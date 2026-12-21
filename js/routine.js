@@ -150,8 +150,9 @@
   function start() {
     const p = $('habits-page');
     if (p) { p.addEventListener('click', onClick); p.addEventListener('change', onChange); p.addEventListener('input', onInput); p.addEventListener('keydown', onKey); }
-    const td = $('rt-today');
-    if (td) { td.addEventListener('click', onClick); td.addEventListener('change', onChange); td.addEventListener('input', onInput); td.addEventListener('keydown', onKey); }
+    // the Daily list on Today is a box that today.js places in its grid, so listen on the Today page and act only inside that box
+    const tp = $('today-page'), inBox = (fn) => (e) => { if (e.target.closest && e.target.closest('#rt-today')) fn(e); };
+    if (tp) ['click', 'change', 'input', 'keydown'].forEach((t, i) => tp.addEventListener(t, inBox([onClick, onChange, onInput, onKey][i])));
     LK.onPage('today', () => { tday = today(); renderToday(); });
     // another window of the app changed the list: redraw whichever copy is showing
     window.addEventListener('storage', (e) => { if (e.key === 'lk.routine.v1') { try { st.S = Object.assign(fresh(), JSON.parse(e.newValue || '{}')); } catch (err) {} render(); renderToday(); } });

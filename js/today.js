@@ -130,11 +130,12 @@
 
   // ---- moving boxes (Dec 2026): "Move boxes" turns on move mode; drag a box by its top bar, or use its arrows ----
   // The layout is saved per screen size (3, 2 or 1 columns) in localStorage key lk.layout.v1.
-  const NAMES = {'td-workout': 'Workout', 'td-plan': 'Today’s plan', 'td-health': 'Health', 'td-water': 'Water', 'td-money': 'Money', 'td-journal': 'How’s today', 'td-notes': 'Recent notes'};
+  const NAMES = {'td-daily': 'Daily list', 'td-workout': 'Workout', 'td-plan': 'Today’s plan', 'td-health': 'Health', 'td-water': 'Water', 'td-money': 'Money', 'td-journal': 'How’s today', 'td-notes': 'Recent notes'};
   const ALL = Object.keys(NAMES);
-  const DEF = {3: [['td-workout', 'td-plan'], ['td-health', 'td-water'], ['td-money', 'td-journal', 'td-notes']],
-    2: [['td-workout', 'td-plan', 'td-water'], ['td-health', 'td-money', 'td-journal', 'td-notes']],
-    1: [['td-workout', 'td-plan', 'td-water', 'td-health', 'td-money', 'td-journal', 'td-notes']]};
+  // the Daily list (same list as Habits, drawn by routine.js) is long, so by default it has the first column to itself
+  const DEF = {3: [['td-daily'], ['td-workout', 'td-plan', 'td-health'], ['td-water', 'td-money', 'td-journal', 'td-notes']],
+    2: [['td-daily'], ['td-workout', 'td-plan', 'td-water', 'td-health', 'td-money', 'td-journal', 'td-notes']],
+    1: [['td-daily', 'td-workout', 'td-plan', 'td-water', 'td-health', 'td-money', 'td-journal', 'td-notes']]};
   const LAY = LK.mover.store; // shared with the other pages' mover (js/mover.js), which also puts it in backups
   let moving = false, drag = null;
   const MV = LK.mover; // trash can + removed boxes (shared with the other pages)
@@ -143,7 +144,8 @@
     if (!Array.isArray(saved) || saved.length !== n) { const gone = MV.goneOf('today'); return DEF[n].map((c) => c.filter((id) => !gone.includes(id))); }
     const gone = new Set(MV.goneOf('today'));
     const seen = new Set(), L = saved.map((c) => (Array.isArray(c) ? c : []).filter((id) => NAMES[id] && !seen.has(id) && seen.add(id)));
-    ALL.forEach((id) => { if (!seen.has(id)) L[L.length - 1].push(id); }); // a box added later goes at the end
+    // a box added later goes at the end (the Daily list, added Dec 21 2026, goes to the top of the first column)
+    ALL.forEach((id) => { if (!seen.has(id)) { if (id === 'td-daily') L[0].unshift(id); else L[L.length - 1].push(id); } });
     return L.map((c) => c.filter((id) => !gone.has(id)));
   }
   function saveLayout(n, L) { LAY.S.today = LAY.S.today || {}; LAY.S.today[n] = L; LAY.save(); }
@@ -158,13 +160,19 @@
     LK.keep(page, () => {
       hero();
       const n = cols(), g = $('td-grid');
-      const H = {'td-workout': workout(), 'td-plan': plan(), 'td-water': water(), 'td-health': health(), 'td-money': moneyCard(), 'td-journal': journal(), 'td-notes': notes()};
+      // the Daily list box is kept as the same element between redraws (routine.js draws into it and listens on it)
+      let daily = $('rt-today');
+      if (!daily) { daily = document.createElement('section'); daily.className = 'fx-card rt-box rt-today'; daily.id = 'rt-today'; daily.setAttribute('aria-labelledby', 'rtt-h'); }
+      daily.remove();
+      const H = {'td-daily': '<div data-slot="daily"></div>', 'td-workout': workout(), 'td-plan': plan(), 'td-water': water(), 'td-health': health(), 'td-money': moneyCard(), 'td-journal': journal(), 'td-notes': notes()};
       const L = layoutFor(n);
       g.classList.toggle('c3', n === 3);
       g.classList.toggle('c1', n === 1);
       g.classList.toggle('td-moving', moving);
       g.innerHTML = L.map((c, ci) => `<div class="td-col" data-col="${ci}">${c.map((id) => (H[id] ? `<div class="mv-box" data-mv="${id}">${moving ? mvBar(id, ci, c.indexOf(id), L) : ''}${H[id]}</div>` : '')).join('')}</div>`).join('');
       // in move mode the boxes' own buttons and fields are switched off so a drag can start anywhere on the box
+      const slot = g.querySelector('[data-slot="daily"]'); if (slot) slot.replaceWith(daily);
+      daily.inert = false;
       if (moving) g.querySelectorAll('.mv-box > :not(.mv-bar)').forEach((x) => { x.inert = true; });
       $('td-move').setAttribute('aria-pressed', String(moving)); $('td-move').textContent = moving ? 'Done moving' : 'Move boxes';
       $('td-reset').hidden = !moving; $('td-mvhint').hidden = !moving;
