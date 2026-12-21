@@ -50,7 +50,7 @@
     const C = LK.camp; if (!C) return '';
     const w = C.water(), g = C.goals().water, f = Math.min(1, w / g);
     // the glass sits in the middle; clicking it is the only way to add water (+8 oz each click, Dec 21 2026)
-    return card('td-water', 'Water', 'camp', 'Sleep & water', `<div class="lk-wc"><button type="button" class="rt-cup lk-wc-cup" data-act="water" data-oz="8" aria-label="Add 8 ounces of water. Now ${w} of ${g} ounces">${LK.glass('td', f, 104, 144)}<span class="rt-plus" aria-hidden="true">+8 oz</span></button>
+    return card('td-water', 'Water', 'camp', 'Sleep & water', `<div class="lk-wc"><button type="button" class="rt-cup lk-wc-cup" data-act="water" data-oz="8" aria-label="Add 8 ounces of water. Now ${w} of ${g} ounces">${LK.glass('td', f, 150, 210)}<span class="rt-plus" aria-hidden="true">+8 oz</span></button>
       <b class="td-big">${w} <small>of ${g} oz</small></b><p class="fx-sub">${w >= g ? 'Goal hit ✓' : `${g - w} oz to go`} · tap the glass to add 8 oz</p>
       <div class="fx-row lk-wc-row">${w ? '<button type="button" class="fx-ghost sm" data-act="water" data-oz="-8" aria-label="Take away 8 ounces">−8 oz</button>' : ''}${LK.waterUndoBtn ? LK.waterUndoBtn(today(), 'fx-ghost sm', w) : ''}</div></div>`);
   }
@@ -165,13 +165,19 @@
     if (LK.routine) LK.routine.renderToday();
   }
 
+  function renderWater() {
+    const page = $('today-page'), box = document.querySelector('#td-grid > [data-mv="td-water"]');
+    if (!page || page.hidden || !box || LK.mover.busy()) return;
+    LK.keep(box, () => { box.innerHTML = water(); BD.refresh(); LK.glassFill(box); });
+  }
   function onClick(e) {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const a = b.dataset.act;
     if (BD && BD.moving) return;
-    if (a === 'water') { const v = LK.camp.addWater(+b.dataset.oz); LK.toast(`Water: ${v} oz`); render(); }
-    else if (a === 'water-reset') { LK.camp.resetWater(); render(); const u = document.querySelector('#td-water [data-act="water-undo"]'); if (u) u.focus(); }
-    else if (a === 'water-undo') { LK.camp.undoReset(); render(); const r = document.querySelector('#td-water [data-act="water-reset"]'); if (r) r.focus(); }
+    // water only redraws the Water box (a full redraw made every box flash, Dec 21 2026); reset/undo redraw it through lk:water
+    if (a === 'water') { LK.camp.addWater(+b.dataset.oz); renderWater(); }
+    else if (a === 'water-reset') { LK.camp.resetWater(); const u = document.querySelector('#td-water [data-act="water-undo"]'); if (u) u.focus(); }
+    else if (a === 'water-undo') { LK.camp.undoReset(); const r = document.querySelector('#td-water [data-act="water-reset"]'); if (r) r.focus(); }
     else if (a === 'mood') { LK.goals.setMood(+b.dataset.m); render(); }
     else if (a === 'paste') { LK.health.paste().then(render); }
     else if (a === 'note') { LK.notes.open(b.dataset.id); }
@@ -188,7 +194,7 @@
     const p = $('today-page'); if (!p) return;
     p.addEventListener('click', onClick); p.addEventListener('change', onChange); p.addEventListener('submit', onSubmit);
     LK.onPage('today', render);
-    window.addEventListener('lk:water', render);
+    window.addEventListener('lk:water', renderWater);
     wide3.addEventListener('change', render); wide2.addEventListener('change', render);
     // a new day, or numbers changed in another app tab: refresh when the app comes back
     document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });

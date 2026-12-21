@@ -66,7 +66,7 @@
       const steps = H && H.day(day).steps != null ? Math.round(H.day(day).steps) : 0, sg = H ? H.goals().steps : 15500;
       const mi = st.S.miles[day] || 0;
       el.innerHTML = `<section class="fx-card rt-ct rt-water" aria-labelledby="rt-w-h"><div class="fx-h"><h2 class="fx-h2" id="rt-w-h">Water</h2><span class="fx-sub">${w >= wg ? 'Goal hit ✓' : `${wg - w} oz to go`}</span></div>
-          <div class="lk-wc"><button type="button" class="rt-cup lk-wc-cup" data-act="rt-water" aria-label="Add 8 ounces of water. Now ${w} of ${wg} ounces">${LK.glass('rt', wf, 104, 144)}<span class="rt-plus" aria-hidden="true">+8 oz</span></button>
+          <div class="lk-wc"><button type="button" class="rt-cup lk-wc-cup" data-act="rt-water" aria-label="Add 8 ounces of water. Now ${w} of ${wg} ounces">${LK.glass('rt', wf, 150, 210)}<span class="rt-plus" aria-hidden="true">+8 oz</span></button>
             <b class="td-big">${w} <small>of ${wg} oz</small></b><p class="fx-sub">Tap the glass to add 8 oz.</p>
             <div class="fx-row lk-wc-row">${w ? '<button type="button" class="fx-ghost sm" data-act="rt-water-minus" aria-label="Take away 8 ounces">−8 oz</button>' : ''}${LK.waterUndoBtn ? LK.waterUndoBtn(day, 'fx-ghost sm', w) : ''}</div></div></section>
         <section class="fx-card rt-ct" aria-labelledby="rt-s-h"><div class="fx-h"><h2 class="fx-h2" id="rt-s-h">Steps</h2><span class="fx-sub">goal ${sg.toLocaleString()}</span></div>

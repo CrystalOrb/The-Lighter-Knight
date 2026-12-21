@@ -662,8 +662,9 @@ html:has(.mv-drag),html:has(.mv-drag) *{cursor:grabbing !important;user-select:n
 .ap .hd-nav .hd-tab[aria-current="page"]{background:transparent !important}
 /* water boxes: glass in the middle, click the glass to add 8 oz (Dec 21 2026) */
 .lk-wc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
-.lk-wc .lk-wc-cup{padding:12px 18px 8px;border-radius:22px}
-.lk-wc .lk-wc-cup svg{width:104px;height:144px}
+.lk-wc .lk-wc-cup{padding:14px 26px 10px;border-radius:26px}
+.lk-wc .rt-plus{font-size:14px}
+.lk-wc .lk-wc-cup svg{width:150px;height:210px}
 .lk-wc .fx-sub{margin:0}
 .lk-wc-row{justify-content:center}
 .lk-wc-row:empty{display:none}

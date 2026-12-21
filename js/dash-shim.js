@@ -56,7 +56,8 @@
   function runOne(name) {
     const spec = draws.get(name); if (!spec) return;
     document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => {
-      if (el.closest('[hidden]')) return;
+      // skip charts that aren't on screen (hidden page): any click used to redraw them all in the background (Dec 21 2026)
+      if (el.closest('[hidden]') || !el.getClientRects().length) return;
       try {
         if (typeof spec === 'function') spec(el);
         else {
@@ -103,6 +104,14 @@
     runAll();
     listeners.forEach((fn) => { try { fn(); } catch (e) {} });
     window.addEventListener('resize', scheduleDraw);
+    window.addEventListener('lk:page', scheduleDraw);
+    // a chart that comes on screen (page or chart tab opened) draws then; only a change of width counts, so drawing can't loop
+    const wide = new WeakMap(), ro = new ResizeObserver((es) => {
+      let go = false;
+      es.forEach((e) => { const w = Math.round(e.contentRect.width); if (w && w !== wide.get(e.target)) go = true; wide.set(e.target, w); });
+      if (go) scheduleDraw();
+    });
+    document.querySelectorAll('[data-draw]').forEach((el) => ro.observe(el));
     new MutationObserver(scheduleDraw).observe(document.body, {attributes: true, attributeFilter: ['hidden'], subtree: true});
   }
   window.addEventListener('DOMContentLoaded', start);

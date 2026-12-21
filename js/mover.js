@@ -122,8 +122,12 @@
       const n = o.cols(), g = gap(), colW = (W - g * (n - 1)) / n, bottom = new Array(n).fill(0);
       B.colW = colW; B.n = n;
       o.el.style.setProperty('--cw', colW + 'px'); o.el.style.setProperty('--g', g + 'px');
+      // a box drawn fresh (a page redraw) goes straight to its spot: sliding in from the corner made the page flash (Dec 21 2026)
+      const fresh = wraps().filter((w) => !w._placed && shown(w));
+      fresh.forEach((w) => { w.style.transition = 'none'; });
       wraps().forEach((w) => {
         if (!shown(w)) { if (!w.classList.contains('mv-drag')) w.style.top = '-99999px'; return; }
+        w._placed = true;
         let bw = Math.min(n, w._w || 1), bx = Math.min(n - bw, w._x || 0); if (n === 1) { bw = 1; bx = 0; }
         w._px = bx; w._pw = bw;
         const width = colW * bw + g * (bw - 1);
@@ -133,6 +137,7 @@
         const h = w.offsetHeight;
         for (let i = bx; i < bx + bw; i++) bottom[i] = top + h + g;
       });
+      if (fresh.length) { void o.el.offsetHeight; fresh.forEach((w) => { w.style.transition = ''; }); }
       const total = Math.max(0, ...bottom) - g;
       o.el.style.height = Math.max(0, total) + 'px';
       if (B.moving) updArrows();
