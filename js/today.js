@@ -135,8 +135,7 @@
   const DEF = {3: [['td-workout', 'td-plan'], ['td-health', 'td-water'], ['td-money', 'td-journal', 'td-notes']],
     2: [['td-workout', 'td-plan', 'td-water'], ['td-health', 'td-money', 'td-journal', 'td-notes']],
     1: [['td-workout', 'td-plan', 'td-water', 'td-health', 'td-money', 'td-journal', 'td-notes']]};
-  const LAY = LK.store('lk.layout.v1', () => ({today: {}}));
-  LK.register('layout', LAY, () => ({today: {}}), () => render());
+  const LAY = LK.mover.store; // shared with the other pages' mover (js/mover.js), which also puts it in backups
   let moving = false, drag = null;
   function layoutFor(n) {
     const saved = LAY.S.today && LAY.S.today[n];

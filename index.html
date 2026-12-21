@@ -19,6 +19,7 @@
 <script src="data/seed.js"></script>
 <script src="js/dash-shim.js"></script>
 <script src="js/lkcore.js"></script>
+<script src="js/mover.js"></script>
 </head>
 <body>
 <div id="dash-root">
@@ -948,7 +949,7 @@ html.fx-lock{overflow:hidden}
       </div>
     </header>
     <section class="fx-card wc-card" id="fx-week" aria-label="This week's plan"></section>
-    <nav class="fx-more" aria-label="More fitness pages"><a href="#journey">Progress &amp; weight ›</a><a href="#camp">Sleep &amp; water ›</a><a href="#health">Apple Health numbers ›</a></nav>
+    <nav class="fx-more" id="fx-more" aria-label="More fitness pages"><a href="#journey">Progress &amp; weight ›</a><a href="#camp">Sleep &amp; water ›</a><a href="#health">Apple Health numbers ›</a></nav>
     <div class="fx-grid">
       <div class="fx-col">
         <section class="fx-quest" id="fx-quest" aria-label="Today's workout"></section>
@@ -1087,7 +1088,7 @@ html.fx-lock{overflow:hidden}
     <div class="fx-grid">
       <div class="fx-col">
         <section class="fx-quest" id="hl-sync" aria-label="Apple Health sync"></section>
-        <section class="fx-card hl-setup fx-plan"><details><summary><h2 class="fx-h2">Set up the Apple Watch sync</h2><span class="fx-sub">one time, about 5 minutes</span></summary>
+        <section class="fx-card hl-setup fx-plan" id="hl-setup"><details><summary><h2 class="fx-h2">Set up the Apple Watch sync</h2><span class="fx-sub">one time, about 5 minutes</span></summary>
           <p class="fx-sub">A web app can't read Apple Health by itself, so a free Apple Shortcut does it for you. Make it once on your iPhone:</p>
           <ol class="hl-steps">
             <li>Open the <b>Shortcuts</b> app, tap <b>+</b>, and name the shortcut exactly <b>Lighter Health</b>.</li>

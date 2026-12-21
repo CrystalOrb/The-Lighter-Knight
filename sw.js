@@ -5,12 +5,12 @@
  * so an update shows up right away. New versions skip the browser's HTTP cache when they install.
  * Bump VERSION when files are added or removed.
  */
-const VERSION = 'lk-v17';
+const VERSION = 'lk-v18';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'css/tokens.css', 'css/app.css', 'vendor/d3.min.js', 'data/seed.js',
   'js/dash-shim.js', 'js/lkcore.js', 'js/hover.js', 'js/meals.js', 'js/forge.js', 'js/camp.js',
-  'js/planner.js', 'js/notes.js', 'js/health.js', 'js/habits.js', 'js/routine.js', 'js/supps.js', 'js/work.js', 'js/money.js', 'js/goals.js', 'js/today.js',
+  'js/planner.js', 'js/notes.js', 'js/health.js', 'js/habits.js', 'js/routine.js', 'js/supps.js', 'js/work.js', 'js/mover.js', 'js/money.js', 'js/goals.js', 'js/today.js',
   'js/backup.js', 'js/pages.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];

@@ -593,3 +593,14 @@ html:has(.ap){scroll-padding-top:100px;scroll-padding-bottom:16px}
 html:has(.mv-drag),html:has(.mv-drag) *{cursor:grabbing !important;user-select:none}
 @media (prefers-reduced-motion:reduce){.mv-drag{transform:none}}
 @media (max-width:760px){.td-tools{margin:-2px 0 -2px}.td-mvhint{font-size:13.5px}}
+/* ---- Move boxes on the other pages (js/mover.js) ---- */
+.mv-tools{margin:-4px 0 10px}
+.mv-on .mv-zone{min-height:120px;border-radius:24px;background:rgba(94,87,80,.08);padding:6px;outline:2px dashed rgba(31,26,20,.18);outline-offset:-2px}
+.mv-on .mv-box{cursor:grab;margin-bottom:14px}
+.mv-on .mv-box>:not(.mv-bar){opacity:.92;margin-bottom:0}
+.mv-box:has(> [hidden]:not(.mv-bar)){display:none}
+.mv-on .hd-card:hover,.mv-on .fx-card:hover{transform:none !important}
+.mv-on .mv-box[hidden]{display:none}
+/* Habits: counters moved to the left on wide screens (phones keep the counters on top) */
+@media (min-width:1001px){.rt-wrap:has(> .rt-side:first-child),.rt-wrap:has(> .mv-box[data-mv="rt-side"]:first-child){grid-template-columns:minmax(290px,1fr) minmax(0,1.6fr)}}
+@media (max-width:1000px){.rt-wrap > .mv-box[data-mv="rt-side"]{order:-1}}
