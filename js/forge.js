@@ -645,6 +645,7 @@
   // for the Today page: what today's workout is and whether it's logged
   window.LK = window.LK || {};
   LK.forge = {
+    log: (on) => setLogged(on, todayISO()), // tick today's lift/run from the Today Reminders box
     today() {
       const d = todayISO(), k = kindOf(d), lk = loggedKinds(d), s = sess(d);
       let title = 'Rest day', meta = 'Mobility routine and an easy walk.';

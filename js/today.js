@@ -50,7 +50,8 @@
     }
     if (LK.supps) LK.supps.list().filter((s) => !s.done).forEach((s) => R.push({src: 'Supplements', href: 'supps', text: s.name + (s.dose ? ` · ${s.dose}` : ''), when: (LK.supps.WN || {})[s.when || 'any'] || 'Any time', at: {am: '09', mid: '12', pm: '19'}[s.when] || '26', chk: ['sp', s.id]}));
     const F = LK.forge && LK.forge.today();
-    if (F && F.kind !== 'rest' && !F.logged) R.push({src: 'Fitness', href: 'forge', text: `Workout: ${F.title}`, when: 'Today', at: '26'});
+    // lift day → "Lift today", run day → "Run today" (nothing on rest days); ticking it logs the session like on Fitness
+    if (F && F.kind !== 'rest' && !F.logged) R.push({src: 'Fitness', href: 'forge', text: F.kind === 'lift' ? `Lift today: ${F.title}` : `Run today: ${F.title.replace(/^Run & walk · /, 'run & walk, ')}`, when: F.meta, at: '07', chk: ['fx', 'today']});
     const C = LK.camp;
     if (C) { const w = C.water(), g = C.goals().water; if (w < g) R.push({src: 'Water', href: 'camp', text: `Drink water: ${g - w} oz to go`, when: 'Today', at: '27'}); }
     const RT = LK.routine && LK.routine.filled ? LK.routine.filled() : [];
@@ -220,7 +221,7 @@
     const t = e.target;
     if (t.dataset.rm) { // ticked in Reminders: mark it done in its own tab, then let the row go after a moment
       const id = t.dataset.id, on = t.checked, k = t.dataset.rm;
-      if (k === 'task') LK.planner.toggle(id, on); else if (k === 'wk') LK.work.toggle(id, on); else if (k === 'sp') LK.supps.toggle(id, on); else if (k === 'bill') LK.money.pay(id, on);
+      if (k === 'task') LK.planner.toggle(id, on); else if (k === 'wk') LK.work.toggle(id, on); else if (k === 'sp') LK.supps.toggle(id, on); else if (k === 'bill') LK.money.pay(id, on); else if (k === 'fx' && LK.forge.log) LK.forge.log(on);
       const li = t.closest('.rm-row'); if (li) li.classList.toggle('on', on);
       clearTimeout(rmT); rmT = setTimeout(render, 700); return;
     }
