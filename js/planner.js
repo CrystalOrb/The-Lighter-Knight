@@ -116,7 +116,7 @@
       $('pl-todo').innerHTML = `<div class="fx-h"><h2 class="fx-h2">To-do</h2><span class="fx-sub">${done} of ${tk.length} done</span></div>
         ${tk.length ? `<ul class="fx-checks">${tk.map(taskLi).join('')}</ul>` : '<p class="fx-sub">No to-dos for this day yet.</p>'}
         <form class="pl-add" id="pl-task-form"><label class="fx-field pl-grow">New to-do<input class="fx-in" name="text" maxlength="120" required placeholder="e.g. Call about the bid"></label>
-          <label class="fx-field">For<select class="fx-in" name="when"><option value="day">${day === today() ? 'Today' : esc(fmt(day))}</option><option value="any">Anytime</option></select></label>
+          <label class="fx-field">For<select class="fx-in" name="when"><option value="day">${day === today() ? 'Today' : esc(fmt(day))}</option>${addDays(today(), 1) !== day ? '<option value="tmr">Tomorrow</option>' : ''}<option value="any">Anytime</option></select></label>
           <button class="fx-btn" type="submit">Add</button></form>
         <div class="pl-any"><h3 class="fx-mini">Anytime</h3>${any.length ? `<ul class="fx-checks">${any.map(taskLi).join('')}</ul>` : '<p class="fx-sub">To-dos with no date land here.</p>'}</div>`;
   }
@@ -181,7 +181,12 @@
   function onSubmit(e) {
     const f = e.target; e.preventDefault();
     if (f.id === 'pl-ev-form') { const title = f.title.value.trim(); if (!title) return; st.S.events.push({id: uid(), date: day, time: f.time.value || '', title}); }
-    else if (f.id === 'pl-task-form') { const text = f.text.value.trim(); if (!text) return; st.S.tasks.push({id: uid(), date: f.when.value === 'any' ? null : day, text, done: false}); }
+    else if (f.id === 'pl-task-form') {
+      const text = f.text.value.trim(); if (!text) return; const w = f.when.value;
+      // "Tomorrow" (added Dec 21 2026) is the day after today, whichever day is picked
+      st.S.tasks.push({id: uid(), date: w === 'any' ? null : w === 'tmr' ? addDays(today(), 1) : day, text, done: false});
+      if (w === 'tmr' && LK.toast) LK.toast('Added for tomorrow');
+    }
     else return;
     st.save(); render();
     const again = $(f.id); if (again) again.querySelector('input[name="title"],input[name="text"]').focus();
