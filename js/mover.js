@@ -401,7 +401,7 @@
     money: {page: 'money-page', boxes: {'mn-sum': 'This month', 'mn-add': 'Add spending', 'mn-list': 'Spending list', 'mn-cats': 'Categories', 'mn-bills': 'Bills'}},
     goals: {page: 'goals-page', boxes: {'gl-journal': 'Journal', 'gl-past': 'Past entries', 'gl-goals': 'Goals'}},
     health: {page: 'health-page', boxes: {'hl-sync': 'Apple Health sync', 'hl-setup': 'Set up the sync', 'hl-tiles': 'Today’s numbers', 'hl-charts': 'Charts', 'hl-manual': 'Type it in'}},
-    camp: {page: 'camp-page', boxes: {'cp-shine': 'Today’s goals', 'cp-sleep': 'Sleep', 'cp-water': 'Water', 'cp-week': 'Last 7 days', 'cp-goals': 'Goals'}}
+    camp: {page: 'camp-page', boxes: {'cp-shine': 'Sleep goal', 'cp-sleep': 'Sleep', 'cp-week': 'Last 7 days', 'cp-goals': 'Goal'}}
   };
   const GRID = '.fx-grid, .hd-grid, .rt-wrap';
   const wide = window.matchMedia('(min-width: 900px)');

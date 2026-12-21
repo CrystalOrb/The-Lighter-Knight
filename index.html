@@ -586,7 +586,7 @@ html.fx-lock{overflow:hidden}
 </aside>
 <div class="hd-wrap" role="main" id="main" tabindex="-1">
   <nav class="hd-nav day-nav" aria-label="Day pages"><a class="hd-tab" href="#today" data-page="today">Today</a><a class="hd-tab" href="#tasks" data-page="tasks">Tasks</a><a class="hd-tab" href="#planner" data-page="planner">Calendar</a><a class="hd-tab" href="#work" data-page="work">Work</a></nav>
-  <nav class="hd-nav wk-nav" aria-label="Workout and health pages"><a class="hd-tab" href="#habits" data-page="habits">Habits</a><a class="hd-tab" href="#forge" data-page="forge">Fitness</a><a class="hd-tab" href="#journey" data-page="journey">Progress &amp; weight</a><a class="hd-tab" href="#meals" data-page="meals">Food</a><a class="hd-tab" href="#camp" data-page="camp">Sleep &amp; water</a><a class="hd-tab" href="#supps" data-page="supps">Supple&shy;ments</a></nav>
+  <nav class="hd-nav wk-nav" aria-label="Workout and health pages"><a class="hd-tab" href="#habits" data-page="habits">Habits</a><a class="hd-tab" href="#forge" data-page="forge">Fitness</a><a class="hd-tab" href="#journey" data-page="journey">Progress &amp; weight</a><a class="hd-tab" href="#meals" data-page="meals">Food</a><a class="hd-tab" href="#camp" data-page="camp">Sleep</a><a class="hd-tab" href="#supps" data-page="supps">Supple&shy;ments</a></nav>
   <nav class="hd-nav gn-nav" aria-label="Goals and notes pages"><a class="hd-tab" href="#goals" data-page="goals">Goals &amp; journal</a><a class="hd-tab" href="#notes" data-page="notes">Notes</a></nav>
   <section class="hd-card hd-prog" id="summit" data-embeddable aria-labelledby="prog-h">
     <div class="hd-prog-top">
@@ -971,11 +971,11 @@ html.fx-lock{overflow:hidden}
   </section>
 
   <!-- THE CAMP · sleep and water (js/camp.js) -->
-  <section class="mp-page lk-sub t-macros" id="camp-page" hidden aria-label="Sleep and water">
+  <section class="mp-page lk-sub t-macros" id="camp-page" hidden aria-label="Sleep">
     <div class="hd-top">
       <div class="hd-eyebrow">Rest &amp; recovery</div>
-      <h1 class="hd-title">Sleep &amp; water</h1>
-      <p class="hd-lede">Sleep and water, each with a daily goal.</p>
+      <h1 class="hd-title">Sleep</h1>
+      <p class="hd-lede">Last night’s sleep and how rested you feel, with a nightly goal.</p>
       <div class="mp-daybar">
         <button type="button" class="hd-btn ghost" data-act="day-prev" aria-label="Previous day">‹</button>
         <input class="hd-in" type="date" id="cp-date" aria-label="Day">
@@ -983,11 +983,8 @@ html.fx-lock{overflow:hidden}
         <button type="button" class="hd-btn ghost" data-act="day-today">Today</button>
       </div>
     </div>
-    <section class="hd-card cp-shine" id="cp-shine" aria-label="Today's goals" aria-live="polite"></section>
-    <div class="hd-grid">
-      <section class="hd-card" id="cp-sleep" aria-label="Sleep"></section>
-      <section class="hd-card" id="cp-water" aria-label="Water"></section>
-    </div>
+    <section class="hd-card cp-shine" id="cp-shine" aria-label="Sleep goal" aria-live="polite"></section>
+    <section class="hd-card" id="cp-sleep" aria-label="Last night’s sleep"></section>
     <section class="hd-card" id="cp-week" aria-label="Last 7 days"></section>
     <section class="hd-card" id="cp-goals" aria-label="Goals"></section>
   </section>

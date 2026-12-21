@@ -1,5 +1,6 @@
 /*
- * camp.js — "The Camp" page (#camp): sleep and water.
+ * camp.js — "The Camp" page (#camp), shown as the Sleep sub-tab: sleep only since Dec 21 2026 (the water boxes were taken off this page;
+ * water is still kept here and shown on Today and Habits through LK.camp).
  * - Sleep: bedtime + wake time (hours worked out for you) and how rested you feel. Log it on the day you wake up.
  * - Water: quick buttons toward a daily goal.
  * - Today's goals card: shows whether the sleep and water goals were hit.
@@ -42,17 +43,16 @@
   // ---- rendering ----
   function render() {
     const d = $('cp-date'); if (d) d.value = day;
-    renderShine(); renderSleep(); renderWater(); renderWeek(); renderGoals();
+    renderShine(); renderSleep(); renderWeek(); renderGoals();
   }
   function renderShine() {
     const el = $('cp-shine'); if (!el) return;
-    const s = sleepOK(day), w = waterOK(day), lvl = (s ? 1 : 0) + (w ? 1 : 0), isToday = day === todayISO();
-    const title = lvl === 2 ? 'Both goals hit' : lvl ? `${s ? 'Sleep' : 'Water'} goal hit` : (isToday ? 'Goals for today' : 'Goals not hit');
-    el.className = 'hd-card cp-shine lvl' + lvl;
-    el.innerHTML = `<div class="cp-shine-row"><div class="cp-gem" aria-hidden="true">${lvl === 2 ? '✓' : lvl ? '½' : '○'}</div><div>
+    const ok = sleepOK(day), has = sleepH(day) != null, isToday = day === todayISO();
+    const title = ok ? 'Sleep goal hit' : has ? 'Short of your sleep goal' : (isToday ? 'Sleep goal' : 'No sleep logged');
+    el.className = 'hd-card cp-shine lvl' + (ok ? 2 : 0);
+    el.innerHTML = `<div class="cp-shine-row"><div class="cp-gem" aria-hidden="true">${ok ? '✓' : '○'}</div><div>
         <h2 class="hd-h">${title}</h2>
-        <p class="mp-sub">${isToday ? 'Today' : `On ${esc(longDate(day))}`}: ${S.goals.sleep} hours of sleep and ${S.goals.water} oz of water.</p></div></div>
-      <div class="cp-badges"><span class="cp-badge${s ? ' ok' : ''}">${s ? '✓' : '○'} Sleep ${S.goals.sleep} h</span><span class="cp-badge${w ? ' ok' : ''}">${w ? '✓' : '○'} Water ${S.goals.water} oz</span></div>`;
+        <p class="mp-sub">${isToday ? 'Last night' : `The night before ${esc(longDate(day))}`}: goal ${S.goals.sleep} hours.</p></div></div>`;
   }
   function renderSleep() {
     const el = $('cp-sleep'); if (!el) return;
@@ -90,26 +90,22 @@
   function renderWeek() {
     const el = $('cp-week'); if (!el) return;
     const days = Array.from({length: 7}, (_, i) => addDays(day, i - 6));
-    const maxH = Math.max(S.goals.sleep + 1, ...days.map((d) => hoursOf(rec(d)) || 0));
-    const maxW = Math.max(S.goals.water * 1.2, ...days.map((d) => rec(d).water || 0));
+    const maxH = Math.max(S.goals.sleep + 1, ...days.map((d) => sleepH(d) || 0));
     const col = (d) => {
-      const h = hoursOf(rec(d)), w = rec(d).water || 0, lvl = (sleepOK(d) ? 1 : 0) + (waterOK(d) ? 1 : 0);
-      return `<li${d === day ? ' class="sel"' : ''}><div class="cp-cols" aria-hidden="true"><i class="s" style="height:${(h || 0) / maxH * 100}%"></i><i class="w" style="height:${w / maxW * 100}%"></i></div>
-        <b>${DOW[parse(d).getDay()]}</b><small>${lvl === 2 ? '✓✓' : lvl ? '✓' : '·'}</small>
-        <span class="hd-sr">${DOW[parse(d).getDay()]}: sleep ${hm(h)}, water ${w} ounces${lvl ? ', ' + (lvl === 2 ? 'both goals hit' : 'one goal hit') : ''}</span></li>`;
+      const h = sleepH(d), ok = sleepOK(d);
+      return `<li${d === day ? ' class="sel"' : ''}><div class="cp-cols" aria-hidden="true"><i class="s" style="height:${(h || 0) / maxH * 100}%"></i></div>
+        <b>${DOW[parse(d).getDay()]}</b><small>${ok ? '✓' : '·'}</small>
+        <span class="hd-sr">${DOW[parse(d).getDay()]}: sleep ${hm(h)}${ok ? ', goal hit' : ''}</span></li>`;
     };
-    const avg = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null);
-    const hs = days.map((d) => hoursOf(rec(d))).filter((x) => x != null), ws = days.map((d) => rec(d).water).filter((x) => x);
-    el.innerHTML = `<div class="mp-sec-h"><h2 class="hd-h">Last 7 days</h2><span class="mp-sub cp-key"><i class="s"></i>Sleep <i class="w"></i>Water</span></div>
+    const hs = days.map((d) => sleepH(d)).filter((x) => x != null), avg = hs.length ? hs.reduce((a, b) => a + b, 0) / hs.length : null;
+    el.innerHTML = `<div class="mp-sec-h"><h2 class="hd-h">Last 7 days</h2><span class="mp-sub cp-key"><i class="s"></i>Sleep</span></div>
       <ul class="cp-chart">${days.map(col).join('')}</ul>
-      <p class="mp-sub">Average sleep ${hm(avg(hs))} · average water ${ws.length ? Math.round(avg(ws)) + ' oz' : '—'} · ✓ = a goal hit that day</p>`;
+      <p class="mp-sub">Average sleep ${hm(avg)} · ✓ = sleep goal hit that night</p>`;
   }
   function renderGoals() {
     const el = $('cp-goals'); if (!el) return;
-    el.innerHTML = `<h2 class="hd-h">Goals</h2>
-      <div class="cp-times"><label class="hd-field">Sleep goal (hours)<input class="hd-in" type="number" id="cp-g-sleep" inputmode="decimal" min="4" max="12" step="0.25" value="${S.goals.sleep}"></label>
-        <label class="hd-field">Water goal (oz)<input class="hd-in" type="number" id="cp-g-water" inputmode="numeric" min="16" max="300" step="4" value="${S.goals.water}"></label></div>
-      <p class="mp-sub">A common rule of thumb for water is about half your body weight in ounces; more on run days and hot days.</p>`;
+    el.innerHTML = `<h2 class="hd-h">Goal</h2>
+      <div class="cp-times"><label class="hd-field">Sleep goal (hours)<input class="hd-in" type="number" id="cp-g-sleep" inputmode="decimal" min="4" max="12" step="0.25" value="${S.goals.sleep}"></label></div>`;
   }
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 

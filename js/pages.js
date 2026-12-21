@@ -3,7 +3,7 @@
  * The menu has four tabs (plus Backup & settings), each with sub-tabs:
  *   Day:               #today (or nothing) · #tasks · #planner (Calendar) · #work
  *   Workout & Health:  #habits · #forge (Fitness) · #meals (Food) · #supps (Supplements)
- *                      also #journey (progress & weight charts, or #workout), #camp (sleep & water), #health (Apple Health) — shown under Fitness
+ *                      also #journey (progress & weight charts, or #workout), #camp (sleep), #health (Apple Health) — shown under Fitness
  *   Money:             #money
  *   Goals & Notes:     #goals · #notes
  *   The Journey's chart tabs (#weight, #steps, #calories, #macros, #training) also open The Journey.
@@ -18,7 +18,7 @@
   const SUB = {health: 'forge'}; // pages without their own sub-tab light up Fitness (Progress & weight and Sleep & water got their own, Dec 21 2026)
   const JOURNEY = ['journey', 'workout', 'weight', 'steps', 'calories', 'macros', 'training', 'log', 'header', 'summit'];
   const TITLE = {today: 'Today', tasks: 'Tasks', planner: 'Calendar', work: 'Work', habits: 'Habits', supps: 'Supplements', health: 'Apple Health', money: 'Money',
-    goals: 'Goals & journal', notes: 'Notes', settings: 'Backup & settings', journey: 'Progress', meals: 'Food', forge: 'Fitness', camp: 'Sleep & water'};
+    goals: 'Goals & journal', notes: 'Notes', settings: 'Backup & settings', journey: 'Progress', meals: 'Food', forge: 'Fitness', camp: 'Sleep'};
   const BASE = document.title.replace(/^.*·\s*/, '') || 'Lighter';
   let current = null;
   const $ = (id) => document.getElementById(id);

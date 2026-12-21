@@ -53,7 +53,7 @@
     // lift day → "Lift today", run day → "Run today" (nothing on rest days); ticking it logs the session like on Fitness
     if (F && F.kind !== 'rest' && !F.logged) R.push({src: 'Fitness', href: 'forge', text: F.kind === 'lift' ? `Lift today: ${F.title}` : `Run today: ${F.title.replace(/^Run & walk · /, 'run & walk, ')}`, when: F.meta, at: '07', chk: ['fx', 'today']});
     const C = LK.camp;
-    if (C) { const w = C.water(), g = C.goals().water; if (w < g) R.push({src: 'Water', href: 'camp', text: `Drink water: ${g - w} oz to go`, when: 'Today', at: '27'}); }
+    if (C) { const w = C.water(), g = C.goals().water; if (w < g) R.push({src: 'Water', href: 'habits', text: `Drink water: ${g - w} oz to go`, when: 'Today', at: '27'}); }
     const RT = LK.routine && LK.routine.filled ? LK.routine.filled() : [];
     if (RT.length) {
       const nowSlot = `${String(now.getHours()).padStart(2, '0')}:${now.getMinutes() < 30 ? '00' : '30'}`;
@@ -85,7 +85,7 @@
     const C = LK.camp; if (!C) return '';
     const w = C.water(), g = C.goals().water, f = Math.min(1, w / g);
     // the glass sits in the middle; clicking it is the only way to add water (+8 oz each click, Dec 21 2026)
-    return card('td-water', 'Water', 'camp', 'Sleep & water', `<div class="lk-wc"><button type="button" class="rt-cup lk-wc-cup" data-act="water" data-oz="8" aria-label="Add 8 ounces of water. Now ${w} of ${g} ounces">${LK.glass('td', f, 150, 210)}<span class="rt-plus" aria-hidden="true">+8 oz</span></button>
+    return card('td-water', 'Water', 'habits', 'Habits', `<div class="lk-wc"><button type="button" class="rt-cup lk-wc-cup" data-act="water" data-oz="8" aria-label="Add 8 ounces of water. Now ${w} of ${g} ounces">${LK.glass('td', f, 150, 210)}<span class="rt-plus" aria-hidden="true">+8 oz</span></button>
       <b class="td-big">${w} <small>of ${g} oz</small></b><p class="fx-sub">${w >= g ? 'Goal hit ✓' : `${g - w} oz to go`} · tap the glass to add 8 oz</p>
       <div class="fx-row lk-wc-row">${w ? '<button type="button" class="fx-ghost sm" data-act="water" data-oz="-8" aria-label="Take away 8 ounces">−8 oz</button>' : ''}${LK.waterUndoBtn ? LK.waterUndoBtn(today(), 'fx-ghost sm', w) : ''}</div></div>`);
   }
