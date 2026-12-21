@@ -606,3 +606,20 @@ html:has(.mv-drag),html:has(.mv-drag) *{cursor:grabbing !important;user-select:n
 @media (max-width:1000px){.rt-wrap > .mv-box[data-mv="rt-side"]{order:-1}}
 /* the Daily list on Today (same box as Habits) */
 .rt-also{margin:12px 0 0;text-align:right}
+/* ---- Trash can while moving boxes (js/mover.js) ---- */
+.mv-trash{position:fixed;left:50%;bottom:22px;z-index:70;display:flex;align-items:center;gap:10px;padding:12px 22px 12px 16px;border-radius:999px;
+  background:#5E5750;color:#F3E9D8;font-weight:800;font-size:15px;white-space:nowrap;box-shadow:0 10px 30px rgba(31,26,20,.3);border:2px dashed rgba(243,233,216,.45);
+  transform:translate(-50%,140%);opacity:0;pointer-events:none;transition:transform .25s ease,opacity .25s ease,background .15s}
+.mv-trash.show{transform:translate(-50%,0);opacity:1}
+.mv-trash.hot{background:#8E3B2E;border-color:#FFBFAD;transform:translate(-50%,0) scale(1.12)}
+.mv-drag.mv-bin{opacity:.55;transform:scale(.6) rotate(-4deg);transform-origin:var(--ox,50%) top}
+.mv-del{background:#7A3A2E}
+.mv-del:hover:not([disabled]){background:#8E3B2E !important}
+.mv-gonelist{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;margin:2px 0 0}
+.mv-gonelist[hidden]{display:none}
+.mv-gone-t{font-weight:700;font-size:14px;color:#1F1A14}
+.mv-chip{appearance:none;font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px dashed #5E5750;background:rgba(255,255,255,.35);color:#1F1A14;cursor:pointer}
+.mv-chip:hover{background:rgba(255,255,255,.6)}
+.mv-chip:focus-visible{outline:3px solid #1F1A14;outline-offset:2px}
+.mv-gone{display:none !important}
+@media (prefers-reduced-motion:reduce){.mv-trash{transition:none}.mv-drag.mv-bin{transform:none}}

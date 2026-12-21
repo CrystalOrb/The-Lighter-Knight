@@ -6,12 +6,42 @@
  * Boxes are moved as they are (pages keep drawing into them by id), so nothing else has to change.
  * Saved in localStorage key lk.layout.v1 ({today: {...}, pages: {tasks: {zoneId: [ids…]}}}). Today has its own mover in today.js
  * (its boxes are redrawn each time) but shares this saved store.
+ * Trash (Dec 21 2026): in move mode a trash can sits at the bottom of the screen; drop a box on it (or press the bin on its bar)
+ * and the box is taken off the page. Nothing inside it is erased: "Bring back" chips under the buttons return it, and so does
+ * "Reset layout". Removed boxes are saved in lk.layout.v1.gone ({money: ['mn-bills'], today: ['td-notes']}).
  */
 (function () {
   const $ = (id) => document.getElementById(id);
-  const fresh = () => ({today: {}, pages: {}});
+  const fresh = () => ({today: {}, pages: {}, gone: {}});
   const LAY = LK.store('lk.layout.v1', fresh);
-  LAY.S.pages = LAY.S.pages || {}; LAY.S.today = LAY.S.today || {};
+  LAY.S.pages = LAY.S.pages || {}; LAY.S.today = LAY.S.today || {}; LAY.S.gone = LAY.S.gone || {};
+  // ---- removed boxes, for every page (Today too) ----
+  const goneOf = (key) => (LAY.S.gone[key] || []).slice();
+  function setGone(key, id, on) {
+    const g = new Set(LAY.S.gone[key] || []); if (on) g.add(id); else g.delete(id);
+    if (g.size) LAY.S.gone[key] = [...g]; else delete LAY.S.gone[key];
+    LAY.save();
+  }
+  const BIN = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+  // the "Bring back" row: one chip per removed box (attr = the click attribute the page listens for)
+  function goneHTML(key, names, attr) {
+    const g = goneOf(key).filter((id) => names[id]); if (!g.length) return '';
+    return `<span class="mv-gone-t">Removed:</span>${g.map((id) => `<button type="button" class="mv-chip" ${attr}="back" data-id="${id}" aria-label="Bring back ${LK.esc(names[id])}">＋ ${LK.esc(names[id])}</button>`).join('')}`;
+  }
+  // ---- the trash can at the bottom of the screen (shown in move mode; a drop target for dragged boxes) ----
+  let can = null;
+  const trash = {
+    show(on) {
+      if (!can) { can = document.createElement('div'); can.className = 'mv-trash'; can.setAttribute('aria-hidden', 'true'); can.innerHTML = `${BIN.replace(/20/g, '28')}<span>Drop here to remove</span>`; document.body.appendChild(can); }
+      can.classList.toggle('show', !!on); if (!on) can.classList.remove('hot');
+    },
+    // is the pointer over the can? (lights it up)
+    over(x, y) {
+      if (!can || !can.classList.contains('show')) return false;
+      const r = can.getBoundingClientRect(), hit = x >= r.left - 16 && x <= r.right + 16 && y >= r.top - 16 && y <= r.bottom + 16;
+      can.classList.toggle('hot', hit); return hit;
+    }
+  };
 
   // each page: its boxes (by element id) with the names shown on their bars, and things that keep their place in the order
   // but can't be moved themselves (the two-column grids, a row of links)
@@ -49,7 +79,7 @@
   const stacked = (col) => { const c = colsOf(col); return c.length > 1 && c[1].getBoundingClientRect().top >= c[0].getBoundingClientRect().bottom - 2; };
   const isGrid = (el) => el.matches && el.matches(GRID);
   // things in a zone that take part in the order: boxes, fixed things and (in the page itself) the grids
-  const slots = (zone, cfg) => [...zone.children].filter((el) => cfg.boxes[el.id] || (cfg.fixed || []).includes(el.id) || (zone.dataset.mvz === 'page' && isGrid(el)) || el.classList.contains('mv-box'));
+  const slots = (zone, cfg) => [...zone.children].filter((el) => !el.classList.contains('mv-gone')).filter((el) => cfg.boxes[el.id] || (cfg.fixed || []).includes(el.id) || (zone.dataset.mvz === 'page' && isGrid(el)) || el.classList.contains('mv-box'));
   const slotKey = (el) => (el.classList.contains('mv-box') ? el.dataset.mv : el.id || (isGrid(el) ? '@' + el.dataset.mvz : ''));
 
   function saved(key) { return LAY.S.pages[key] || null; }
@@ -74,7 +104,10 @@
       nodes.forEach((n) => { if (ref) ref.after(n); else zone.prepend(n); ref = n; });
     }
   }
-  function applyAll() { Object.keys(PAGES).forEach(apply); }
+  function applyAll() {
+    Object.keys(PAGES).forEach(apply);
+    Object.entries(PAGES).forEach(([key, cfg]) => goneOf(key).forEach((id) => { const el = $(id); if (el && cfg.boxes[id]) el.classList.add('mv-gone'); }));
+  }
 
   // ---- the toolbar under each page's title ----
   function tools(key) {
@@ -83,7 +116,8 @@
     const t = document.createElement('div'); t.className = 'td-tools mv-tools';
     t.innerHTML = `<p class="td-mvhint" hidden>Drag a box by its top bar to move it, or use the arrows. Your layout is saved on this device.</p>
       <button type="button" class="td-tool" data-mvact="reset" hidden>Reset layout</button>
-      <button type="button" class="td-tool" data-mvact="toggle" aria-pressed="false">Move boxes</button>`;
+      <button type="button" class="td-tool" data-mvact="toggle" aria-pressed="false">Move boxes</button>
+      <p class="mv-gonelist" hidden></p>`;
     if (head) head.after(t); else page.prepend(t);
   }
   let live = null;
@@ -95,19 +129,20 @@
       <button type="button" class="mv-a" data-mvact="move" data-dir="left" aria-label="Move ${LK.esc(cfg.boxes[id])} left">←</button>
       <button type="button" class="mv-a" data-mvact="move" data-dir="up" aria-label="Move ${LK.esc(cfg.boxes[id])} up">↑</button>
       <button type="button" class="mv-a" data-mvact="move" data-dir="down" aria-label="Move ${LK.esc(cfg.boxes[id])} down">↓</button>
-      <button type="button" class="mv-a" data-mvact="move" data-dir="right" aria-label="Move ${LK.esc(cfg.boxes[id])} right">→</button></span></div>`;
+      <button type="button" class="mv-a" data-mvact="move" data-dir="right" aria-label="Move ${LK.esc(cfg.boxes[id])} right">→</button>
+      <button type="button" class="mv-a mv-del" data-mvact="del" aria-label="Remove ${LK.esc(cfg.boxes[id])}">${BIN}</button></span></div>`;
   }
   function on(key) {
     const cfg = PAGES[key], page = $(cfg.page); if (!page) return;
     cur = {key, cfg, page};
     page.classList.add('mv-on');
     Object.keys(cfg.boxes).forEach((id) => {
-      const el = $(id); if (!el || !page.contains(el)) return;
+      const el = $(id); if (!el || !page.contains(el) || el.classList.contains('mv-gone')) return;
       const w = document.createElement('div'); w.className = 'mv-box'; w.dataset.mv = id;
       el.before(w); w.innerHTML = bar(cfg, id); w.appendChild(el); el.inert = true;
     });
     zonesOf(cfg, page).forEach((z) => { if (z !== page) z.classList.add('mv-zone'); });
-    sync(); updArrows();
+    trash.show(true); sync(); updArrows();
   }
   function off(silent) {
     if (!cur) return;
@@ -115,7 +150,7 @@
     page.querySelectorAll('.mv-box').forEach((w) => { const el = w.lastElementChild; if (el && cfg.boxes[el.id]) { el.inert = false; w.replaceWith(el); } else w.remove(); });
     page.querySelectorAll('.mv-zone').forEach((z) => z.classList.remove('mv-zone'));
     page.classList.remove('mv-on');
-    cur = null; sync(page);
+    cur = null; trash.show(false); sync(page);
     if (!silent) say('Layout saved.');
     return key;
   }
@@ -125,6 +160,24 @@
     const m = !!cur && cur.page === p;
     const b = t.querySelector('[data-mvact="toggle"]'); b.setAttribute('aria-pressed', String(m)); b.textContent = m ? 'Done moving' : 'Move boxes';
     t.querySelector('[data-mvact="reset"]').hidden = !m; t.querySelector('.td-mvhint').hidden = !m;
+    const key = Object.keys(PAGES).find((k) => PAGES[k].page === p.id), gl = t.querySelector('.mv-gonelist');
+    gl.innerHTML = m ? goneHTML(key, PAGES[key].boxes, 'data-mvact') : ''; gl.hidden = !gl.innerHTML;
+  }
+  // take a box off the page (from the trash can or its bin button)
+  function remove(w) {
+    const id = w.dataset.mv, el = w.lastElementChild;
+    el.inert = false; w.replaceWith(el); el.classList.add('mv-gone');
+    setGone(cur.key, id, true); save(cur.key, cur.page, cur.cfg); sync(); updArrows();
+    say(`${cur.cfg.boxes[id]} removed. Bring it back with the buttons at the top.`);
+  }
+  function back(id) {
+    const el = $(id); if (!el || !cur) return;
+    setGone(cur.key, id, false); el.classList.remove('mv-gone');
+    const {key} = cur; off(true); on(key);
+    const w = cur.page.querySelector(`.mv-box[data-mv="${id}"]`);
+    if (w) { w.scrollIntoView({block: 'center', behavior: 'smooth'}); const b = w.querySelector('.mv-a:not([disabled]):not([hidden])'); if (b) b.focus(); }
+    save(cur.key, cur.page, cur.cfg);
+    say(`${cur.cfg.boxes[id]} is back.`);
   }
   // arrows that can't do anything right now are switched off
   function updArrows() {
@@ -135,7 +188,7 @@
       const ci = cols.indexOf(zone);
       const side = inCol && cols.length > 1 && !stacked(zone);
       const can = {up: i > 0 || zone !== cur.page, down: i < list.length - 1 || zone !== cur.page, left: side && ci > 0, right: side && ci < cols.length - 1};
-      w.querySelectorAll('.mv-a').forEach((a) => { const d = a.dataset.dir; a.disabled = !can[d]; a.hidden = (d === 'left' || d === 'right') && !side; });
+      w.querySelectorAll('.mv-a[data-dir]').forEach((a) => { const d = a.dataset.dir; a.disabled = !can[d]; a.hidden = (d === 'left' || d === 'right') && !side; });
     });
   }
 
@@ -182,6 +235,7 @@
   function place() {
     const {w, ph, x, y} = drag;
     w.style.left = (x - drag.dx) + 'px'; w.style.top = (y - drag.dy) + 'px';
+    w.classList.toggle('mv-bin', trash.over(x, y)); if (w.classList.contains('mv-bin')) return;
     // the deepest zone under the pointer (a column wins over the page)
     const zones = zonesOf(cur.cfg, cur.page).filter((z) => z !== cur.page);
     let zone = zones.find((z) => { const r = z.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top - 10 && y <= r.bottom + 10; }) || cur.page;
@@ -194,7 +248,7 @@
   function autoScroll() {
     if (!drag) return;
     const top = 110, edge = 90, y = drag.y, h = window.innerHeight;
-    const v = y < top ? -Math.min(18, (top - y) / 4) : y > h - edge ? Math.min(18, (y - (h - edge)) / 4) : 0;
+    const v = trash.over(drag.x, y) ? 0 : y < top ? -Math.min(18, (top - y) / 4) : y > h - edge ? Math.min(18, (y - (h - edge)) / 4) : 0;
     if (v) { window.scrollBy(0, v); place(); }
     drag.raf = requestAnimationFrame(autoScroll);
   }
@@ -202,8 +256,9 @@
     if (!drag) return;
     const {w, ph} = drag; cancelAnimationFrame(drag.raf);
     w.removeEventListener('pointermove', onMove); w.removeEventListener('pointerup', onUp); w.removeEventListener('pointercancel', onUp);
-    ph.replaceWith(w); w.classList.remove('mv-drag'); w.removeAttribute('style'); drag = null;
-    done(w);
+    const bin = trash.over(drag.x, drag.y);
+    ph.replaceWith(w); w.classList.remove('mv-drag', 'mv-bin'); w.removeAttribute('style'); drag = null;
+    if (bin) { remove(w); trash.over(-99, -99); } else done(w);
   }
 
   function onClick(e) {
@@ -211,8 +266,10 @@
     const page = b.closest('.lk-sub'), key = Object.keys(PAGES).find((k) => PAGES[k].page === (page && page.id)); if (!key) return;
     const a = b.dataset.mvact;
     if (a === 'toggle') { if (cur && cur.key === key) off(); else { off(true); on(key); } page.querySelector('[data-mvact="toggle"]').focus(); }
-    else if (a === 'reset') { off(true); delete LAY.S.pages[key]; LAY.save(); location.reload(); }
+    else if (a === 'reset') { off(true); delete LAY.S.pages[key]; delete LAY.S.gone[key]; LAY.save(); location.reload(); }
     else if (a === 'move' && cur) moveBy(b.closest('.mv-box'), b.dataset.dir);
+    else if (a === 'del' && cur) { const w = b.closest('.mv-box'), nx = w.nextElementSibling || w.previousElementSibling; remove(w); const f = (nx && nx.querySelector && nx.querySelector('.mv-a:not([disabled]):not([hidden])')) || page.querySelector('[data-mvact="toggle"]'); f.focus(); }
+    else if (a === 'back' && cur) back(b.dataset.id);
   }
 
   function start() {
@@ -225,7 +282,7 @@
     window.addEventListener('lk:page', () => { if (cur) off(true); });
     window.addEventListener('resize', () => { if (cur) updArrows(); });
   }
-  LK.mover = {store: LAY, pages: PAGES, apply: applyAll};
-  LK.register('layout', LAY, fresh, () => { LAY.S.pages = LAY.S.pages || {}; LAY.S.today = LAY.S.today || {}; location.reload(); });
+  LK.mover = {store: LAY, pages: PAGES, apply: applyAll, trash, goneOf, setGone, goneHTML, BIN};
+  LK.register('layout', LAY, fresh, () => { LAY.S.pages = LAY.S.pages || {}; LAY.S.today = LAY.S.today || {}; LAY.S.gone = LAY.S.gone || {}; location.reload(); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

@@ -137,18 +137,20 @@
     1: [['td-workout', 'td-plan', 'td-water', 'td-health', 'td-money', 'td-journal', 'td-notes']]};
   const LAY = LK.mover.store; // shared with the other pages' mover (js/mover.js), which also puts it in backups
   let moving = false, drag = null;
+  const MV = LK.mover; // trash can + removed boxes (shared with the other pages)
   function layoutFor(n) {
     const saved = LAY.S.today && LAY.S.today[n];
-    if (!Array.isArray(saved) || saved.length !== n) return DEF[n].map((c) => c.slice());
+    if (!Array.isArray(saved) || saved.length !== n) { const gone = MV.goneOf('today'); return DEF[n].map((c) => c.filter((id) => !gone.includes(id))); }
+    const gone = new Set(MV.goneOf('today'));
     const seen = new Set(), L = saved.map((c) => (Array.isArray(c) ? c : []).filter((id) => NAMES[id] && !seen.has(id) && seen.add(id)));
     ALL.forEach((id) => { if (!seen.has(id)) L[L.length - 1].push(id); }); // a box added later goes at the end
-    return L;
+    return L.map((c) => c.filter((id) => !gone.has(id)));
   }
   function saveLayout(n, L) { LAY.S.today = LAY.S.today || {}; LAY.S.today[n] = L; LAY.save(); }
   const mvBar = (id, ci, i, L) => {
     const n = L.length, nm = NAMES[id], last = i === L[ci].length - 1;
     const btn = (dir, sym, label, off) => `<button type="button" class="mv-a" data-act="mv" data-id="${id}" data-dir="${dir}" aria-label="Move ${esc(nm)} ${label}" ${off ? 'disabled' : ''}>${sym}</button>`;
-    return `<div class="mv-bar"><span class="mv-grip" aria-hidden="true">⠿</span><span class="mv-t">${esc(nm)}</span><span class="mv-arrows">${n > 1 ? btn('left', '←', 'one column left', ci === 0) : ''}${btn('up', '↑', 'up', i === 0)}${btn('down', '↓', 'down', last)}${n > 1 ? btn('right', '→', 'one column right', ci === n - 1) : ''}</span></div>`;
+    return `<div class="mv-bar"><span class="mv-grip" aria-hidden="true">⠿</span><span class="mv-t">${esc(nm)}</span><span class="mv-arrows">${n > 1 ? btn('left', '←', 'one column left', ci === 0) : ''}${btn('up', '↑', 'up', i === 0)}${btn('down', '↓', 'down', last)}${n > 1 ? btn('right', '→', 'one column right', ci === n - 1) : ''}<button type="button" class="mv-a mv-del" data-act="mv-del" data-id="${id}" aria-label="Remove ${esc(nm)}">${MV.BIN}</button></span></div>`;
   };
 
   function render() {
@@ -166,6 +168,8 @@
       if (moving) g.querySelectorAll('.mv-box > :not(.mv-bar)').forEach((x) => { x.inert = true; });
       $('td-move').setAttribute('aria-pressed', String(moving)); $('td-move').textContent = moving ? 'Done moving' : 'Move boxes';
       $('td-reset').hidden = !moving; $('td-mvhint').hidden = !moving;
+      const gl = $('td-gone'); gl.innerHTML = moving ? MV.goneHTML('today', NAMES, 'data-act') : ''; gl.hidden = !gl.innerHTML;
+      MV.trash.show(moving);
       LK.glassFill(g);
     });
     if (LK.routine) LK.routine.renderToday();
@@ -174,7 +178,7 @@
   // the order as it stands on screen (boxes that are hidden right now, like notes with no notes yet, keep their place)
   function domLayout(n) {
     const L = layoutFor(n), shown = [...$('td-grid').querySelectorAll('.td-col')].map((c) => [...c.querySelectorAll(':scope > [data-mv]')].map((x) => x.dataset.mv));
-    const hidden = ALL.filter((id) => !shown.flat().includes(id));
+    const gone = MV.goneOf('today'), hidden = ALL.filter((id) => !shown.flat().includes(id) && !gone.includes(id));
     hidden.forEach((id) => { const ci = L.findIndex((c) => c.includes(id)); (shown[ci] || shown[shown.length - 1]).push(id); });
     return shown;
   }
@@ -213,6 +217,7 @@
   function place() {
     const {box, ph, x, y} = drag;
     box.style.left = (x - drag.dx) + 'px'; box.style.top = (y - drag.dy) + 'px';
+    box.classList.toggle('mv-bin', MV.trash.over(x, y)); if (box.classList.contains('mv-bin')) return;
     const colsEl = [...$('td-grid').querySelectorAll('.td-col')];
     let col = colsEl.find((c) => { const r = c.getBoundingClientRect(); return x >= r.left && x <= r.right; });
     if (!col) col = colsEl.reduce((a, c) => { const r = c.getBoundingClientRect(), d = Math.abs(x - (r.left + r.right) / 2); return !a || d < a.d ? {c, d} : a; }, null).c;
@@ -225,7 +230,7 @@
   function autoScroll() {
     if (!drag) return;
     const edge = 90, top = 110, y = drag.y, h = window.innerHeight;
-    const v = y < top ? -Math.min(18, (top - y) / 4) : y > h - edge ? Math.min(18, (y - (h - edge)) / 4) : 0;
+    const v = MV.trash.over(drag.x, y) ? 0 : y < top ? -Math.min(18, (top - y) / 4) : y > h - edge ? Math.min(18, (y - (h - edge)) / 4) : 0;
     if (v) { window.scrollBy(0, v); place(); }
     drag.raf = requestAnimationFrame(autoScroll);
   }
@@ -233,19 +238,29 @@
     if (!drag) return;
     const {box, ph} = drag; cancelAnimationFrame(drag.raf);
     box.removeEventListener('pointermove', onMove); box.removeEventListener('pointerup', onUp); box.removeEventListener('pointercancel', onUp);
-    ph.replaceWith(box); box.classList.remove('mv-drag'); box.removeAttribute('style');
+    const bin = MV.trash.over(drag.x, drag.y);
+    ph.replaceWith(box); box.classList.remove('mv-drag', 'mv-bin'); box.removeAttribute('style');
     drag = null;
+    if (bin) { MV.trash.over(-99, -99); removeBox(box.dataset.mv); return; }
     const n = cols(), L = domLayout(n), id = box.dataset.mv;
     saveLayout(n, L); render();
     const nc = L.findIndex((c) => c.includes(id));
     say(`${NAMES[id]} moved${n > 1 ? ` to column ${nc + 1},` : ''} position ${L[nc].indexOf(id) + 1}.`);
   }
 
+  // take a box off Today (trash can or its bin button); "Bring back" returns it to where it was
+  function removeBox(id) {
+    const n = cols(), L = domLayout(n); saveLayout(n, L);
+    MV.setGone('today', id, true); render();
+    say(`${NAMES[id]} removed. Bring it back with the buttons at the top.`);
+  }
   function onClick(e) {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const a = b.dataset.act;
     if (a === 'mv-toggle') { moving = !moving; render(); $('td-move').focus(); if (!moving) say('Layout saved.'); return; }
-    if (a === 'mv-reset') { const n = cols(); if (LAY.S.today) delete LAY.S.today[n]; LAY.save(); render(); say('Boxes back in their first places.'); $('td-reset').focus(); return; }
+    if (a === 'mv-del') { removeBox(b.dataset.id); const f = document.querySelector('#td-grid .mv-a:not([disabled])') || $('td-move'); f.focus(); return; }
+    if (a === 'back') { MV.setGone('today', b.dataset.id, false); render(); const w = document.querySelector(`#td-grid [data-mv="${b.dataset.id}"]`); if (w) { w.scrollIntoView({block: 'center', behavior: 'smooth'}); const f = w.querySelector('.mv-a:not([disabled])'); if (f) f.focus(); } say(`${NAMES[b.dataset.id]} is back.`); return; }
+    if (a === 'mv-reset') { const n = cols(); if (LAY.S.today) delete LAY.S.today[n]; delete LAY.S.gone.today; LAY.save(); render(); say('Boxes back in their first places.'); $('td-reset').focus(); return; }
     if (a === 'mv') { moveBy(b.dataset.id, b.dataset.dir); return; }
     if (moving) return;
     if (a === 'water') { const v = LK.camp.addWater(+b.dataset.oz); LK.toast(`Water: ${v} oz`); render(); }
@@ -270,7 +285,7 @@
     wide3.addEventListener('change', render); wide2.addEventListener('change', render);
     $('td-grid').addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && moving && !drag && !$('today-page').hidden) { moving = false; render(); $('td-move').focus(); say('Layout saved.'); } });
-    window.addEventListener('lk:page', (e) => { if (e.detail !== 'today' && moving) moving = false; });
+    window.addEventListener('lk:page', (e) => { if (e.detail !== 'today' && moving) { moving = false; MV.trash.show(false); } });
     // a new day, or numbers changed in another app tab: refresh when the app comes back
     document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
   }
