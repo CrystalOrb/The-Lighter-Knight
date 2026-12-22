@@ -2822,3 +2822,26 @@ html.gl-bank .td-sub{color:#EDE6D6 !important;font-weight:500}
 @keyframes tdbRipple{from{transform:scaleX(.8)}to{transform:scaleX(1.15)}}
 @media (prefers-reduced-motion:reduce){.tdb-ripple{animation:none}}
 .fx-planhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px}
+
+/* ---- Fitness "Your plan & workouts" shows only the picked day (Dec 22 2026) ---- */
+.dp-chip{display:inline-flex;align-items:center;min-height:30px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;background:#F1E8D6;color:#1F2E4A}
+.dp-chip.dp-run{background:#E6EEF6;color:#1B3A5C}
+.dp-chip.dp-rest{background:#EEF2EA;color:#2F4A2A}
+.fx-wks.fx-one{grid-template-columns:1fr !important;max-width:640px}
+.dp-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 14px}
+.dp-tile{background:#F5F1E8;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.dp-tile span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6E5A2E;font-weight:700}
+.dp-tile b{font-size:22px;font-weight:600;color:#16202D}
+.dp-tile small{font-size:13px;color:#4A4F5A}
+.dp-h3{font-size:15px;font-weight:600;color:#16202D;margin:4px 0 8px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.dp-steps{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.dp-steps li{padding:6px 10px;border-radius:10px;font-size:13.5px}
+.dp-steps .dp-run{background:#1F2E4A;color:#FFFDF7}
+.dp-steps .dp-walk{background:#EDE6D6;color:#2A2F3A}
+.dp-rest{background:#F5F1E8;border-radius:16px;padding:14px 16px;margin:6px 0 10px}
+.dp-rest b{font-size:18px;color:#16202D}
+.dp-rest p{margin:6px 0 0;color:#3A3F4A;line-height:1.5}
+.dp-split{margin-top:18px;padding-top:14px;border-top:1px solid #EAE3D4}
+.dp-split .fx-field.dp-on span{color:#1F2E4A;font-weight:800}
+.dp-split .fx-field.dp-on select{box-shadow:0 0 0 2px #C8AD7F}
+@media (max-width:760px){.dp-tiles{grid-template-columns:1fr 1fr}.dp-tiles .dp-tile:last-child{grid-column:1/-1}}

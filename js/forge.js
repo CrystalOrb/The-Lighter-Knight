@@ -48,7 +48,9 @@
   const REST_SEC = (e) => (isBW(e) ? 60 : 90);
   const COL = {track: '#4C4640', gold: '#E9E2D3', ember: '#FFC2A3', sage: '#A9C08A', sageOnBone: '#5F7A48', goldOnBone: '#3A3226', boneTrack: '#C6BCAB'};
 
-  const fresh = () => ({schedule: ['rest', 'lift', 'run', 'lift', 'run', 'lift', 'run'], workouts: WORKOUTS(), sessions: {}});
+  // week split (Sun..Sat): Mon lift, Tue run, Wed REST, Thu lift, Fri run, Sat lift, Sun run (owner asked Dec 22 2026: rest on Wednesday, not Sunday)
+  const SPLIT = () => ['run', 'lift', 'run', 'rest', 'lift', 'run', 'lift'];
+  const fresh = () => ({schedule: SPLIT(), workouts: WORKOUTS(), sessions: {}});
   let S;
   try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = fresh(); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -57,6 +59,8 @@
     ['A', 'B'].forEach((L) => { const n = Math.max(5, S.workouts[L].ex.length); S.workouts[L].ex.forEach((e) => { Object.values(S.sessions || {}).forEach((ss) => { if (ss.sets && ss.sets[e.id]) { ss.names = ss.names || {}; ss.names[e.id] = ss.names[e.id] || e.name; } }); }); S.workouts[L].ex = blanks(n); });
     S.blankEx = 1; save();
   }
+  // one-time: move every device to the Wednesday-rest split
+  if (!S.wedRest) { S.schedule = SPLIT(); S.wedRest = 1; save(); }
   // the workout as it is done: only rows with a name filled in
   const wo = (L) => ({name: S.workouts[L].name, ex: S.workouts[L].ex.filter((e) => e.name.trim())});
 
@@ -295,12 +299,35 @@
         <label class="fx-check fx-exb"><input type="checkbox" data-exf="bw" data-w="${L}" data-id="${e.id}" ${e.bw ? 'checked' : ''}><span>No weight</span></label>
         <button type="button" class="fx-ghost sm fx-exx" data-act="ex-rm" data-w="${L}" data-id="${e.id}" aria-label="Remove ${e.name ? esc(e.name) : 'row ' + (i + 1)} from ${esc(S.workouts[L].name)}">×</button></li>`).join('')}</ol>
       <button type="button" class="fx-ghost sm" data-act="ex-add" data-w="${L}">+ Add a row</button></div>`;
-    // always open (owner asked Dec 22 2026: "stop making it collapsed"); was a <details> fold-out
-    el.innerHTML = `<div class="fx-h fx-planhead"><h2 class="fx-h2">Your plan &amp; workouts</h2><span class="fx-sub">${c.lift} lift · ${c.run} run · ${c.rest} rest each week</span></div>
-      <p class="fx-sub">Pick what each day is. Lift days take turns between Workout A and B.</p>
-      <div class="fx-sched">${order.map((i) => `<label class="fx-field"><span>${DOW[i]}</span><select class="fx-in" data-sched="${i}">${['lift', 'run', 'rest'].map((k) => `<option value="${k}" ${S.schedule[i] === k ? 'selected' : ''}>${KIND[k]}</option>`).join('')}</select></label>`).join('')}</div>
-      <div class="fx-h"><span class="fx-sub">Exercises · type a name in each blank. Empty rows are skipped.</span></div>
-      <div class="fx-wks">${wk('A')}${wk('B')}</div>`;
+    // always open, and shows ONLY the picked day's plan (owner asked Dec 22 2026): lift day = that day's workout (A or B) to fill in,
+    // run day = that day's run/walk, rest day = rest. The weekly split sits at the bottom.
+    const k = kindOf(day), dn = `${DOW_LONG[parse(day).getDay()]} ${shortDate(day)}`, isT = day === todayISO();
+    const nextOf = (kind) => { for (let i = 1; i <= 7; i++) { const x = parse(day); x.setDate(x.getDate() + i); const d = iso(x); if (kindOf(d) === kind) return d; } return null; };
+    let body = '';
+    if (k === 'lift') {
+      const L = liftLetter(day), nx = nextOf('lift');
+      body = `<p class="fx-sub">Lift days take turns between Workout A and B.${nx ? ` Next lift: ${DOW_LONG[parse(nx).getDay()]}, ${esc(S.workouts[liftLetter(nx)].name)}.` : ''}</p>
+        <div class="fx-h"><span class="fx-sub">Type a name in each blank. Empty rows are skipped.</span></div>
+        <div class="fx-wks fx-one">${wk(L)}</div>`;
+    } else if (k === 'run') {
+      const R = runFor(day), cur = Math.min(R.w, RUNPLAN.length), sx = sess(day), rr = (sx && sx.run) || {}, nx = RUNPLAN[cur] || null;
+      const steps = []; for (let i = 0; i < R.n; i++) { steps.push(`<li class="dp-run">Run <b>${R.r}</b> min</li>`); if (R.wk && i < R.n - 1) steps.push(`<li class="dp-walk">Walk <b>${R.wk}</b> min</li>`); }
+      body = `<div class="dp-tiles">
+          <div class="dp-tile"><span>Build-up</span><b>Week ${cur}</b><small>of ${RUNPLAN.length}</small></div>
+          <div class="dp-tile"><span>Today's run</span><b>${R.total} min</b><small>${esc(runText(R))}</small></div>
+          <div class="dp-tile"><span>Logged</span><b>${rr.min != null && rr.min !== '' ? esc(String(rr.min)) + ' min' : '—'}</b><small>${rr.mi != null && rr.mi !== '' ? esc(String(rr.mi)) + ' mi' : 'no miles yet'}</small></div>
+        </div>
+        <h3 class="dp-h3">The run, step by step</h3><ol class="dp-steps">${steps.join('')}</ol>
+        <p class="fx-sub">${nx ? `Next week: ${esc(runText({r: nx[0], wk: nx[1], n: nx[2]}))}. ` : ''}Warm up with a 5 minute walk first. If it feels hard, repeat an easier week.</p>`;
+    } else {
+      const nx = nextOf('lift');
+      body = `<div class="dp-rest"><b>Rest day</b><p>No lifting or running today. Let your body recover: sleep well, drink your water, and an easy walk is fine.
+        The rest-day mobility list is in the Cool-down box.</p></div>${nx ? `<p class="fx-sub">Next up: ${DOW_LONG[parse(nx).getDay()]}, ${esc(S.workouts[liftLetter(nx)].name)}.</p>` : ''}`;
+    }
+    el.innerHTML = `<div class="fx-h fx-planhead"><h2 class="fx-h2">Your plan &amp; workouts</h2><span class="dp-chip dp-${k}">${isT ? 'Today · ' : ''}${esc(dn)} · ${k === 'lift' ? esc(S.workouts[liftLetter(day)].name) : k === 'run' ? 'Run day' : 'Rest day'}</span></div>
+      ${body}
+      <div class="dp-split"><h3 class="dp-h3">Weekly split <span class="fx-sub">${c.lift} lift · ${c.run} run · ${c.rest} rest</span></h3>
+      <div class="fx-sched">${order.map((i) => `<label class="fx-field${parse(day).getDay() === i ? ' dp-on' : ''}"><span>${DOW[i]}</span><select class="fx-in" data-sched="${i}">${['lift', 'run', 'rest'].map((kk) => `<option value="${kk}" ${S.schedule[i] === kk ? 'selected' : ''}>${KIND[kk]}</option>`).join('')}</select></label>`).join('')}</div></div>`;
   }
 
   function renderRuns() {
