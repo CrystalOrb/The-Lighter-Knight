@@ -49,9 +49,10 @@
   const COL = {track: '#4C4640', gold: '#E9E2D3', ember: '#FFC2A3', sage: '#A9C08A', sageOnBone: '#5F7A48', goldOnBone: '#3A3226', boneTrack: '#C6BCAB'};
 
   // week split (Sun..Sat): Mon lift, Tue run, Wed REST, Thu lift, Fri run, Sat lift, Sun run (owner asked Dec 22 2026: rest on Wednesday, not Sunday)
-  const SPLIT = () => ['lift', 'lift', 'run', 'rest', 'lift', 'run', 'lift'];
+  const SPLIT = () => ['lift', 'lift', 'run', 'lift', 'rest', 'run', 'lift'];
   // each lift day has its own workout (owner asked Dec 22 2026): Mon A, Thu B, Sat A, Sun B (weekday 0 = Sunday)
-  const LETTERS = () => ({0: 'B', 1: 'A', 4: 'B', 6: 'A'});
+  // Thursday became the rest day and Workout B moved to Wednesday (owner asked Dec 22 2026)
+  const LETTERS = () => ({0: 'B', 1: 'A', 3: 'B', 6: 'A'});
   const fresh = () => ({schedule: SPLIT(), workouts: WORKOUTS(), sessions: {}});
   let S;
   try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = fresh(); }
@@ -66,6 +67,8 @@
   // one-time: Mon Lift A, Tue Run, Wed Rest, Thu Lift B, Fri Run, Sat Lift A, Sun Lift B
   if (!S.split2) { S.schedule = SPLIT(); S.letters = LETTERS(); S.split2 = 1; save(); }
   if (!S.letters) S.letters = LETTERS();
+  // one-time: Wed Lift B, Thu Rest
+  if (!S.thuRest) { S.schedule = SPLIT(); S.letters = LETTERS(); S.thuRest = 1; save(); }
   // one-time (Dec 22 2026): a day keeps its saved A/B letter only if sets were actually finished; otherwise it follows the new split
   // (Monday Dec 21 had kept 'B' from the old rotation because a weight had been typed on the workout screen)
   if (!S.split3) { Object.values(S.sessions || {}).forEach((ss) => { if (ss && ss.w && !Object.values(ss.sets || {}).some((row) => (row || []).some((x) => x && x.d))) delete ss.w; }); S.split3 = 1; save(); }
