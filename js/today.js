@@ -51,18 +51,18 @@
     // lift day → "Lift today", run day → "Run today" (nothing on rest days); ticking it logs the session like on Fitness
     if (F && F.kind !== 'rest' && !F.logged) R.push({src: 'Fitness', href: 'forge', text: F.kind === 'lift' ? `Lift today: ${F.title}` : `Run today: ${F.title.replace(/^Run & walk · /, 'run & walk, ')}`, when: F.meta, at: '07', chk: ['fx', 'today']});
     const C = LK.camp;
-    if (C) { const w = C.water(), g = C.goals().water; if (w < g) R.push({src: 'Water', href: 'habits', text: `Drink water: ${g - w} oz to go`, when: 'Today', at: '27'}); }
+    if (C) { const w = C.water(), g = C.goals().water; if (w < g) R.push({src: 'Water', href: 'today', text: `Drink water: ${g - w} oz to go`, when: 'Today', at: '27'}); }
     // sleep not logged yet today (typed on Sleep or synced from the watch) → log it (Dec 21 2026)
     if (C && C.sleep() == null) R.push({src: 'Sleep', href: 'camp', text: 'Log last night’s sleep', when: 'This morning', at: '06'});
     // steps left toward the daily goal (Habits counter or the watch)
     const HL = LK.health;
-    if (HL) { const st = HL.day().steps, sg = HL.goals().steps || 0, left = Math.round(sg - (st || 0)); if (sg && left > 0) R.push({src: 'Steps', href: 'habits', text: `Steps: ${left.toLocaleString()} to go`, when: `${Math.round(st || 0).toLocaleString()} of ${sg.toLocaleString()} so far`, at: '27'}); }
+    if (HL) { const st = HL.day().steps, sg = HL.goals().steps || 0, left = Math.round(sg - (st || 0)); if (sg && left > 0) R.push({src: 'Steps', href: 'health', text: `Steps: ${left.toLocaleString()} to go`, when: `${Math.round(st || 0).toLocaleString()} of ${sg.toLocaleString()} so far`, at: '27'}); }
     const RT = LK.routine && LK.routine.filled ? LK.routine.filled() : [];
     if (RT.length) {
       const nowSlot = `${String(now.getHours()).padStart(2, '0')}:${now.getMinutes() < 30 ? '00' : '30'}`;
       const next = RT.find((x) => !x.done && x.time >= nowSlot), missed = RT.filter((x) => !x.done && x.time < nowSlot).length;
-      if (next) R.push({src: 'Daily list', href: 'habits', text: `Next: ${next.text}`, when: P ? P.time12(next.time) : next.time, at: next.time});
-      if (missed) R.push({src: 'Daily list', href: 'habits', text: `${missed} earlier item${missed === 1 ? '' : 's'} not ticked`, when: 'Today', at: '28'});
+      if (next) R.push({src: 'Daily list', href: 'today', text: `Next: ${next.text}`, when: P ? P.time12(next.time) : next.time, at: next.time});
+      if (missed) R.push({src: 'Daily list', href: 'today', text: `${missed} earlier item${missed === 1 ? '' : 's'} not ticked`, when: 'Today', at: '28'});
     }
     const J = LK.goals && LK.goals.journal();
     if (J && now.getHours() >= 18 && !J.mood && !J.good && !J.notes) R.push({src: 'Journal', href: 'goals', text: 'Write in today’s journal', when: 'Tonight', at: '29'});
@@ -88,7 +88,7 @@
     const C = LK.camp; if (!C) return '';
     const w = C.water(), g = C.goals().water, f = Math.min(1, w / g);
     // the glass sits in the middle; clicking it is the only way to add water (+8 oz each click, Dec 21 2026)
-    return card('td-water', 'Water', 'habits', 'Habits', `<div class="lk-wc"><button type="button" class="rt-cup lk-wc-cup" data-act="water" data-oz="8" aria-label="Add 8 ounces of water. Now ${w} of ${g} ounces">${LK.glass('td', f, 150, 210)}<span class="rt-plus" aria-hidden="true">+8 oz</span></button>
+    return card('td-water', 'Water', '', '', `<div class="lk-wc"><button type="button" class="rt-cup lk-wc-cup" data-act="water" data-oz="8" aria-label="Add 8 ounces of water. Now ${w} of ${g} ounces">${LK.glass('td', f, 150, 210)}<span class="rt-plus" aria-hidden="true">+8 oz</span></button>
       <b class="td-big">${w} <small>of ${g} oz</small></b><p class="fx-sub">${w >= g ? 'Goal hit ✓' : `${g - w} oz to go`} · tap the glass to add 8 oz</p>
       <div class="fx-row lk-wc-row">${w ? '<button type="button" class="fx-ghost sm" data-act="water" data-oz="-8" aria-label="Take away 8 ounces">−8 oz</button>' : ''}${LK.waterUndoBtn ? LK.waterUndoBtn(today(), 'fx-ghost sm', w) : ''}</div></div>`);
   }

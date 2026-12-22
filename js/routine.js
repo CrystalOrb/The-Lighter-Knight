@@ -1,5 +1,6 @@
 /*
- * routine.js — Body → Habits (#habits), Dec 2026:
+ * routine.js — the Daily list (Dec 2026). It was on Body → Habits too until that page was removed (Dec 22 2026);
+ *   now it is drawn only on Today (#rt-today). The Habits-page code below is idle (its elements are gone).
  *   a big, long box with every half hour from 6:00 AM to 10:30 PM. Write what you do at each time (the list repeats every day)
  *   and tick the round check as you finish each one. The day (top right of the box) moves with ‹ ›.
  *   Beside it: counters for water (tap the glass for +8 oz), steps and miles ran, for the same day.
@@ -55,7 +56,7 @@
           return `<li class="rt-row${on ? ' on' : ''}${s === now ? ' now' : ''}${v ? '' : ' empty'}">${onToday ? circ : ''}<span class="rt-time">${t12(s)}</span>
             <label class="hd-sr" for="${P}-i-${s}">What at ${t12(s)}</label><input class="rt-in" id="${P}-i-${s}" data-rtitem="${s}" value="${esc(v)}" maxlength="80" placeholder="—" autocomplete="off">
             ${onToday ? '' : circ}</li>`;
-        }).join('')}</ol>${onToday ? '<p class="rt-also"><a class="fx-link" href="#habits">Also on the Habits page, with water, steps and miles ›</a></p>' : ''}`;
+        }).join('')}</ol>`;
     });
   }
 

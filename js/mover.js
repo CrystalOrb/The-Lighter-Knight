@@ -324,7 +324,7 @@
   }
   // ---- dropping a box on a tab ----
   // the menu pill's tabs open their first page; holding a box over one for a moment shows that tab's sub-tabs to drop on
-  const GROUP = {day: ['today', 'in-day'], workout: ['habits', 'in-workout'], money: ['money', ''], goals: ['goals', 'in-gn']};
+  const GROUP = {day: ['today', 'in-day'], workout: ['forge', 'in-workout'], money: ['money', ''], goals: ['goals', 'in-gn']};
   const TABS = '.hd-nav a.hd-tab[data-page], .ap-link[data-nav]';
   const tabKey = (a) => (a.dataset.page ? a.dataset.page : (GROUP[a.dataset.nav] || [])[0]);
   function tabAt(x, y) {
@@ -496,7 +496,6 @@
     tasks: {page: 'tasks-page', boxes: {'pl-todo': 'To-do', 'pl-up': 'Coming up'}},
     planner: {page: 'planner-page', boxes: {'pl-week': 'Month', 'pl-sched': 'Schedule', 'pl-dayto': 'To-dos'}},
     work: {page: 'work-page', boxes: {'wk-todo': 'Work to-dos', 'wk-notes': 'Work notes'}},
-    habits: {page: 'habits-page', n: 3, boxes: {'rt-box': 'Daily list', 'rt-side': 'Counters'}, def: {'rt-box': {x: 0, w: 2}, 'rt-side': {x: 2, w: 1}}},
     forge: {page: 'forge-page', boxes: {'fx-week': 'This week', 'fx-quest': 'Today’s workout', 'fx-rings': 'Week rings', 'fx-stats': 'Your numbers',
       'fx-record': 'Records', 'fx-list': 'Today’s session', 'fx-stretch': 'Stretch', 'fg-plan': 'Your plan & workouts', 'fg-runs': 'Run/walk build-up'}, fixed: ['fx-more']},
     meals: {page: 'meals-page', boxes: {'mp-totals': 'Day totals', 'mp-meals': 'Meals', 'mp-prep': 'Meal prep', 'mp-grocery': 'Grocery list', 'mp-foods': 'My foods'}},

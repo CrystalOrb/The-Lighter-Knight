@@ -2,7 +2,7 @@
  * pages.js — switches the app's tabs from the address hash and marks the current tab in the menu bar at the top.
  * The menu has four tabs (plus Backup & settings), each with sub-tabs:
  *   Day:               #today (or nothing) · #tasks · #planner (Calendar) · #work
- *   Body:  #habits · #forge (Fitness) · #meals (Food) · #supps (Supplements)
+ *   Body:  #forge (Fitness) · #meals (Food) · #supps (Supplements)
  *                      also #journey (progress & weight charts, or #workout), #camp (sleep), #health (Apple Health) — shown under Fitness
  *   Money:             #money
  *   Goals & Notes:     #goals · #notes
@@ -10,14 +10,14 @@
  * Tells each page when it's shown with a "lk:page" event (detail = page name).
  */
 (function () {
-  const PAGES = {today: 'today-page', tasks: 'tasks-page', planner: 'planner-page', work: 'work-page', habits: 'habits-page', supps: 'supps-page',
+  const PAGES = {today: 'today-page', tasks: 'tasks-page', planner: 'planner-page', work: 'work-page', supps: 'supps-page',
     health: 'health-page', money: 'money-page', goals: 'goals-page', notes: 'notes-page', settings: 'settings-page', meals: 'meals-page', forge: 'forge-page', camp: 'camp-page'};
   const DAY = ['today', 'tasks', 'planner', 'work'];
-  const WORKOUT = ['habits', 'forge', 'meals', 'supps', 'journey', 'camp', 'health'];
+  const WORKOUT = ['forge', 'meals', 'supps', 'journey', 'camp', 'health'];
   const GN = ['goals', 'notes'];
   const SUB = {health: 'forge'}; // pages without their own sub-tab light up Fitness (Progress & weight and Sleep & water got their own, Dec 21 2026)
   const JOURNEY = ['journey', 'workout', 'weight', 'steps', 'calories', 'macros', 'training', 'log', 'header', 'summit'];
-  const TITLE = {today: 'Today', tasks: 'Tasks', planner: 'Calendar', work: 'Work', habits: 'Habits', supps: 'Supplements', health: 'Apple Health', money: 'Money',
+  const TITLE = {today: 'Today', tasks: 'Tasks', planner: 'Calendar', work: 'Work', supps: 'Supplements', health: 'Apple Health', money: 'Money',
     goals: 'Goals & journal', notes: 'Notes', settings: 'Backup & settings', journey: 'Progress', meals: 'Food', forge: 'Fitness', camp: 'Sleep'};
   const BASE = document.title.replace(/^.*·\s*/, '') || 'Lighter';
   let current = null;
@@ -27,6 +27,7 @@
     const h = hash.replace(/^#/, '').split('?')[0];
     if (PAGES[h]) return h;
     if (JOURNEY.includes(h)) return 'journey';
+    if (h === 'habits') return 'today'; // the old Habits page (removed Dec 22 2026): its Daily list is on Today
     return 'today';
   }
   function route() {
