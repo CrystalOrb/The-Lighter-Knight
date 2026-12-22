@@ -38,7 +38,7 @@
       const done = cb.length > 0 && cb.every((c) => c.checked) && !el.querySelector('.rt-editing');
       if (done && !el.classList.contains('lk-gold')) {
         el.classList.add('lk-gold');
-        if (was[id] === false) { el.style.setProperty('--lkr', Math.ceil(Math.hypot(el.offsetWidth, el.offsetHeight)) + 'px'); el.classList.add('lk-gold-go'); clearTimeout(el._lkg); el._lkg = setTimeout(() => el.classList.remove('lk-gold-go'), 3600); }
+        if (was[id] === false) { const r = Math.ceil(Math.hypot(el.offsetWidth, el.offsetHeight)); el.style.setProperty('--lkr', r + 'px'); el.style.setProperty('--lkf', Math.round(Math.max(200, Math.min(520, r * .45))) + 'px'); el.classList.add('lk-gold-go'); clearTimeout(el._lkg); el._lkg = setTimeout(() => el.classList.remove('lk-gold-go'), 4400); }
       } else if (!done && el.classList.contains('lk-gold')) el.classList.remove('lk-gold', 'lk-gold-go');
       if (id === 'rt-today') seal(el, done);
       was[id] = done;
