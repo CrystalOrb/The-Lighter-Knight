@@ -49,7 +49,9 @@
   const COL = {track: '#4C4640', gold: '#E9E2D3', ember: '#FFC2A3', sage: '#A9C08A', sageOnBone: '#5F7A48', goldOnBone: '#3A3226', boneTrack: '#C6BCAB'};
 
   // week split (Sun..Sat): Mon lift, Tue run, Wed REST, Thu lift, Fri run, Sat lift, Sun run (owner asked Dec 22 2026: rest on Wednesday, not Sunday)
-  const SPLIT = () => ['run', 'lift', 'run', 'rest', 'lift', 'run', 'lift'];
+  const SPLIT = () => ['lift', 'lift', 'run', 'rest', 'lift', 'run', 'lift'];
+  // each lift day has its own workout (owner asked Dec 22 2026): Mon A, Thu B, Sat A, Sun B (weekday 0 = Sunday)
+  const LETTERS = () => ({0: 'B', 1: 'A', 4: 'B', 6: 'A'});
   const fresh = () => ({schedule: SPLIT(), workouts: WORKOUTS(), sessions: {}});
   let S;
   try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = fresh(); }
@@ -61,6 +63,9 @@
   }
   // one-time: move every device to the Wednesday-rest split
   if (!S.wedRest) { S.schedule = SPLIT(); S.wedRest = 1; save(); }
+  // one-time: Mon Lift A, Tue Run, Wed Rest, Thu Lift B, Fri Run, Sat Lift A, Sun Lift B
+  if (!S.split2) { S.schedule = SPLIT(); S.letters = LETTERS(); S.split2 = 1; save(); }
+  if (!S.letters) S.letters = LETTERS();
   // the workout as it is done: only rows with a name filled in
   const wo = (L) => ({name: S.workouts[L].name, ex: S.workouts[L].ex.filter((e) => e.name.trim())});
 
@@ -81,6 +86,7 @@
   // lift days alternate A/B: A-B-A one week, B-A-B the next (counted from the plan start)
   const liftLetter = (d) => {
     const s = sess(d); if (s && s.w) return s.w;
+    const fixed = S.letters && S.letters[parse(d).getDay()]; if (fixed) return fixed;
     const start = parse(START); let n = 0;
     const end = parse(d);
     // before the start date: count lift days from that day up to the start, so A and B keep alternating backwards too (Dec 21 2026)
@@ -306,7 +312,7 @@
     let body = '';
     if (k === 'lift') {
       const L = liftLetter(day), nx = nextOf('lift');
-      body = `<p class="fx-sub">Lift days take turns between Workout A and B.${nx ? ` Next lift: ${DOW_LONG[parse(nx).getDay()]}, ${esc(S.workouts[liftLetter(nx)].name)}.` : ''}</p>
+      body = `<p class="fx-sub">Each lift day has its own workout (set in the weekly split below).${nx ? ` Next lift: ${DOW_LONG[parse(nx).getDay()]}, ${esc(S.workouts[liftLetter(nx)].name)}.` : ''}</p>
         <div class="fx-h"><span class="fx-sub">Type a name in each blank. Empty rows are skipped.</span></div>
         <div class="fx-wks fx-one">${wk(L)}</div>`;
     } else if (k === 'run') {
@@ -327,7 +333,7 @@
     el.innerHTML = `<div class="fx-h fx-planhead"><h2 class="fx-h2">Your plan &amp; workouts</h2><span class="dp-chip dp-${k}">${isT ? 'Today · ' : ''}${esc(dn)} · ${k === 'lift' ? esc(S.workouts[liftLetter(day)].name) : k === 'run' ? 'Run day' : 'Rest day'}</span></div>
       ${body}
       <div class="dp-split"><h3 class="dp-h3">Weekly split <span class="fx-sub">${c.lift} lift · ${c.run} run · ${c.rest} rest</span></h3>
-      <div class="fx-sched">${order.map((i) => `<label class="fx-field${parse(day).getDay() === i ? ' dp-on' : ''}"><span>${DOW[i]}</span><select class="fx-in" data-sched="${i}">${['lift', 'run', 'rest'].map((kk) => `<option value="${kk}" ${S.schedule[i] === kk ? 'selected' : ''}>${KIND[kk]}</option>`).join('')}</select></label>`).join('')}</div></div>`;
+      <div class="fx-sched">${order.map((i) => `<label class="fx-field${parse(day).getDay() === i ? ' dp-on' : ''}"><span>${DOW[i]}</span><select class="fx-in" data-sched="${i}">${[['liftA', 'Lift A'], ['liftB', 'Lift B'], ['run', KIND.run], ['rest', KIND.rest]].map(([v, t]) => `<option value="${v}" ${(S.schedule[i] === 'lift' ? 'lift' + ((S.letters && S.letters[i]) || 'A') : S.schedule[i]) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`).join('')}</div></div>`;
   }
 
   function renderRuns() {
@@ -650,7 +656,7 @@
       renderHead(); renderQuest(); renderRings(); renderStats(); renderWeek(); renderRecord(); renderList();
       if (f === 'name') { const x = t.closest('.fx-prow') && t.closest('.fx-prow').querySelector('.fx-exx'); if (x) x.setAttribute('aria-label', `Remove ${e.name || 'this row'} from ${S.workouts[t.dataset.w].name}`); }
     }
-    else if (t.dataset.sched != null) { S.schedule[+t.dataset.sched] = t.value; save(); refresh(render); }
+    else if (t.dataset.sched != null) { const i = +t.dataset.sched, v = t.value; S.letters = S.letters || {}; if (v === 'liftA' || v === 'liftB') { S.schedule[i] = 'lift'; S.letters[i] = v.slice(-1); } else { S.schedule[i] = v; delete S.letters[i]; } save(); refresh(render); }
     else if (t.dataset.wkcheck) {
       const d = t.dataset.wkcheck, k = kindOf(d);
       if (k === 'rest') { S.checks = S.checks || {}; S.checks[d] = t.checked; save(); refresh(render); }
