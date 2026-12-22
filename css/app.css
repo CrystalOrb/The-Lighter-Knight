@@ -2737,3 +2737,53 @@ html.gl-bank #mn-sum :is(.mn-tot,.mn-sumrow b,.mn-sumrow strong){font-weight:300
 html[class] body .rt-edbar .fx-btn[aria-pressed="true"]{background:#1F2E4A !important;color:#FBF8F1 !important;border:0}
 .rt-row.rt-ed .rt-x{min-width:92px}
 .rt-row.rt-ed.off .rt-x{font-weight:600}
+
+/* ---- every item done = rich royal gold (Dec 22 2026; js/gold.js) ---- */
+.lk-gold{position:relative;isolation:isolate}
+.lk-gold::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
+  background:radial-gradient(120% 110% at 0 0,#F4D98E 0%,#E2B656 26%,#CC9A35 55%,#B07F22 82%,#94681A 100%);
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.7),inset 0 0 0 1.5px rgba(122,85,18,.55),inset 0 -18px 40px rgba(110,72,10,.22)}
+.lk-gold::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
+  background:linear-gradient(115deg,transparent 38%,rgba(255,244,205,.7) 47%,rgba(255,236,180,.35) 52%,transparent 62%) no-repeat;
+  background-size:260% 100%;background-position:160% 0;animation:lkSheen 9s ease-in-out 4s infinite}
+.lk-gold-go::before{animation:lkGoldIn 2.2s cubic-bezier(.45,.05,.35,1) both}
+.lk-gold-go::after{animation:lkSheen 1.4s ease-in-out 1.9s 1 both}
+@keyframes lkGoldIn{from{clip-path:circle(0px at 0 0)}to{clip-path:circle(var(--lkr,150%) at 0 0)}}
+@keyframes lkSheen{0%{background-position:160% 0}14%,100%{background-position:-60% 0}}
+/* the royal glow around the box */
+html .ap .lk-gold{box-shadow:0 0 0 1px rgba(176,127,34,.8),0 0 26px rgba(214,160,52,.55),0 18px 44px rgba(120,80,14,.32) !important;transition:box-shadow 1.2s ease}
+.lk-gold-go{animation:lkGlow 2.6s ease both}
+@keyframes lkGlow{0%{box-shadow:none}60%{box-shadow:0 0 0 1px rgba(176,127,34,.9),0 0 48px rgba(232,180,70,.85),0 18px 44px rgba(120,80,14,.35)}100%{box-shadow:0 0 0 1px rgba(176,127,34,.8),0 0 26px rgba(214,160,52,.55),0 18px 44px rgba(120,80,14,.32)}}
+/* insides read well on gold: deep brown-black text, see-through panels */
+.lk-gold :is(.fx-sub,.fx-mini,.rt-time,small,.sp-n small,.rt-date span,.td-count){color:#2A1C04 !important}
+.lk-gold :is(.fx-h2,h2,h3,b,.rt-in,.fx-check span,.sp-n b,label){color:#1A1103 !important}
+.lk-gold .rt-in::placeholder{color:#3A2908 !important}
+html .lk-gold :is(.rt-day,.sp-row,.trk-row,li.sp-row){background:rgba(255,240,200,.26) !important;box-shadow:none !important}
+html .lk-gold :is(.rt-row.now,.rt-row){background:transparent !important}
+html .lk-gold .td-pbar{background:rgba(70,45,5,.22) !important}
+html .lk-gold .td-pbar i,html .lk-gold .td-pbar i.ok{background:linear-gradient(90deg,#FFF0C2,#F4D98E) !important}
+html .lk-gold .lk-circ input:checked+span{background:#1F2E4A !important;border-color:#1F2E4A !important}
+html .lk-gold .lk-circ input:not(:checked)+span{border-color:#3A2908 !important}
+html .lk-gold .rt-list .rt-row+.rt-row{border-top-color:rgba(70,45,5,.2) !important}
+html.gl-bank .ap .lk-gold :is(.rt-day,.sp-row){background:rgba(255,240,200,.26) !important}
+html.gl-bank .ap .lk-gold .rt-row :is(.rt-time,.rt-in){opacity:1 !important;color:#1A1103 !important}
+html.gl-bank .ap .lk-gold .rt-row .rt-in::placeholder{color:#2A1C04 !important;opacity:1}
+html.gl-bank .ap .lk-gold .rt-row.on :is(.rt-in,.rt-txt){color:#2A1C04 !important;text-decoration-color:rgba(42,28,4,.55) !important}
+html .lk-gold :is(.fx-ghost,.fx-round){background:rgba(255,240,200,.3) !important;border-color:rgba(70,45,5,.4) !important;color:#1A1103 !important}
+html .lk-gold .fx-link{color:#1A1103 !important}
+/* the Sealed banner (Daily list) */
+.lk-seal{--lkr:720px;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:14px;margin:12px 0 4px;padding:12px 16px;border-radius:16px;
+  background:linear-gradient(135deg,#1F2E4A,#131D31);color:#F5F1E8;box-shadow:0 8px 22px rgba(19,29,49,.22)}
+.lk-seal::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,#F6DC95 0%,#D9AA48 40%,#B8862B 75%,#9A6E1C 100%);box-shadow:inset 0 1px 0 rgba(255,240,200,.75),inset 0 0 0 1px rgba(122,85,18,.5)}
+.lk-wax{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#2B3F66,#131D31);
+  box-shadow:0 0 0 2px #C8AD7F,0 0 0 6px rgba(200,173,127,.2)}
+.lk-wax svg{width:38px;fill:#E8C46E}
+.lk-st{color:#1A1103}
+.lk-st b{display:block;font-size:17px;font-weight:600;letter-spacing:.02em;color:inherit !important}
+.lk-st small{font-size:12.5px;color:inherit !important;opacity:.9}
+.lk-gold-go .lk-seal::before{animation:lkGoldIn 1.3s cubic-bezier(.45,.05,.35,1) .3s both}
+.lk-gold-go .lk-seal .lk-st{animation:lkInk 1.3s .3s both}
+@keyframes lkInk{0%,35%{color:#F5F1E8}100%{color:#1A1103}}
+.lk-gold-go .lk-wax{animation:lkStamp .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes lkStamp{from{transform:scale(1.8) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.lk-gold::before,.lk-gold::after,.lk-gold-go,.lk-seal::before,.lk-wax,.lk-st{animation:none !important}}
