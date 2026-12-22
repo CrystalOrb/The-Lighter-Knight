@@ -66,6 +66,9 @@
   // one-time: Mon Lift A, Tue Run, Wed Rest, Thu Lift B, Fri Run, Sat Lift A, Sun Lift B
   if (!S.split2) { S.schedule = SPLIT(); S.letters = LETTERS(); S.split2 = 1; save(); }
   if (!S.letters) S.letters = LETTERS();
+  // one-time (Dec 22 2026): a day keeps its saved A/B letter only if sets were actually finished; otherwise it follows the new split
+  // (Monday Dec 21 had kept 'B' from the old rotation because a weight had been typed on the workout screen)
+  if (!S.split3) { Object.values(S.sessions || {}).forEach((ss) => { if (ss && ss.w && !Object.values(ss.sets || {}).some((row) => (row || []).some((x) => x && x.d))) delete ss.w; }); S.split3 = 1; save(); }
   // the workout as it is done: only rows with a name filled in
   const wo = (L) => ({name: S.workouts[L].name, ex: S.workouts[L].ex.filter((e) => e.name.trim())});
 
