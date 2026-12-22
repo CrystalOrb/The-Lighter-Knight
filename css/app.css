@@ -2701,3 +2701,28 @@ html.gl-bank #mn-sum :is(.mn-tot,.mn-sumrow b,.mn-sumrow strong){font-weight:300
 .tr-st2{font-size:9px;font-weight:700;letter-spacing:.3em;fill:rgba(227,203,154,.55);font-family:var(--font-anthropic-sans)}
 .tr-stamp.in{fill:rgba(110,78,28,.32);stroke:rgba(255,240,205,.5)}
 .tr-st2.in{fill:rgba(110,78,28,.55)}
+
+/* ---- phone pass (Dec 22 2026): app version ---- */
+@media (max-width:760px){
+  html.gl-bank .td-hello{font-size:30px !important;letter-spacing:-.03em !important;line-height:1.1}
+  /* Body sub-tabs: one row that scrolls sideways (was two rows with "Progress & weight" on two lines) */
+  .ap .wk-nav{display:flex !important;justify-content:flex-start !important;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .ap .wk-nav::-webkit-scrollbar{display:none}
+  .ap .wk-nav .hd-tab{flex:none !important;white-space:nowrap;padding-left:18px !important;padding-right:18px !important}
+  /* Today's Daily list (34 rows): scrolls inside its box, starting at the current half hour */
+  #rt-today .rt-list{position:relative;max-height:340px;overflow-y:auto;overscroll-behavior:contain;
+    -webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}
+  /* Trust: tighter numbers */
+  .tr-pct{font-size:80px}
+  .tr-stats{gap:8px}
+  .tr-stats strong{font-size:24px}
+  .tr-stats small{font-size:10px;letter-spacing:.08em}
+  /* journal moods: all five on one row */
+  .gl-moods{flex-wrap:nowrap !important}
+  .gl-mood{min-width:0 !important;flex:1 1 0 !important;padding-left:2px !important;padding-right:2px !important}
+}
+/* touch screens: buttons at least 44px tall, small text links get a bigger tap area */
+@media (hover:none) and (max-width:760px){
+  .ap :is(.fx-ghost,.fx-pill,.hd-btn,.fx-btn,.hd-chip,.fx-chip,.mp-x,select.fx-in,input.fx-in,input.hd-in,select.hd-in){min-height:44px}
+  .ap .fx-link{display:inline-block;padding:12px 4px;margin:-12px -4px}
+}

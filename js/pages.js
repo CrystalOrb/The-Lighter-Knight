@@ -46,6 +46,8 @@
     const t = $('ap-title'); if (t) t.textContent = TITLE[name] || 'Today';
     document.title = (TITLE[name] || 'Today') + ' · ' + BASE;
     slide(current !== null);
+    // phones: the Body sub-tab bar scrolls sideways, so keep the current sub-tab in view
+    document.querySelectorAll('.hd-nav').forEach((n) => { const c = n.querySelector('.hd-tab[aria-current="page"]'); if (c && n.scrollWidth > n.clientWidth + 2) n.scrollLeft = Math.max(0, c.offsetLeft - (n.clientWidth - c.offsetWidth) / 2); });
     // tiny phones: the menu bar can scroll sideways, so keep the current tab in view
     const cur = document.querySelector('.ap-link[aria-current="page"]'), bar = $('ap-side');
     if (cur && bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = Math.max(0, cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2);

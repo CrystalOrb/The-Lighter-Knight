@@ -41,6 +41,7 @@
   function renderBox(B = BOX.habits) {
     const box = $(B.id); if (!box) return;
     const day = B.get(), P = B.pfx, onToday = B === BOX.today;
+    const ol0 = box.querySelector('.rt-list'), st0 = ol0 ? ol0.scrollTop : null; // phones: the list scrolls inside its box; keep its place on redraw
     LK.keep(box, () => {
       const t = today(), f = filled(), n = f.filter((s) => isDone(day, s)).length, now = day === t ? nowSlot() : null;
       box.innerHTML = `<div class="rt-head"><div><h2 class="fx-h2" id="${P}-h">Daily list</h2><p class="fx-sub">${f.length ? `${n} of ${f.length} done` : 'Write what you do at each time. The list repeats every day.'}</p></div>
@@ -58,6 +59,11 @@
             ${onToday ? '' : circ}</li>`;
         }).join('')}</ol>`;
     });
+    const ol = box.querySelector('.rt-list');
+    if (ol && ol.scrollHeight > ol.clientHeight + 4) {
+      if (st0 != null && st0 > 0) ol.scrollTop = st0;
+      else { const r = ol.querySelector('.rt-row.now'); if (r) ol.scrollTop = Math.max(0, r.offsetTop - 8); }
+    }
   }
 
   // ---- counters beside it: water, steps, miles ran ----
