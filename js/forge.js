@@ -322,7 +322,7 @@
     let body = '';
     if (k === 'lift') {
       const L = liftLetter(day), nx = nextOf('lift');
-      body = `<p class="fx-sub">Each lift day has its own workout (set in the weekly split below).${nx ? ` Next lift: ${DOW_LONG[parse(nx).getDay()]}, ${esc(S.workouts[liftLetter(nx)].name)}.` : ''}</p>
+      body = `<p class="fx-sub">Each lift day has its own workout.${nx ? ` Next lift: ${DOW_LONG[parse(nx).getDay()]}, ${esc(S.workouts[liftLetter(nx)].name)}.` : ''}</p>
         <div class="fx-h"><span class="fx-sub">Type a name in each blank. Empty rows are skipped.</span></div>
         <div class="fx-wks fx-one">${wk(L)}</div>`;
     } else if (k === 'run') {
@@ -342,8 +342,7 @@
     }
     el.innerHTML = `<div class="fx-h fx-planhead"><h2 class="fx-h2">Your plan &amp; workouts</h2><span class="dp-chip dp-${k}">${isT ? 'Today · ' : ''}${esc(dn)} · ${k === 'lift' ? esc(S.workouts[liftLetter(day)].name) : k === 'run' ? 'Run day' : 'Rest day'}</span></div>
       ${body}
-      <div class="dp-split"><h3 class="dp-h3">Weekly split <span class="fx-sub">${c.lift} lift · ${c.run} run · ${c.rest} rest</span></h3>
-      <div class="fx-sched">${order.map((i) => `<label class="fx-field${parse(day).getDay() === i ? ' dp-on' : ''}"><span>${DOW[i]}</span><select class="fx-in" data-sched="${i}">${[['liftA', 'Lift A'], ['liftB', 'Lift B'], ['run', KIND.run], ['rest', KIND.rest]].map(([v, t]) => `<option value="${v}" ${(S.schedule[i] === 'lift' ? 'lift' + ((S.letters && S.letters[i]) || 'A') : S.schedule[i]) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`).join('')}</div></div>`;
+`;
   }
 
   function renderRuns() {
