@@ -736,3 +736,17 @@ html:has(.mv-drag),html:has(.mv-drag) *{cursor:grabbing !important;user-select:n
 .td-mvl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600;font-size:14px;margin-bottom:6px;color:#F3E9D8}
 .td-mvl small{font-weight:400;color:var(--mutb,#E2D7C4);font-size:13px}
 .td-mvc .td-pbar{margin-top:8px}
+/* Fitness: This week as one row of 7 day tiles (Dec 22 2026) */
+.wc-strip{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.wc-tile{display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(0,0,0,.12);border-radius:14px;padding:6px 4px 8px}
+.wc-tile.on{background:rgba(70,89,47,.55)}
+.wc-tile.today{box-shadow:inset 0 0 0 2px rgba(243,233,216,.55)}
+.wc-tbtn{appearance:none;border:0;width:100%;border-radius:11px;background:transparent;color:#F3E9D8;font:inherit;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;line-height:1.1}
+.wc-tbtn b{font-size:14px}
+.wc-tbtn small{font-size:12.5px;color:#E2D7C4}
+.wc-tbtn .wc-k{margin-top:4px;font-size:11px;padding:3px 8px;white-space:nowrap}
+.wc-tbtn:hover{background:rgba(255,255,255,.06)}
+.wc-tile.sel .wc-tbtn{background:#E2DACA;color:#1F1A14}
+.wc-tile.sel .wc-tbtn small{color:#1F1A14}
+.wc-tbtn:focus-visible{outline:3px solid #F3E9D8;outline-offset:2px}
+@media (max-width:560px){.wc-strip{gap:4px}.wc-tile{padding:4px 2px 6px}.wc-tbtn .wc-k{font-size:9.5px;padding:2px 5px;letter-spacing:.02em}}

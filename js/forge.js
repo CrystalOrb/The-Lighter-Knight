@@ -223,11 +223,12 @@
     el.innerHTML = `<div class="fx-h"><h2 class="fx-h2" id="fx-wk-h">This week</h2>
         <span class="wc-nav"><span class="fx-sub">${n} of 7 done</span><button type="button" class="fx-round sm" data-act="wk-prev" aria-label="Previous week">‹</button>
         <span class="wc-range">${shortDate(wk[0])} – ${shortDate(wk[6])}</span><button type="button" class="fx-round sm" data-act="wk-next" aria-label="Next week">›</button></span></div>
-      <ul class="wc-list" aria-labelledby="fx-wk-h">${wk.map((d) => {
+      <ul class="wc-strip" aria-labelledby="fx-wk-h">${wk.map((d) => {
+        // one small tile per day (Dec 22 2026: the 7 tall rows were too much); tap a tile to open that day, tick the circle when done
         const k = kindOf(d), ok = dayDone(d), name = `${DOW_LONG[parse(d).getDay()]} ${shortDate(d)}`;
-        return `<li class="wc-row${ok ? ' on' : ''}${d === t ? ' today' : ''}${d === day ? ' sel' : ''}">
-          <button type="button" class="wc-day" data-act="pick-day" data-d="${d}" aria-pressed="${d === day}"><b>${DOW[parse(d).getDay()]}</b><small>${parse(d).getDate()}</small></button>
-          <span class="wc-what"><span class="wc-k k-${k}">${KIND[k]}</span><span class="wc-t">${esc(planLine(d))}</span>${d === t ? '<em>Today</em>' : ''}</span>
+        const short = k === 'lift' ? `Lift ${liftLetter(d)}` : KIND[k];
+        return `<li class="wc-tile${ok ? ' on' : ''}${d === t ? ' today' : ''}${d === day ? ' sel' : ''}">
+          <button type="button" class="wc-tbtn" data-act="pick-day" data-d="${d}" aria-pressed="${d === day}" aria-label="${esc(name)}${d === t ? ', today' : ''}: ${esc(planLine(d))}"><b>${DOW[parse(d).getDay()]}</b><small>${parse(d).getDate()}</small><span class="wc-k k-${k}">${esc(short)}</span></button>
           <label class="lk-circ"><input type="checkbox" data-wkcheck="${d}" ${ok ? 'checked' : ''}><span aria-hidden="true"></span><span class="hd-sr">${esc(name)}, ${KIND[k]} done</span></label></li>`;
       }).join('')}</ul>`;
   }
