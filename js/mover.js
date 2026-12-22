@@ -553,6 +553,17 @@
       Object.keys(LAY.S.where).forEach((id) => { if (/^(fx|fg)-/.test(id) || LAY.S.where[id] === 'forge') delete LAY.S.where[id]; });
       LAY.S.fit1 = 1; LAY.save();
     }
+    // one time (Dec 22 2026, asked): bring the Water box (the glass) back to Today, in its standard spot,
+    // if it had been removed or moved to another tab
+    if (!LAY.S.water1) {
+      const id = 'td-water';
+      if (LAY.S.gone.today) { LAY.S.gone.today = LAY.S.gone.today.filter((x) => x !== id); if (!LAY.S.gone.today.length) delete LAY.S.gone.today; }
+      delete LAY.S.where[id];
+      const g = LAY.S.grid.today;
+      if (g) Object.keys(g).forEach((n) => { const L = g[n]; if (L && Array.isArray(L.order)) { L.order = L.order.filter((x) => x !== id); if (L.box) delete L.box[id]; } });
+      if (g && g.h) delete g.h[id];
+      LAY.S.water1 = 1; LAY.save();
+    }
     Object.keys(PAGES).forEach(setupPage);
     placeAll();
     // pop-ups that belong to a page (Food's "Add food", Fitness's workout screen) live at the top level, so they open
