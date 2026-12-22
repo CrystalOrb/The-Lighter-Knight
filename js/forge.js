@@ -191,13 +191,14 @@
   function renderRings() {
     const el = $('fx-rings'); if (!el) return;
     const wd = weekDates(day);
-    const c = {lift: [0, 0], run: [0, 0]}; let st = 0;
-    wd.forEach((d) => { const k = kindOf(d), lk = loggedKinds(d); if (c[k]) c[k][1]++; if (lk.lift) c.lift[0]++; if (lk.run) c.run[0]++; if (stretchDone(d)) st++; });
+    // third ring = rest days (Dec 22 2026: was Stretch x/7, which stayed at 0 once the stretch box was put away)
+    const c = {lift: [0, 0], run: [0, 0], rest: [0, 0]};
+    wd.forEach((d) => { const k = kindOf(d), lk = loggedKinds(d); if (c[k]) c[k][1]++; if (lk.lift) c.lift[0]++; if (lk.run) c.run[0]++; if (k === 'rest' && restDone(d)) c.rest[0]++; });
     const fr = (a) => (a[1] ? a[0] / a[1] : 0);
     el.innerHTML = `<svg class="fx-ringsvg" width="116" height="116" viewBox="0 0 116 116" aria-hidden="true">
-        ${ring(116, 50, 11, fr(c.lift), COL.gold, COL.track)}${ring(116, 36, 11, fr(c.run), COL.ember, COL.track)}${ring(116, 22, 11, st / 7, COL.sage, COL.track)}</svg>
+        ${ring(116, 50, 11, fr(c.lift), COL.gold, COL.track)}${ring(116, 36, 11, fr(c.run), COL.ember, COL.track)}${ring(116, 22, 11, fr(c.rest), COL.sage, COL.track)}</svg>
       <div><h2 class="fx-mini">This week</h2>
-      <ul class="fx-leg"><li class="l1">Lift <b>${c.lift[0]}/${c.lift[1]}</b></li><li class="l2">Run <b>${c.run[0]}/${c.run[1]}</b></li><li class="l3">Stretch <b>${st}/7</b></li></ul></div>`;
+      <ul class="fx-leg"><li class="l1">Lift <b>${c.lift[0]}/${c.lift[1]}</b></li><li class="l2">Run <b>${c.run[0]}/${c.run[1]}</b></li><li class="l3">Rest <b>${c.rest[0]}/${c.rest[1]}</b></li></ul></div>`;
   }
 
   function renderStats() {
