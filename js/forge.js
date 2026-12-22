@@ -84,8 +84,12 @@
   // ---- helpers ----
   const planKind = (d) => S.schedule[parse(d).getDay()];
   const sess = (d) => S.sessions[d] || null;
-  const kindOf = (d) => (sess(d) && sess(d).kind) || planKind(d);
-  const ensure = (d) => { const s = S.sessions[d] || (S.sessions[d] = {kind: planKind(d)}); s.sets = s.sets || {}; s.stretch = s.stretch || {}; s.run = s.run || {}; return s; };
+  // a day's type: the weekly split, unless the type was switched by hand for that day (kindSet), or it is a past day
+  // where something was actually done (Dec 22 2026: opening a day used to lock in the old split's type, e.g. Thursday stayed Run)
+  const active = (s) => !!s && (Object.values(s.sets || {}).some((row) => (row || []).some((x) => x && x.d)) || Object.values(s.stretch || {}).some(Boolean)
+    || (s.run && (s.run.min || s.run.mi || (s.run.rounds && s.run.rounds.some(Boolean)))) || s.logged);
+  const kindOf = (d) => { const s = sess(d); if (s && s.kind && (s.kindSet || (d < todayISO() && active(s)))) return s.kind; return planKind(d); };
+  const ensure = (d) => { const s = S.sessions[d] || (S.sessions[d] = {kind: kindOf(d)}); s.sets = s.sets || {}; s.stretch = s.stretch || {}; s.run = s.run || {}; return s; };
   const weekNo = (d) => Math.max(1, Math.floor((parse(d) - parse(START)) / 864e5 / 7) + 1);
   const runFor = (d) => { const w = weekNo(d); const [r, wk, n] = RUNPLAN[Math.min(w, RUNPLAN.length) - 1]; return {w, r, wk, n, total: Math.round((r + wk) * n)}; };
   const runText = ({r, wk, n}) => (wk ? `Run ${r} min, walk ${wk} min × ${n}` : `Run ${r} min without stopping`);
@@ -600,7 +604,7 @@
     else if (a === 'day-today') newDay(todayISO());
     else if (a === 'pick-day') newDay(b.dataset.d);
     else if (a === 'wk-prev' || a === 'wk-next') newDay(addDays(day, a === 'wk-prev' ? -7 : 7));
-    else if (a === 'kind') { const s = ensure(day); s.kind = b.dataset.k; save(); refresh(render); }
+    else if (a === 'kind') { const s = ensure(day); s.kind = b.dataset.k; s.kindSet = 1; save(); refresh(render); }
     else if (a === 'ab') { const s = ensure(day); s.w = b.dataset.w; save(); refresh(render); }
     else if (a === 'round') {
       const s = ensure(day); const R = runFor(day); s.run.rounds = s.run.rounds || [];
