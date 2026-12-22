@@ -1894,3 +1894,37 @@ html.gl-modern .fx-focus .fx-seg i.cur{background:var(--ac-dark) !important}
 html.gl-modern .fx-focus .fx-timer svg circle:first-child{stroke:#E5E7EB}
 html.gl-modern .fx-focus .fx-timer svg circle:last-child{stroke:var(--ac)}
 html.gl-modern .fx-focus :is(.fx-f-ex small,.fx-run-h small,small.fx-eyebrow){color:var(--ac-dark) !important}
+
+/* ---- modern theme: leftovers of the old bone/brown look (sweep, Dec 22 2026) ---- */
+/* no serif anywhere */
+html.gl-modern,html.gl-modern *{--font-anthropic-serif:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+/* chart-tab accents (Progress & weight, Food bars, Log a day groups) */
+html.gl-modern .t-weight{--acc:#2563EB;--acc2:#93C5FD}
+html.gl-modern .t-steps{--acc:#059669;--acc2:#6EE7B7}
+html.gl-modern .t-calories{--acc:#D97706;--acc2:#FCD34D}
+html.gl-modern .t-macros{--acc:#7C3AED;--acc2:#C4B5FD}
+html.gl-modern .t-training{--acc:#475569;--acc2:#94A3B8}
+html.gl-modern .cp-bar .f{background:#7C3AED}
+/* old panel and chart colours */
+html.gl-modern,html.gl-modern :is(.ap,.fx,.hd-wrap){--color-panel:#FFFFFF;--cds-text-secondary:#6B7280;--cds-chart-reference:#9CA3AF;--cds-chart-muted:#9CA3AF;
+  --cds-chart-grid:rgba(17,24,39,.07);--cds-chart-axis:rgba(17,24,39,.3)}
+html.gl-modern .hd-track svg circle{stroke:#FFFFFF}
+html.gl-modern svg .tick text{fill:#6B7280}
+/* goal cards */
+html.gl-modern .gl-goal{background:#F9FAFB !important;box-shadow:0 0 0 1px #E5E7EB;color:#111827}
+html.gl-modern .gl-goal :is(h3,b,strong,span,label){color:#111827}
+html.gl-modern .gl-goal .fx-checks li{border-bottom-color:#E5E7EB !important}
+/* rings and bars drawn by the scripts with the old colours */
+html.gl-modern svg [stroke="#4C4640"],html.gl-modern svg [stroke="#C6BCAB"]{stroke:#E5E7EB}
+html.gl-modern svg [stroke="#E9E2D3"]{stroke:var(--ac)}
+html.gl-modern svg [stroke="#A9C08A"],html.gl-modern svg [stroke="#5F7A48"]{stroke:#10B981}
+html.gl-modern svg [stroke="#FFC2A3"]{stroke:#F97316}
+html.gl-modern svg [stroke="#3A3226"]{stroke:var(--ac-dark)}
+html.gl-modern #mn-sum svg [stroke]{stroke:rgba(255,255,255,.95)}
+html.gl-modern #mn-sum svg circle:first-child{stroke:rgba(255,255,255,.25)}
+html.gl-modern .hl-bars [fill="#E9875A"]{fill:#2563EB}
+html.gl-modern .hl-bars [fill="#9C86AE"]{fill:#7C3AED}
+html.gl-modern .hl-bars [fill="#E9E2D3"]{fill:#F97316}
+html.gl-modern .hl-bars [fill="#C77B6B"]{fill:#E11D48}
+html.gl-modern .hl-bars [fill="#A9C08A"]{fill:#10B981}
+html.gl-modern .hl-bars line[stroke]{stroke:#9CA3AF}
