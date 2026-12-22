@@ -119,3 +119,12 @@
     }
   });
 })();
+
+// ---- the background scene follows the time of day (Dec 22 2026): html[data-tod] = morning, midday, afternoon, evening or night ----
+(function () {
+  const phase = (h) => (h >= 5 && h < 10 ? 'morning' : h >= 10 && h < 14 ? 'midday' : h >= 14 && h < 17 ? 'afternoon' : h >= 17 && h < 20 ? 'evening' : 'night');
+  const set = () => { const p = phase(new Date().getHours()); if (document.documentElement.dataset.tod !== p) document.documentElement.dataset.tod = p; };
+  set();
+  setInterval(set, 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) set(); });
+})();
