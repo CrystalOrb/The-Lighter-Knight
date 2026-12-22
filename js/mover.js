@@ -545,6 +545,14 @@
   }
 
   function start() {
+    // one time (Dec 22 2026): Fitness boxes were merged, so put the Fitness page back to its standard layout
+    // and bring home any Fitness box that had been moved to another tab or removed
+    norm();
+    if (!LAY.S.fit1) {
+      delete LAY.S.grid.forge; delete LAY.S.gone.forge;
+      Object.keys(LAY.S.where).forEach((id) => { if (/^(fx|fg)-/.test(id) || LAY.S.where[id] === 'forge') delete LAY.S.where[id]; });
+      LAY.S.fit1 = 1; LAY.save();
+    }
     Object.keys(PAGES).forEach(setupPage);
     placeAll();
     // pop-ups that belong to a page (Food's "Add food", Fitness's workout screen) live at the top level, so they open
