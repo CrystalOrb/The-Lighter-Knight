@@ -34,10 +34,10 @@
   const isTimed = (e) => /\d\s*s(ec)?\b/i.test(e.reps);
   const isBW = (e) => !!e.bw || isTimed(e); // timed holds and bodyweight moves have no weight box
   const target = (e) => parseInt(e.reps, 10) || 0;
-  const WORKOUTS = () => ({
-    A: {name: 'Workout A', ex: [ex('Goblet squat', 3, '10'), ex('Dumbbell bench press', 3, '10'), ex('Seated cable row', 3, '12'), ex('Romanian deadlift', 3, '10'), ex('Plank', 3, '30 s', true)]},
-    B: {name: 'Workout B', ex: [ex('Leg press', 3, '12'), ex('Overhead press', 3, '10'), ex('Lat pulldown', 3, '12'), ex('Walking lunges', 3, '10 each leg'), ex('Dead bug', 3, '10', true)]}
-  });
+  // Workout A and B start as blank rows to fill in on the page (Dec 22 2026: the starter exercises were cleared on request)
+  const blankEx = () => ({id: 'x-' + uid(), name: '', sets: 3, reps: '10', bw: false});
+  const blanks = (n) => Array.from({length: n}, blankEx);
+  const WORKOUTS = () => ({A: {name: 'Workout A', ex: blanks(5)}, B: {name: 'Workout B', ex: blanks(5)}});
   // run/walk build-up: [run minutes, walk minutes, rounds]
   const RUNPLAN = [[1, 2, 8], [1.5, 2, 7], [2, 2, 6], [3, 2, 5], [4, 1.5, 4], [5, 1.5, 4], [7, 1, 3], [9, 1, 3], [12, 1, 2], [15, 1, 2], [20, 0, 1], [25, 0, 1], [30, 0, 1]];
   const STRETCH = {
@@ -52,9 +52,16 @@
   let S;
   try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = fresh(); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  // one-time: clear the old starter exercises, leaving blank rows (past logs keep their own names)
+  if (!S.blankEx) {
+    ['A', 'B'].forEach((L) => { const n = Math.max(5, S.workouts[L].ex.length); S.workouts[L].ex.forEach((e) => { Object.values(S.sessions || {}).forEach((ss) => { if (ss.sets && ss.sets[e.id]) { ss.names = ss.names || {}; ss.names[e.id] = ss.names[e.id] || e.name; } }); }); S.workouts[L].ex = blanks(n); });
+    S.blankEx = 1; save();
+  }
+  // the workout as it is done: only rows with a name filled in
+  const wo = (L) => ({name: S.workouts[L].name, ex: S.workouts[L].ex.filter((e) => e.name.trim())});
 
   let day = todayISO();
-  let editPlan = false, planOpen = false, runsOpen = false;
+  let planOpen = false, runsOpen = false;
   const F = {open: false, i: 0, set: 0, restEnd: 0, restDur: 0, restOver: false, timer: 0, opener: null};
   const RT = {day: null, p: 0, end: 0, left: null, running: false};
   let MSG = {text: '', bad: false};
@@ -153,7 +160,7 @@
     const eyebrow = day === t ? "Today's workout" : day < t ? `Workout · ${shortDate(day)}` : `Coming up · ${shortDate(day)}`;
     let title, meta, main = '', ab = '';
     if (k === 'lift') {
-      const L = liftLetter(day), W = S.workouts[L];
+      const L = liftLetter(day), W = wo(L);
       const total = W.ex.reduce((a, e) => a + e.sets, 0), done = W.ex.reduce((a, e) => a + nDone(s, e), 0);
       title = W.name;
       meta = `${W.ex.length} exercises · ${total} sets · ~${Math.max(10, Math.round(total * 10 / 3 / 5) * 5)} min` + (done ? ` · ${done} of ${total} sets done` : '');
@@ -240,7 +247,7 @@
     if (k === 'rest') { el.hidden = true; el.innerHTML = ''; return; }
     el.hidden = false;
     if (k === 'lift') {
-      const L = liftLetter(day), W = S.workouts[L];
+      const L = liftLetter(day), W = wo(L);
       const total = W.ex.reduce((a, e) => a + e.sets, 0), done = W.ex.reduce((a, e) => a + nDone(s, e), 0);
       el.innerHTML = `<div class="fx-h"><h2 class="fx-h2">${esc(W.name)}</h2><span class="fx-sub">${done} of ${total} sets</span></div>
         ${W.ex.length ? '' : '<p class="fx-sub">No exercises yet. Add some under Your plan &amp; workouts.</p>'}
@@ -275,17 +282,18 @@
     const el = $('fg-plan'); if (!el) return;
     const order = [1, 2, 3, 4, 5, 6, 0];
     const c = {lift: 0, run: 0, rest: 0}; S.schedule.forEach((k) => c[k]++);
-    const wk = (L) => `<div class="fx-wk"><h3>${esc(S.workouts[L].name)}</h3>
-      <ul class="fx-wkl">${S.workouts[L].ex.map((e) => `<li><div>${esc(e.name)}<small>${e.sets} × ${esc(e.reps)}${isBW(e) ? ' · no weight' : ''}</small></div>${editPlan ? `<button type="button" class="fx-ghost" data-act="ex-rm" data-w="${L}" data-id="${e.id}" aria-label="Remove ${esc(e.name)}">Remove</button>` : ''}</li>`).join('') || '<li class="fx-sub">No exercises.</li>'}</ul>
-      ${editPlan ? `<form class="fx-addex" data-w="${L}"><label class="fx-field">Exercise<input class="fx-in" name="n" maxlength="40" required></label>
-        <label class="fx-field">Sets<input class="fx-in" name="s" type="number" inputmode="numeric" min="1" max="10" value="3"></label>
-        <label class="fx-field">Reps<input class="fx-in" name="r" maxlength="16" value="10"></label>
-        <label class="fx-check"><input type="checkbox" name="bw"><span>No weight (bodyweight or timed)</span></label>
-        <button class="fx-ghost" type="submit">Add to ${esc(S.workouts[L].name)}</button></form>` : ''}</div>`;
+    const wk = (L) => `<div class="fx-wk"><h3 id="fx-wk-${L}">${esc(S.workouts[L].name)}</h3>
+      <ol class="fx-exrows" aria-labelledby="fx-wk-${L}">${S.workouts[L].ex.map((e, i) => `<li class="fx-exrow">
+        <label class="fx-field fx-exn"><span class="hd-sr">${esc(S.workouts[L].name)} exercise ${i + 1}</span><input class="fx-in" data-exf="name" data-w="${L}" data-id="${e.id}" maxlength="40" placeholder="Exercise ${i + 1}" value="${esc(e.name)}"></label>
+        <label class="fx-field fx-exs"><span>Sets</span><input class="fx-in" data-exf="sets" data-w="${L}" data-id="${e.id}" type="number" inputmode="numeric" min="1" max="10" value="${e.sets}"></label>
+        <label class="fx-field fx-exr"><span>Reps</span><input class="fx-in" data-exf="reps" data-w="${L}" data-id="${e.id}" maxlength="16" value="${esc(e.reps)}"></label>
+        <label class="fx-check fx-exb"><input type="checkbox" data-exf="bw" data-w="${L}" data-id="${e.id}" ${e.bw ? 'checked' : ''}><span>No weight</span></label>
+        <button type="button" class="fx-ghost sm fx-exx" data-act="ex-rm" data-w="${L}" data-id="${e.id}" aria-label="Remove ${e.name ? esc(e.name) : 'row ' + (i + 1)} from ${esc(S.workouts[L].name)}">×</button></li>`).join('')}</ol>
+      <button type="button" class="fx-ghost sm" data-act="ex-add" data-w="${L}">+ Add a row</button></div>`;
     el.innerHTML = `<details${planOpen ? ' open' : ''}><summary><h2 class="fx-h2">Your plan &amp; workouts</h2><span class="fx-sub">${c.lift} lift · ${c.run} run · ${c.rest} rest each week</span></summary>
       <p class="fx-sub">Pick what each day is. Lift days take turns between Workout A and B.</p>
       <div class="fx-sched">${order.map((i) => `<label class="fx-field"><span>${DOW[i]}</span><select class="fx-in" data-sched="${i}">${['lift', 'run', 'rest'].map((k) => `<option value="${k}" ${S.schedule[i] === k ? 'selected' : ''}>${KIND[k]}</option>`).join('')}</select></label>`).join('')}</div>
-      <div class="fx-h"><span class="fx-sub">Exercises</span><button type="button" class="fx-ghost" data-act="edit-plan" aria-pressed="${editPlan}">${editPlan ? 'Done editing' : 'Edit workouts'}</button></div>
+      <div class="fx-h"><span class="fx-sub">Exercises · type a name in each blank. Empty rows are skipped.</span></div>
       <div class="fx-wks">${wk('A')}${wk('B')}</div></details>`;
   }
 
@@ -298,7 +306,7 @@
   }
 
   // ---- focus mode ----
-  const curWorkout = () => S.workouts[liftLetter(day)];
+  const curWorkout = () => wo(liftLetter(day));
   const firstOpenSet = (s, e) => { for (let i = 0; i < e.sets; i++) { const v = s.sets[e.id] && s.sets[e.id][i]; if (!v || !v.d) return i; } return e.sets - 1; };
   const exDone = (s, e) => nDone(s, e) >= e.sets;
   function draft(s, e, i) {
@@ -558,8 +566,8 @@
     else if (a === 'log') setLogged(true);
     else if (a === 'unlog') setLogged(false);
     else if (a === 'go-stretch') { const c = document.querySelector('#fx-stretch input'); if (c) { c.scrollIntoView({behavior: 'smooth', block: 'center'}); c.focus({preventScroll: true}); } }
-    else if (a === 'edit-plan') { editPlan = !editPlan; refresh(renderPlan); }
-    else if (a === 'ex-rm') { const W = S.workouts[b.dataset.w]; W.ex = W.ex.filter((x) => x.id !== b.dataset.id); save(); render(); const eb = document.querySelector('[data-act="edit-plan"]'); if (eb) eb.focus(); }
+    else if (a === 'ex-rm') { const W = S.workouts[b.dataset.w], at = W.ex.findIndex((x) => x.id === b.dataset.id); W.ex = W.ex.filter((x) => x.id !== b.dataset.id); save(); render(); const rows = document.querySelectorAll(`[data-exf="name"][data-w="${b.dataset.w}"]`); const f = rows[Math.min(at, rows.length - 1)] || document.querySelector(`[data-act="ex-add"][data-w="${b.dataset.w}"]`); if (f) f.focus(); }
+    else if (a === 'ex-add') { const W = S.workouts[b.dataset.w]; W.ex.push(blankEx()); save(); render(); const rows = document.querySelectorAll(`[data-exf="name"][data-w="${b.dataset.w}"]`); if (rows.length) rows[rows.length - 1].focus(); }
     // focus mode
     else if (a === 'f-open') openFocus(b.dataset.i != null ? +b.dataset.i : null, b);
     else if (a === 'f-close') closeFocus();
@@ -597,6 +605,18 @@
   function onChange(ev) {
     const t = ev.target;
     if (t.id === 'fg-date' && t.value) { day = t.value; MSG = {text: '', bad: false}; render(); }
+    else if (t.dataset.exf) {
+      const e = S.workouts[t.dataset.w].ex.find((x) => x.id === t.dataset.id); if (!e) return;
+      const f = t.dataset.exf;
+      if (f === 'name') e.name = t.value.trim().slice(0, 40);
+      else if (f === 'sets') e.sets = Math.max(1, Math.min(10, parseInt(t.value, 10) || 3));
+      else if (f === 'reps') e.reps = t.value.trim() || '10';
+      else if (f === 'bw') e.bw = t.checked;
+      save();
+      // redraw everything but the rows being typed in, so Tab keeps moving to the next blank
+      renderHead(); renderQuest(); renderRings(); renderStats(); renderWeek(); renderRecord(); renderList();
+      if (f === 'name') { const x = t.closest('.fx-exrow') && t.closest('.fx-exrow').querySelector('.fx-exx'); if (x) x.setAttribute('aria-label', `Remove ${e.name || 'this row'} from ${S.workouts[t.dataset.w].name}`); }
+    }
     else if (t.dataset.sched != null) { S.schedule[+t.dataset.sched] = t.value; save(); refresh(render); }
     else if (t.dataset.wkcheck) {
       const d = t.dataset.wkcheck, k = kindOf(d);
@@ -605,15 +625,6 @@
     }
     else if (t.dataset.stretch) { const s = ensure(day); s.stretch[t.dataset.stretch] = t.checked; save(); refresh(render); }
     else if (t.dataset.run) { const s = ensure(day); s.run[t.dataset.run] = num(t.value); save(); }
-  }
-  function onSubmit(ev) {
-    const f = ev.target.closest('.fx-addex'); if (!f) return;
-    ev.preventDefault();
-    const n = f.n.value.trim(); if (!n) return;
-    const W = S.workouts[f.dataset.w];
-    W.ex.push({id: 'x-' + uid(), name: n, sets: Math.max(1, Math.min(10, parseInt(f.s.value, 10) || 3)), reps: f.r.value.trim() || '10', bw: f.bw.checked});
-    save(); render();
-    const again = document.querySelector(`.fx-addex[data-w="${f.dataset.w}"] input[name="n"]`); if (again) again.focus();
   }
   function onKey(ev) {
     if (!F.open) return;
@@ -631,7 +642,6 @@
     page.addEventListener('click', onClick);
     page.addEventListener('input', onInput);
     page.addEventListener('change', onChange);
-    page.addEventListener('submit', onSubmit);
     page.addEventListener('keydown', onKey);
     page.addEventListener('toggle', (e) => { if (e.target.closest('#fg-plan')) planOpen = e.target.open; if (e.target.closest('#fg-runs')) runsOpen = e.target.open; }, true);
     document.documentElement.classList.toggle('lk-forge', location.hash === '#forge');
@@ -653,7 +663,7 @@
     today() {
       const d = todayISO(), k = kindOf(d), lk = loggedKinds(d), s = sess(d);
       let title = 'Rest day', meta = 'Mobility routine and an easy walk.';
-      if (k === 'lift') { const W = S.workouts[liftLetter(d)], total = W.ex.reduce((a, e) => a + e.sets, 0), done = W.ex.reduce((a, e) => a + nDone(s, e), 0); title = W.name; meta = `${W.ex.length} exercises · ${total} sets` + (done ? ` · ${done} done` : ''); }
+      if (k === 'lift') { const W = wo(liftLetter(d)), total = W.ex.reduce((a, e) => a + e.sets, 0), done = W.ex.reduce((a, e) => a + nDone(s, e), 0); title = W.name; meta = `${W.ex.length} exercises · ${total} sets` + (done ? ` · ${done} done` : ''); }
       else if (k === 'run') { const R = runFor(d); title = `Run & walk · week ${Math.min(R.w, RUNPLAN.length)}`; meta = `${runText(R)} · about ${R.total} min`; }
       return {kind: k, title, meta, logged: k === 'rest' ? stretchDone(d) : !!lk[k], streak: streak()};
     }
