@@ -12,13 +12,11 @@
 
   function workout() {
     const w = LK.forge ? LK.forge.today() : null;
-    const pct = window.hdSum ? window.hdSum('summit_pct') : null;
     if (!w) return '';
     return `<article class="fx-quest td-quest" id="td-workout" aria-labelledby="td-workout-h">
       <p class="fx-qk">Today’s workout${w.streak ? ` · <span>${w.streak}-day streak</span>` : ''}</p>
       <h2 class="fx-qt" id="td-workout-h">${esc(w.title)}</h2><p class="fx-qm">${esc(w.meta)}</p>
       ${w.logged ? `<p class="fx-logged">✓ ${w.kind === 'rest' ? 'Mobility done' : 'Logged'}</p>` : `<a class="fx-btn fx-big" href="#forge">${w.kind === 'rest' ? 'Start mobility' : w.kind === 'run' ? 'Start the run' : 'Start the workout'}</a>`}
-      ${pct != null ? `<a class="td-journey" href="#journey"><span>Overall progress</span><b>${pct}%</b><span class="td-pbar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></span></a>` : ''}
     </article>`;
   }
   function plan() {
