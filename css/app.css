@@ -2845,3 +2845,7 @@ html.gl-bank .td-sub{color:#EDE6D6 !important;font-weight:500}
 .dp-split .fx-field.dp-on span{color:#1F2E4A;font-weight:800}
 .dp-split .fx-field.dp-on select{box-shadow:0 0 0 2px #C8AD7F}
 @media (max-width:760px){.dp-tiles{grid-template-columns:1fr 1fr}.dp-tiles .dp-tile:last-child{grid-column:1/-1}}
+/* This week (Fitness) on gold: see-through tiles like the other gold boxes */
+html.gl-bank .ap .lk-gold .wc-tile,html.gl-bank .ap .lk-gold .wc-tbtn{background:rgba(255,240,200,.26) !important;border-color:rgba(120,80,14,.25) !important;box-shadow:none !important}
+html.gl-bank .ap .lk-gold .wc-tbtn[aria-pressed="true"]{background:rgba(255,246,222,.55) !important}
+html.gl-bank .ap .lk-gold .wc-tile :is(b,small,span:not(.hd-sr)){color:#1A1103 !important}

@@ -13,6 +13,7 @@
     ['sp-list', 'input[data-sp]'],                            // Supplements: Trackers
     ['td-plan', 'input[data-task]'],                          // Today: Today's plan to-dos
     ['pl-todo', ':scope > ul.fx-checks input[data-task]'],    // Tasks: the day's to-dos (not Anytime)
+    ['fx-week', 'input[data-wkcheck]'],                        // Fitness: This week (all 7 days ticked; asked Dec 22 2026)
     ['fx-stretch', 'input[data-stretch]']                     // Fitness: Cool-down stretch / Mobility
   ];
   const was = {};
