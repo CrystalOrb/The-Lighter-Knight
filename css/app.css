@@ -2803,3 +2803,21 @@ html.gl-bank .ap-brand span{background:linear-gradient(90deg,#F6DFA6,#E3CB9A);-w
 @media (max-width:760px){.ap-brand{padding:0 10px 0 8px;margin-right:4px}.ap-brand span{display:none}.ap-brand svg{width:24px}}
 @media (max-width:1000px){.ap-brand span{display:none}.ap-brand{padding:0 12px 0 8px}}
 @media (min-width:761px) and (max-width:820px){.ap-link{padding:0 9px}.ap-brand{padding:0 8px 0 6px;margin-right:2px}}
+
+/* ---- Today's date box, "Private bank" version (Dec 22 2026): navy jewel scene that follows the time of day ---- */
+html.gl-bank .td-hero{background:#15213A !important;border-radius:26px;box-shadow:0 0 0 1px rgba(200,173,127,.45),0 18px 40px rgba(19,29,49,.28) !important}
+html.gl-bank .td-hero::before{background:linear-gradient(90deg,rgba(10,16,30,.78) 0%,rgba(10,16,30,.55) 36%,rgba(10,16,30,0) 66%) !important}
+html.gl-bank .td-hero .td-hero-t,html.gl-bank .td-hero[data-ph] .td-hero-t{color:#F5F1E8 !important}
+html.gl-bank .td-date{color:#E3CB9A !important;letter-spacing:.18em;font-size:11.5px}
+html.gl-bank .td-hello{color:#FFFDF7 !important;text-shadow:0 2px 14px rgba(0,0,0,.25)}
+html.gl-bank .td-hello::after{content:"";display:block;width:min(240px,60%);height:2px;margin-top:14px;border-radius:2px;background:linear-gradient(90deg,#E8C987,rgba(232,201,135,0))}
+html.gl-bank .td-sub{color:#EDE6D6 !important;font-weight:500}
+.tdb-star{animation:tdbTwinkle 5s ease-in-out infinite}
+@keyframes tdbTwinkle{0%,100%{opacity:inherit}50%{opacity:.25}}
+.tdb-glow{transform-box:fill-box;transform-origin:center;animation:tdbGlow 7s ease-in-out infinite alternate}
+@keyframes tdbGlow{from{transform:scale(.94);opacity:.85}to{transform:scale(1.06);opacity:1}}
+@media (prefers-reduced-motion:reduce){.tdb-star,.tdb-glow{animation:none}}
+@media (max-width:760px){html.gl-bank .td-hero::before{background:linear-gradient(90deg,rgba(10,16,30,.8) 0%,rgba(10,16,30,.66) 62%,rgba(10,16,30,.3) 100%) !important}}
+.tdb-ripple{transform-box:fill-box;transform-origin:center;animation:tdbRipple 4s ease-in-out infinite alternate}
+@keyframes tdbRipple{from{transform:scaleX(.8)}to{transform:scaleX(1.15)}}
+@media (prefers-reduced-motion:reduce){.tdb-ripple{animation:none}}

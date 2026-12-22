@@ -154,6 +154,123 @@
       <path fill="${c.near}" d="M0 272 Q220 240 460 266 T900 258 T1200 262 V300 H0Z"/>${nearTrees}
     </svg>`;
   }
+  // ---- "Private bank" version of the scene (Dec 22 2026): a navy jewel card with gold-edged hills, a small castle on the hill,
+  //      poplar trees, and a gold sun or moon that follows the time of day (dawn / day / dusk / night) ----
+  const BANK = {
+    dawn:  {sky: ['#1C2A47', '#5E4E73', '#E2A97A'], glow: '#F3C98E', far: '#3A3F63', mid: '#2A3354', near: '#1A2340', win: .75},
+    day:   {sky: ['#25466F', '#5B82AE', '#D4DEE6'], glow: '#FFF1C9', far: '#587393', mid: '#3B5576', near: '#243B5A', win: 0},
+    dusk:  {sky: ['#1A2543', '#5A3A5E', '#E49A63'], glow: '#F6B979', far: '#46385A', mid: '#2E2A48', near: '#1B1D35', win: .9},
+    night: {sky: ['#0A1120', '#15213A', '#26365A'], glow: '#E8D7A8', far: '#1D2943', mid: '#141E35', near: '#0D1527', win: 1}
+  };
+  const poplar = (x, y, h, c) => `<g fill="${c}"><rect x="${x - 1.5}" y="${y - h * .18}" width="3" height="${h * .2}"/><path d="M${x} ${y - h}C${x + h * .13} ${y - h * .72} ${x + h * .12} ${y - h * .3} ${x} ${y - h * .14}C${x - h * .12} ${y - h * .3} ${x - h * .13} ${y - h * .72} ${x} ${y - h}Z"/></g>`;
+  function castle(x, y, c, win, gold) {
+    // a small generic hilltop castle: keep, two towers with pointed roofs, a flag; windows glow gold after sunset
+    const w = (wx, wy) => `<rect x="${wx}" y="${wy}" width="5" height="8" rx="2.5" fill="#F6D98F" opacity="${win}"/>`;
+    const cren = (x0, y0, n) => Array.from({length: n}, (_, i) => `<rect x="${x0 + i * 10}" y="${y0 - 6}" width="6" height="6"/>`).join('');
+    return `<g fill="${c}">
+      <rect x="${x - 34}" y="${y - 44}" width="68" height="44"/>${cren(x - 34, y - 44, 7)}
+      <rect x="${x - 56}" y="${y - 62}" width="22" height="62"/><path d="M${x - 59} ${y - 62}L${x - 45} ${y - 92}L${x - 31} ${y - 62}Z"/>
+      <rect x="${x + 34}" y="${y - 70}" width="22" height="70"/><path d="M${x + 31} ${y - 70}L${x + 45} ${y - 104}L${x + 59} ${y - 70}Z"/>
+      <rect x="${x - 10}" y="${y - 66}" width="20" height="22"/><path d="M${x - 13} ${y - 66}L${x} ${y - 86}L${x + 13} ${y - 66}Z"/>
+      <path d="M${x - 8} ${y}V${y - 14}A8 8 0 0 1 ${x + 8} ${y - 14}V${y}Z" fill="#000" opacity=".25"/></g>
+      <line x1="${x + 45}" y1="${y - 104}" x2="${x + 45}" y2="${y - 120}" stroke="${c}" stroke-width="2"/><path d="M${x + 45} ${y - 120}l14 4l-14 4Z" fill="${gold}"/>
+      ${win ? w(x - 48, y - 50) + w(x + 42, y - 58) + w(x - 20, y - 32) + w(x + 14, y - 32) + w(x - 3, y - 58) : ''}`;
+  }
+  // skylines (city towers with lit windows)
+  function skyline(c, win) {
+    const T = [[560, 60, 70], [628, 44, 110], [676, 56, 84], [736, 38, 150], [778, 64, 96], [846, 48, 128], [898, 70, 74], [972, 42, 168], [1018, 56, 102], [1078, 46, 136], [1128, 62, 88]];
+    let g = '', w = '';
+    T.forEach(([x, wd, h], i) => {
+      const top = 246 - h;
+      g += `<rect x="${x}" y="${top}" width="${wd}" height="${h}"/>`;
+      if (i === 3) g += `<path d="M${x + wd / 2 - 2} ${top - 34}h4v34h-4Z"/><path d="M${x} ${top}L${x + wd / 2} ${top - 18}L${x + wd} ${top}Z"/>`;
+      if (i === 7) g += `<path d="M${x + 6} ${top}h${wd - 12}v-12h-${wd - 12}Z"/><path d="M${x + wd / 2 - 1.5} ${top - 40}h3v28h-3Z"/>`;
+      if (win) for (let yy = top + 12; yy < 236; yy += 16) for (let xx = x + 7; xx < x + wd - 8; xx += 12) if ((xx * 7 + yy * 3 + i) % 5 < 2) w += `<rect x="${xx}" y="${yy}" width="5" height="7" fill="#F6D98F" opacity="${win * .85}"/>`;
+    });
+    return `<g fill="${c}">${g}</g>${w}`;
+  }
+  // a classic sailing yacht
+  const yacht = (x, y, c, gold) => `<g fill="${c}"><path d="M${x - 70} ${y - 6}H${x + 78}L${x + 60} ${y + 10}H${x - 56}Z"/><path d="M${x - 4} ${y - 10}V${y - 130}L${x + 56} ${y - 12}Z"/><path d="M${x - 10} ${y - 12}V${y - 104}L${x - 58} ${y - 14}Z" opacity=".85"/></g>
+      <line x1="${x - 4}" y1="${y - 132}" x2="${x - 4}" y2="${y - 4}" stroke="${c}" stroke-width="3"/><path d="M${x - 4} ${y - 140}l16 4l-16 4Z" fill="${gold}"/>`;
+  // a manor house with columns at the end of a tree-lined lane
+  function manor(x, y, c, win, gold) {
+    const cols = Array.from({length: 6}, (_, i) => `<rect x="${x - 50 + i * 20}" y="${y - 44}" width="6" height="44"/>`).join('');
+    const ww = (wx, wy) => `<rect x="${wx}" y="${wy}" width="8" height="12" fill="#F6D98F" opacity="${win}"/>`;
+    return `<g fill="${c}"><rect x="${x - 150}" y="${y - 58}" width="300" height="58"/><path d="M${x - 160} ${y - 58}H${x + 160}L${x + 150} ${y - 66}H${x - 150}Z"/>
+      <path d="M${x - 64} ${y - 50}L${x} ${y - 92}L${x + 64} ${y - 50}Z"/><rect x="${x - 60}" y="${y - 50}" width="120" height="6"/>${cols}
+      <rect x="${x - 16}" y="${y - 112}" width="32" height="22"/><path d="M${x - 20} ${y - 112}Q${x} ${y - 140} ${x + 20} ${y - 112}Z"/></g>
+      <line x1="${x}" y1="${y - 136}" x2="${x}" y2="${y - 152}" stroke="${c}" stroke-width="2"/><path d="M${x} ${y - 152}l14 4l-14 4Z" fill="${gold}"/>
+      ${win ? [-136, -112, 88, 112, -136 + 24 * 1].map((dx) => ww(x + dx, y - 44)).join('') + ww(x - 100, y - 44) + ww(x + 130, y - 44) : ''}`;
+  }
+  // poplars lining a lane up to the manor
+  const lane = (c) => [[700, 262, 60], [748, 256, 52], [790, 250, 44], [1100, 262, 60], [1052, 256, 52], [1010, 250, 44], [200, 262, 44]].map(([x, y, h]) => poplar(x, y, h, c)).join('');
+  // calm water with the sun/moon's reflection in gold strokes, a shore line, a yacht
+  function lake(c, ph, sun, G) {
+    const ref = Array.from({length: 8}, (_, i) => { const w = 80 - i * 8; return `<rect class="tdb-ripple" style="animation-delay:${i * .6}s" x="${sun[0] - w / 2 + (i % 2 ? 8 : -6)}" y="${212 + i * 7}" width="${w}" height="2.2" rx="1.1" fill="${G}" opacity="${ph === 'day' ? .6 : .75}"/>`; }).join('');
+    const lines = [[120, 222, 180], [420, 236, 140], [560, 214, 110], [300, 250, 200], [880, 244, 150], [640, 258, 120]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="1.4" fill="#F6EEDC" opacity=".18"/>`).join('');
+    return `<path fill="${c.mid}" d="M0 200 Q200 188 420 198 T860 194 T1200 198 V206 H0Z"/><path fill="none" stroke="${G}" stroke-opacity=".45" stroke-width="1.6" d="M0 200 Q200 188 420 198 T860 194 T1200 198"/>
+      <rect y="205" width="1200" height="95" fill="${c.near}"/>${lines}${ref}<g transform="translate(820 230) scale(.62)">${yacht(0, 0, c.mid, G)}</g>`;
+  }
+  // a whole kingdom: palace with many spires on a hill, curtain wall with round towers and banners, village below, road to the gate
+  function kingdom(c, win, G) {
+    const lit = (x, y, w = 4, h = 7) => win ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w / 2}" fill="#F6D98F" opacity="${win}"/>` : '';
+    const flag = (x, y, big) => `<line x1="${x}" y1="${y}" x2="${x}" y2="${y - (big ? 22 : 14)}" stroke="${c.mid}" stroke-width="1.6"/><path d="M${x} ${y - (big ? 22 : 14)}l${big ? 16 : 10} ${big ? 4 : 3}l-${big ? 16 : 10} ${big ? 4 : 3}Z" fill="${G}"/>`;
+    // tower: body from y0 down to y1, cone roof, flag
+    const tower = (x, w, top, bot, roof) => `<rect x="${x - w / 2}" y="${top}" width="${w}" height="${bot - top}" rx="2"/>${roofS(x, w, top, roof)}`;
+    const crenels = (x0, x1, y) => { let r = ''; for (let x = x0; x < x1 - 4; x += 9) r += `<rect x="${x}" y="${y - 5}" width="5" height="6" rx="2"/>`; return r; };
+    // a soft rounded roof: bell-shaped curve with a little ball on top instead of a needle point
+    const roofS = (x, w, top, roof) => { const h = roof * .72, a = w / 2 + 3; return `<path d="M${x - a} ${top}C${x - a} ${top - h * .45} ${x - 2} ${top - h * .6} ${x} ${top - h}C${x + 2} ${top - h * .6} ${x + a} ${top - h * .45} ${x + a} ${top}Z"/><circle cx="${x}" cy="${top - h - 2}" r="2.4"/>`; };
+    // the palace
+    const P = [[860, 26, 62, 214, 46, 1], [812, 20, 92, 214, 34], [908, 20, 92, 214, 34], [778, 16, 122, 214, 26], [942, 16, 122, 214, 26], [836, 12, 104, 150, 20], [884, 12, 104, 150, 20]];
+    let palace = `<rect x="770" y="150" width="180" height="64"/>${crenels(770, 950, 150)}<rect x="820" y="124" width="80" height="30"/>${crenels(820, 900, 124)}`;
+    P.forEach(([x, w, t, b, r]) => { palace += tower(x, w, t, b, r); });
+    const flags = P.map(([x, w, t, b, r, big]) => flag(x, t - r * .72 - 4, big)).join('');
+    const pw = win ? [[856, 80], [856, 100], [808, 110], [904, 110], [774, 140], [938, 140], [790, 170], [810, 170], [850, 170], [866, 170], [906, 170], [926, 170], [830, 136], [886, 136]].map(([x, y]) => lit(x, y)).join('') : '';
+    // the wall around the hill
+    const WT = [[690, 186], [760, 176], [960, 176], [1030, 186], [1100, 198]];
+    let wall = `<path d="M670 230 L670 198 Q860 176 1120 206 L1120 236Z"/>`;
+    for (let x = 676; x < 1114; x += 10) { const y = 198 - Math.sin((x - 670) / 450 * Math.PI) * 14 + (x > 1000 ? (x - 1000) * .06 : 0); wall += `<rect x="${x}" y="${y - 5}" width="5" height="6" rx="2"/>`; }
+    WT.forEach(([x, t]) => { wall += `<rect x="${x - 9}" y="${t}" width="18" height="${236 - t}" rx="2"/>${roofS(x, 18, t, 22)}`; });
+    const wflags = WT.map(([x, t]) => flag(x, t - 20)).join('');
+    const gate = `<path d="M852 236V218A8 8 0 0 1 868 218V236Z" fill="#000" opacity=".3"/>${win ? `<path d="M852 236V218A8 8 0 0 1 868 218V236Z" fill="#F6D98F" opacity="${win * .45}"/>` : ''}`;
+    // village rooftops below the wall
+    const H = [[560, 250, 26], [594, 254, 22], [626, 248, 30], [664, 256, 24], [700, 252, 28], [1000, 254, 24], [1034, 250, 30], [1070, 256, 22], [1104, 250, 28], [1140, 254, 26], [1176, 250, 24]];
+    let vil = '', vw = '';
+    H.forEach(([x, y, w], i) => { vil += `<rect x="${x - w / 2}" y="${y - 14}" width="${w}" height="22" rx="2"/><path d="M${x - w / 2 - 4} ${y - 13}Q${x - w / 4} ${y - 14 - w * .42} ${x} ${y - 14 - w * .42}Q${x + w / 4} ${y - 14 - w * .42} ${x + w / 2 + 4} ${y - 13}Z"/>`; if (i % 2 === 0 || win > .8) vw += lit(x - 3, y - 8, 5, 6); });
+    const road = `<path d="M860 236 C850 252 880 262 840 276 S780 296 760 300" fill="none" stroke="${G}" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>`;
+    return `<path fill="${c.mid}" d="M600 300 L600 236 Q700 212 860 206 Q1020 210 1200 234 V300Z"/><path fill="none" stroke="${G}" stroke-opacity=".4" stroke-width="1.6" d="M600 236 Q700 212 860 206 Q1020 210 1200 234"/>
+      <g transform="translate(860 236) scale(.84) translate(-860 -222)"><g fill="${c.mid}">${palace}${wall}</g>${flags}${wflags}${pw}${gate}</g>${road}<g fill="${c.near}">${vil}</g>${vw}`;
+  }
+  const MARK = ['kingdom', 'castle', 'skyline', 'lake', 'peaks', 'manor'];
+  function sceneBank(ph, mk) {
+    const c = BANK[ph], G = '#E8C987';
+    const sun = {dawn: [1040, 150, 38], day: [1100, 66, 30], dusk: [700, 154, 40], night: [1060, 66, 26]}[ph];
+    const orb = ph === 'night'
+      ? `<mask id="tdb-moon"><rect width="1200" height="300" fill="#fff"/><circle cx="${sun[0] + 12}" cy="${sun[1] - 7}" r="${sun[2] - 3}" fill="#000"/></mask><circle cx="${sun[0]}" cy="${sun[1]}" r="${sun[2]}" fill="url(#tdb-au)" mask="url(#tdb-moon)"/>`
+      : `<circle cx="${sun[0]}" cy="${sun[1]}" r="${sun[2]}" fill="url(#tdb-au)"/>`;
+    const glow = `<circle class="tdb-glow" cx="${sun[0]}" cy="${sun[1]}" r="${sun[2] * (ph === 'day' ? 4 : ph === 'night' ? 4.5 : 7)}" fill="url(#tdb-glow)"/>`;
+    const starN = ph === 'night' ? 1 : ph === 'day' ? 0 : .45;
+    const stars = starN ? [[620, 40], [700, 88], [780, 34], [850, 120], [1040, 44], [1110, 96], [1160, 30], [560, 96], [990, 128], [470, 52], [1080, 150], [400, 30], [660, 140], [1180, 140]]
+      .map(([x, y], i) => `<circle class="tdb-star" style="animation-delay:${(i * 0.7) % 5}s" cx="${x}" cy="${y}" r="${i % 3 ? 1.3 : 2}" fill="#F6E6BC" opacity="${starN * (i % 2 ? .6 : .95)}"/>`).join('') : '';
+    const wisps = ph === 'night' ? '' : `<g class="td-clouds" fill="${ph === 'day' ? '#FFFFFF' : '#FFE3C4'}" opacity="${ph === 'day' ? .32 : .22}" filter="url(#tdb-soft)"><ellipse cx="660" cy="76" rx="120" ry="10"/><ellipse cx="700" cy="64" rx="60" ry="9"/><ellipse cx="900" cy="112" rx="90" ry="7"/><ellipse cx="470" cy="54" rx="70" ry="6"/></g>`;
+    const hill = (d, f) => `<path fill="${f}" d="${d}"/><path fill="none" stroke="${G}" stroke-opacity="${ph === 'day' ? .55 : .45}" stroke-width="1.6" d="${d.replace(/ V300 H0Z$/, '')}"/>`;
+    const trees = [[640, 252, 54], [662, 256, 42], [1120, 246, 60], [1142, 250, 46], [1160, 252, 52], [210, 262, 44]].map(([x, y, h]) => poplar(x, y, h, c.near)).join('');
+    return `<svg viewBox="0 0 1200 300" preserveAspectRatio="xMaxYMid slice" focusable="false">
+      <defs><linearGradient id="tdb-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.sky[0]}"/><stop offset=".38" stop-color="${c.sky[1]}"/><stop offset=".68" stop-color="${c.sky[2]}"/></linearGradient>
+        <filter id="tdb-haze" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="1.4"/></filter>
+        <filter id="tdb-soft" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="6"/></filter>
+        <linearGradient id="tdb-au" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0C4"/><stop offset=".5" stop-color="#E8C46E"/><stop offset="1" stop-color="#B8893A"/></linearGradient>
+        <radialGradient id="tdb-glow"><stop offset="0" stop-color="${c.glow}" stop-opacity=".55"/><stop offset="1" stop-color="${c.glow}" stop-opacity="0"/></radialGradient></defs>
+      <rect width="1200" height="300" fill="url(#tdb-sky)"/>${stars}${glow}${orb}${wisps}
+      <g filter="url(#tdb-haze)">${hill(mk === 'peaks' || mk === 'castle' ? 'M0 214 L140 168 L250 196 L380 150 L500 190 L620 160 L740 198 L860 148 L990 186 L1100 158 L1200 192 V300 H0Z' : 'M0 212 C70 186 150 168 240 184 S390 146 500 172 S650 150 750 182 S890 142 1000 170 S1130 152 1200 180 V300 H0Z', c.far)}</g>
+      ${mk === 'castle' ? castle(880, 214, c.mid, c.win, G) : ''}
+      ${mk === 'peaks' ? hill('M300 232 L470 128 L560 176 L700 84 L800 150 L900 104 L1040 172 L1140 120 L1200 150 V300 H300Z', c.mid)
+        + `<path fill="#F6EEDC" opacity="${ph === 'night' ? .25 : .5}" d="M700 84 L676 112 L690 108 L702 118 L716 106 L726 112Z M900 104 L882 124 L896 120 L906 128 L918 122Z M470 128 L452 148 L466 144 L476 152 L488 146Z"/>` : ''}
+      ${mk === 'skyline' ? skyline(c.mid, Math.max(c.win, .35)) : ''}
+            ${mk === 'lake' ? lake(c, ph, sun, G) : hill('M0 246 Q170 208 340 236 T680 230 T1000 222 T1200 230 V300 H0Z', c.mid) + (mk === 'manor' ? manor(900, 232, c.mid, c.win, G) + lane(c.near) : mk === 'kingdom' ? kingdom(c, c.win, G) : trees)
+        + hill('M0 278 Q240 250 480 272 T940 264 T1200 270 V300 H0Z', c.near)}
+    </svg>`;
+  }
   function subLine() {
     const P = LK.planner; if (!P) return '';
     const hol = P.holidays ? P.holidays(today()) : [];
@@ -165,8 +282,12 @@
     return bits.length ? bits.join(' · ') : 'Nothing planned yet. Enjoy the day.';
   }
   function hero() {
-    const ph = phaseOf(new Date().getHours()), art = $('td-art'), box = $('td-hero');
-    if (art && art.dataset.ph !== ph) { art.innerHTML = scene(ph); art.dataset.ph = ph; }
+    const want = (location.hash.match(/[?&]ph=(dawn|day|dusk|night)/) || [])[1]; // #today?ph=night shows another time of day (for checking)
+    const ph = want || phaseOf(new Date().getHours()), art = $('td-art'), box = $('td-hero');
+    const mkW = (location.hash.match(/[?&]mk=(\w+)/) || [])[1];
+    const mk = MARK.includes(mkW) ? mkW : 'kingdom'; // owner chose Kingdom (Dec 22 2026); #today?mk=… previews the others
+    const bank = document.documentElement.classList.contains('gl-bank'), key = ph + (bank ? '-bank-' + mk : '');
+    if (art && art.dataset.ph !== key) { art.innerHTML = bank ? sceneBank(ph, mk) : scene(ph); art.dataset.ph = key; }
     if (box) box.dataset.ph = ph;
     // the day and date are the big line; the greeting is the small line above it (asked for Dec 21 2026)
     $('td-hello').textContent = fmt(today(), {weekday: 'long', month: 'long', day: 'numeric'});
