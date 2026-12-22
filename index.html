@@ -581,6 +581,7 @@ html.fx-lock{overflow:hidden}
     <ul class="ap-nav">
       <li><a class="ap-link" href="#today" data-nav="day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Day</span></a></li>
       <li><a class="ap-link" href="#forge" data-nav="workout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Body</span></a></li>
+      <li><a class="ap-link" href="#trust" data-nav="trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 21h12"/><path d="M7.5 3c0 5 4 6.5 4 9s-4 4-4 9M16.5 3c0 5-4 6.5-4 9s4 4 4 9"/></svg><span>Trust</span></a></li>
       <li><a class="ap-link" href="#money" data-nav="money"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16" cy="14.5" r="1.3"/></svg><span>Money</span></a></li>
       <li><a class="ap-link" href="#goals" data-nav="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg><span>Goals &amp; Notes</span></a></li>
     </ul>
@@ -1091,6 +1092,10 @@ html.fx-lock{overflow:hidden}
 
 
   <!-- MONEY (js/money.js) -->
+  <section class="lk-sub fx tr-page" id="trust-page" hidden aria-label="Trust: weight lost">
+    <header class="fx-head"><div><p class="fx-eyebrow">Losing weight · 230 to 200 lb</p><h1 class="fx-title">Trust</h1></div></header>
+    <div class="tr-body"></div>
+  </section>
   <section class="lk-sub fx" id="money-page" hidden aria-label="Money">
     <header class="fx-head">
       <div><p class="fx-eyebrow">Spending &amp; bills</p><h1 class="fx-title">Money</h1></div>
@@ -1769,6 +1774,7 @@ dash.draw('recent-body', (el) => {
 <script src="js/work.js"></script>
 <script src="js/money.js"></script>
 <script src="js/goals.js"></script>
+<script src="js/trust.js"></script>
 <script src="js/today.js"></script>
 <script src="js/backup.js"></script>
 <script src="js/pages.js"></script>

@@ -4,6 +4,7 @@
  *   Day:               #today (or nothing) · #tasks · #planner (Calendar) · #work
  *   Body:  #forge (Fitness) · #meals (Food) · #supps (Supplements)
  *                      also #journey (progress & weight charts, or #workout), #camp (sleep), #health (Apple Health) — shown under Fitness
+ *   Trust:             #trust (weight lost, hourglass; Dec 22 2026)
  *   Money:             #money
  *   Goals & Notes:     #goals · #notes
  *   The Journey's chart tabs (#weight, #steps, #calories, #macros, #training) also open The Journey.
@@ -11,14 +12,14 @@
  */
 (function () {
   const PAGES = {today: 'today-page', tasks: 'tasks-page', planner: 'planner-page', work: 'work-page', supps: 'supps-page',
-    health: 'health-page', money: 'money-page', goals: 'goals-page', notes: 'notes-page', settings: 'settings-page', meals: 'meals-page', forge: 'forge-page', camp: 'camp-page'};
+    health: 'health-page', money: 'money-page', goals: 'goals-page', notes: 'notes-page', settings: 'settings-page', meals: 'meals-page', forge: 'forge-page', camp: 'camp-page', trust: 'trust-page'};
   const DAY = ['today', 'tasks', 'planner', 'work'];
   const WORKOUT = ['forge', 'meals', 'supps', 'journey', 'camp', 'health'];
   const GN = ['goals', 'notes'];
   const SUB = {health: 'forge'}; // pages without their own sub-tab light up Fitness (Progress & weight and Sleep & water got their own, Dec 21 2026)
   const JOURNEY = ['journey', 'workout', 'weight', 'steps', 'calories', 'macros', 'training', 'log', 'header', 'summit'];
   const TITLE = {today: 'Today', tasks: 'Tasks', planner: 'Calendar', work: 'Work', supps: 'Supplements', health: 'Apple Health', money: 'Money',
-    goals: 'Goals & journal', notes: 'Notes', settings: 'Backup & settings', journey: 'Progress', meals: 'Food', forge: 'Fitness', camp: 'Sleep'};
+    goals: 'Goals & journal', notes: 'Notes', settings: 'Backup & settings', journey: 'Progress', meals: 'Food', forge: 'Fitness', camp: 'Sleep', trust: 'Trust'};
   const BASE = document.title.replace(/^.*·\s*/, '') || 'Lighter';
   let current = null;
   const $ = (id) => document.getElementById(id);

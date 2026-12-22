@@ -132,6 +132,6 @@
 // ---- each menu section has its own accent colour in the modern theme (Dec 22 2026): html[data-acc] = day, body, money, gn or settings ----
 (function () {
   const GRP = { today: 'day', tasks: 'day', planner: 'day', work: 'day', forge: 'body', journey: 'body', meals: 'body', camp: 'body', supps: 'body', health: 'body',
-    money: 'money', goals: 'gn', notes: 'gn', settings: 'settings' };
+    trust: 'body', money: 'money', goals: 'gn', notes: 'gn', settings: 'settings' };
   window.addEventListener('lk:page', (e) => { document.documentElement.dataset.acc = GRP[e.detail] || 'day'; });
 })();

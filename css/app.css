@@ -2662,3 +2662,42 @@ html.gl-bank .hd-big small,html.gl-bank .hd-big span{letter-spacing:0 !important
 html.gl-bank .ap .hd-icon{background:#F1E8D6 !important;color:#1F2E4A !important;box-shadow:inset 0 0 0 1px rgba(200,173,127,.45)}
 html.gl-bank .ap .hd-icon svg{stroke:#1F2E4A;color:#1F2E4A}
 html.gl-bank #mn-sum :is(.mn-tot,.mn-sumrow b,.mn-sumrow strong){font-weight:300 !important;letter-spacing:-.03em}
+
+/* ---- Trust tab (#trust, Dec 22 2026): weight lost as an hourglass of champagne sand (trust.js) ---- */
+.tr-body{display:flex;flex-direction:column;gap:18px}
+.tr-hero{position:relative;display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:clamp(20px,4vw,56px);align-items:center;
+  padding:clamp(22px,3.5vw,44px);border-radius:26px;color:#F7F1E4;overflow:hidden;
+  background:radial-gradient(120% 90% at 20% 30%,#2A3D62 0%,#16223A 55%,#0E1628 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(200,173,127,.35),0 24px 50px -22px rgba(14,22,40,.6)}
+.tr-hero::before{content:"";position:absolute;left:2%;top:10%;width:42%;height:85%;background:radial-gradient(closest-side,rgba(227,199,143,.10),transparent);pointer-events:none}
+.tr-hero.glow::before{background:radial-gradient(closest-side,rgba(246,214,140,.26),transparent);transition:background 1.2s}
+.tr-glasswrap{display:grid;place-items:center}
+.tr-side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.tr-k{margin:0;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#E3CB9A}
+.tr-pct{margin:0;font-size:clamp(64px,9vw,112px);line-height:.95;font-weight:200 !important;letter-spacing:-.05em !important;font-variant-numeric:tabular-nums;color:#FBF6EA !important}
+.tr-pct small{font-size:.38em;font-weight:300;letter-spacing:0;margin-left:4px;color:#E3CB9A}
+.tr-stage{margin:0;font-size:17px;font-weight:500;color:#F1E6CF}
+.tr-bar{position:relative;height:12px;margin-top:14px;border-radius:999px;background:rgba(255,255,255,.12);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.tr-bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;background:linear-gradient(90deg,#A9823F,#E3C78F 70%,#F6E5BC);box-shadow:0 0 14px rgba(227,199,143,.45)}
+.tr-bar b{position:absolute;top:-3px;bottom:-3px;width:1px;background:rgba(255,255,255,.28)}
+.tr-scale{display:flex;justify-content:space-between;font-size:12px;color:#C9BFAE;font-variant-numeric:tabular-nums}
+.tr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px;padding-top:18px;border-top:1px solid rgba(227,203,154,.25)}
+.tr-stats small{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#E3CB9A}
+.tr-stats strong{display:block;margin-top:4px;font-size:30px;font-weight:300;letter-spacing:-.03em;color:#FBF6EA;font-variant-numeric:tabular-nums}
+.tr-stats em{font-style:normal;font-size:14px;font-weight:500;letter-spacing:0;color:#D9CDB6}
+.tr-note{margin:10px 0 0;font-size:14px;color:#E2D8C6}
+.tr-ms ol{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;position:relative}
+.tr-ms li{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border-radius:16px;background:#F7F3EB;color:#5A5347}
+.tr-ms li b{font-size:20px;font-weight:400;color:#16202D;letter-spacing:-.02em}
+.tr-ms li small{color:#6E665A}
+.tr-ms .tr-dot{width:12px;height:12px;border-radius:50%;border:1.5px solid #B9AF9C}
+.tr-ms li.on{background:#F1E8D6}
+.tr-ms li.on .tr-dot{background:#C8AD7F;border-color:#A9823F}
+@media (max-width:760px){.tr-hero{grid-template-columns:1fr;text-align:left}.tr-vis{max-width:300px}.tr-ms ol{grid-template-columns:1fr 1fr}}
+/* Trust: the gold bar */
+.tr-vis{width:100%;max-width:320px;height:auto;overflow:visible;filter:drop-shadow(0 18px 26px rgba(0,0,0,.4))}
+.tr-vis.tr-wide{max-width:380px}
+.tr-stamp{font-size:46px;font-weight:300;letter-spacing:-.02em;fill:none;stroke:rgba(227,203,154,.55);stroke-width:1;font-family:var(--font-anthropic-sans)}
+.tr-st2{font-size:9px;font-weight:700;letter-spacing:.3em;fill:rgba(227,203,154,.55);font-family:var(--font-anthropic-sans)}
+.tr-stamp.in{fill:rgba(110,78,28,.32);stroke:rgba(255,240,205,.5)}
+.tr-st2.in{fill:rgba(110,78,28,.55)}
