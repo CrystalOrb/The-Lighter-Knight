@@ -20,7 +20,7 @@
   const JOURNEY = ['journey', 'workout', 'weight', 'steps', 'calories', 'macros', 'training', 'log', 'header', 'summit'];
   const TITLE = {today: 'Today', tasks: 'Tasks', planner: 'Calendar', work: 'Work', supps: 'Supplements', money: 'Money',
     goals: 'Goals & journal', notes: 'Notes', settings: 'Backup & settings', journey: 'Progress', meals: 'Food', forge: 'Fitness', camp: 'Sleep', trust: 'Trust'};
-  const BASE = document.title.replace(/^.*·\s*/, '') || 'Lighter';
+  const BASE = document.title.replace(/^.*·\s*/, '') || 'The Daily Crown';
   let current = null;
   const $ = (id) => document.getElementById(id);
 

@@ -1,13 +1,13 @@
 {
-  "name": "Lighter",
-  "short_name": "Lighter",
-  "description": "A daily life dashboard: today, planner, workouts, health, habits, money, goals and notes.",
+  "name": "The Daily Crown",
+  "short_name": "Daily Crown",
+  "description": "A daily life dashboard: today, calendar, workouts, food, money, goals and notes.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#E2DACA",
-  "theme_color": "#5E5750",
+  "background_color": "#F5F1E8",
+  "theme_color": "#1F2E4A",
   "icons": [
     {
       "src": "icons/icon-192.png",
