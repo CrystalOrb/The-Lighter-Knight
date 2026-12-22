@@ -20,9 +20,9 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => LK.esc(s);
-  const fresh = () => ({today: {}, pages: {}, gone: {}, grid: {}});
+  const fresh = () => ({today: {}, pages: {}, gone: {}, grid: {}, where: {}});
   const LAY = LK.store('lk.layout.v1', fresh);
-  const norm = () => { ['today', 'pages', 'gone', 'grid'].forEach((k) => { LAY.S[k] = LAY.S[k] || {}; }); };
+  const norm = () => { ['today', 'pages', 'gone', 'grid', 'where'].forEach((k) => { LAY.S[k] = LAY.S[k] || {}; }); };
   norm();
 
   // ---- removed boxes ----
@@ -55,6 +55,42 @@
   const say = (text) => { if (!live) { live = document.createElement('p'); live.className = 'hd-sr'; live.setAttribute('aria-live', 'polite'); document.body.appendChild(live); } live.textContent = ''; setTimeout(() => { live.textContent = text; }, 30); };
 
   const boards = {};
+  let fwdT = 0;
+  // ---- boxes on other tabs (Dec 22 2026): drag a box onto a tab or sub-tab to move it to that page ----
+  // HOME[id] = the board (page) a box belongs to; NAMES[id] = its name; LAY.S.where[id] = the board it was moved to.
+  const HOME = {}, NAMES = {};
+  const nm = (id) => NAMES[id] || id;
+  const dest = (id) => { const k = LAY.S.where[id]; return k && boards[k] && k !== HOME[id] ? k : HOME[id]; };
+  const pageIdOf = (key) => (boards[key] && boards[key].o.page ? boards[key].o.page.id : '');
+  // put every box on the board it belongs on now; returns the boards that changed
+  function relocate() {
+    const changed = new Set();
+    document.querySelectorAll('.mv-box[data-mv]').forEach((w) => {
+      const id = w.dataset.mv; if (!HOME[id]) return;
+      if (!w.dataset.home) w.dataset.home = pageIdOf(HOME[id]);
+      const T = boards[dest(id)];
+      if (T && w.parentElement !== T.el) { const from = Object.values(boards).find((B) => B.el === w.parentElement); w._placed = false; w.style.top = ''; T.el.appendChild(w); changed.add(T); if (from) changed.add(from); }
+      styleAway(w);
+    });
+    return changed;
+  }
+  // a box away from home takes its page's look along (the Food page's inputs and buttons, Fitness colours…)
+  const LOOK = ['fx', 'mp-page', 't-calories', 't-macros'];
+  function styleAway(w) {
+    const home = $(w.dataset.home), away = !!home && !home.contains(w);
+    (w._look || []).forEach((c) => w.classList.remove(c)); w._look = [];
+    if (away) { w._look = LOOK.filter((c) => home.classList.contains(c) && !w.classList.contains(c)); w._look.forEach((c) => w.classList.add(c)); }
+    w.classList.toggle('mv-away', away);
+  }
+  function placeAll() { relocate().forEach((B) => B.refresh()); }
+  // is one of this page's boxes sitting on the page that's on screen?
+  function visiting(pageId) {
+    const key = Object.keys(boards).find((k) => pageIdOf(k) === pageId); if (!key) return false;
+    return Object.keys(HOME).some((id) => HOME[id] === key && dest(id) !== key && boards[dest(id)].o.page && !boards[dest(id)].o.page.hidden);
+  }
+  // refresh every board that holds boxes from this page
+  function refreshHome(key) { const pid = pageIdOf(key); placeAll(); Object.values(boards).forEach((B) => { if (B.key === key || B.el.querySelector(`:scope > [data-home="${pid}"]`)) B.refresh(); }); }
+  const boardHolding = (w) => Object.values(boards).find((B) => w && B.el === w.parentElement);
   let active = null;   // the board in move mode
   let drag = null;     // a box being dragged or stretched
 
@@ -64,6 +100,8 @@
   function Board(o) {
     const B = {o, key: o.key, el: o.el, moving: false};
     boards[o.key] = B;
+    Object.keys(o.names).forEach((id) => { if (!HOME[id]) HOME[id] = o.key; NAMES[id] = o.names[id]; });
+    const ids = () => Object.keys(HOME).filter((id) => dest(id) === o.key);
     o.el.classList.add('mv-board'); o.el.dataset.board = o.key;
     if (o.tools) o.tools.dataset.board = o.key;
     const G = () => (LAY.S.grid[o.key] = LAY.S.grid[o.key] || {});
@@ -71,7 +109,7 @@
     const wraps = () => [...o.el.children].filter((c) => c.classList.contains('mv-box'));
     const cardOf = (w) => [...w.children].find((c) => !c.classList.contains('mv-bar') && !c.classList.contains('mv-rs') && !c.classList.contains('mv-tag'));
     const shown = (w) => w && !w.classList.contains('mv-gone') && !w.classList.contains('mv-drag') && (w.classList.contains('mv-ph') || (cardOf(w) && !cardOf(w).hidden));
-    const movable = (id) => !!o.names[id];
+    const movable = (id) => !!NAMES[id];
 
     // the layout for the current number of columns: saved, or the page's own, with any new boxes added
     B.state = function (n = o.cols()) {
@@ -79,10 +117,10 @@
       let L = g[n];
       if (!L || !Array.isArray(L.order)) L = o.defaults(n);
       L = {order: L.order.slice(), box: Object.assign({}, L.box)};
-      const all = [...Object.keys(o.names), ...(o.fixed || [])];
+      const all = [...ids(), ...(o.fixed || [])];
       const def = o.defaults(n);
       L.order = L.order.filter((id, i) => all.includes(id) && L.order.indexOf(id) === i);
-      def.order.forEach((id) => { if (!L.order.includes(id)) { const di = def.order.indexOf(id), after = def.order.slice(0, di).reverse().find((p) => L.order.includes(p)); L.order.splice(after ? L.order.indexOf(after) + 1 : 0, 0, id); } });
+      def.order.forEach((id) => { if (all.includes(id) && !L.order.includes(id)) { const di = def.order.indexOf(id), after = def.order.slice(0, di).reverse().find((p) => L.order.includes(p)); L.order.splice(after ? L.order.indexOf(after) + 1 : 0, 0, id); } });
       all.forEach((id) => { if (!L.order.includes(id)) L.order.push(id); });
       L.order.forEach((id) => { const b = L.box[id] || def.box[id] || {x: 0, w: 1}; L.box[id] = {x: Math.max(0, Math.min(n - 1, b.x | 0)), w: Math.max(1, Math.min(n, b.w | 0 || 1))}; });
       return L;
@@ -153,7 +191,7 @@
         const id = w.dataset.mv, c = cardOf(w); if (!c || !movable(id)) return;
         // no bar above the box any more (asked for Dec 21 2026): the whole box is the handle. For the keyboard the box
         // itself takes focus: arrow keys move it, Delete removes it, F fits it back to its contents
-        const nm = o.names[id];
+        const nm = NAMES[id];
         w.tabIndex = 0; w.setAttribute('role', 'group');
         w.setAttribute('aria-label', `${nm}. Drag to move. Arrow keys move it, Delete removes it${H[id] ? ', F fits it to its contents' : ''}.`);
         if (!w.querySelector(':scope > .mv-rs')) w.insertAdjacentHTML('beforeend', `<button type="button" class="mv-rs" data-mvact="size" aria-label="Stretch ${esc(nm)}. Left and right arrows change the width, up and down the height. Double-click fits it back to its contents." title="Drag to stretch · double-click to fit">${GRIP}</button>`);
@@ -180,14 +218,18 @@
       const m = B.moving, b = t.querySelector('[data-mvact="toggle"]');
       b.setAttribute('aria-pressed', String(m)); b.innerHTML = m ? 'Done moving' : `${MOVE}<span class="mv-lbl">Move boxes</span>`; b.classList.toggle('mv-quiet', !m); b.title = m ? '' : 'Move boxes';
       t.querySelector('[data-mvact="reset"]').hidden = !m; t.querySelector('.td-mvhint').hidden = !m;
-      const gl = t.querySelector('.mv-gonelist'), g = goneOf(o.key).filter((id) => o.names[id]);
-      gl.innerHTML = m && g.length ? `<span class="mv-gone-t">Removed:</span>${g.map((id) => `<button type="button" class="mv-chip" data-mvact="back" data-id="${id}" aria-label="Bring back ${esc(o.names[id])}">＋ ${esc(o.names[id])}</button>`).join('')}` : '';
+      const gl = t.querySelector('.mv-gonelist'), g = goneOf(o.key).filter((id) => NAMES[id] && dest(id) === o.key);
+      gl.innerHTML = m && g.length ? `<span class="mv-gone-t">Removed:</span>${g.map((id) => `<button type="button" class="mv-chip" data-mvact="back" data-id="${id}" aria-label="Bring back ${esc(nm(id))}">＋ ${esc(nm(id))}</button>`).join('')}` : '';
       gl.hidden = !gl.innerHTML;
     };
     B.reset = function () {
       delete LAY.S.grid[o.key]; delete LAY.S.gone[o.key];
       if (o.key === 'today') LAY.S.today = {};
+      // boxes moved here from other tabs go home, and this page's boxes on other tabs come back
+      Object.keys(LAY.S.where).forEach((id) => { if (LAY.S.where[id] === o.key || HOME[id] === o.key) delete LAY.S.where[id]; });
       LAY.save();
+      relocate().forEach((X) => { if (X !== B) X.refresh(); });
+      if (o.page) o.page.querySelectorAll('.mv-box[data-mv]').forEach((w) => { w.removeAttribute('tabindex'); });
       wraps().forEach((w) => { const c = cardOf(w); if (c) { c.style.height = ''; c.classList.remove('mv-tall'); } });
       if (o.onReset) o.onReset(); else B.refresh();
       say('Boxes back in their first places.');
@@ -216,7 +258,7 @@
       else if (dir === 'right' && w._px + w._pw < B.n) { w._x = w._px + 1; w._w = w._pw; }
       else return;
       save(); B.layout();
-      say(`${o.names[w.dataset.mv]} moved: ${where(w)}.`);
+      say(`${nm(w.dataset.mv)} moved: ${where(w)}.`);
       w.focus();
     };
     // ---- removing and bringing back ----
@@ -224,7 +266,7 @@
       const id = w.dataset.mv; setGone(o.key, id, true); w.classList.add('mv-gone');
       const c = cardOf(w); if (c) c.inert = false;
       save(); B.layout(); B.tools();
-      say(`${o.names[id]} removed. Bring it back with the buttons at the top.`);
+      say(`${nm(id)} removed. Bring it back with the buttons at the top.`);
     };
     B.back = function (id) {
       setGone(o.key, id, false);
@@ -232,7 +274,7 @@
       w.classList.remove('mv-gone'); if (B.moving) decorate(); B.layout(); B.tools();
       w.scrollIntoView({block: 'center', behavior: 'smooth'});
       if (B.moving) w.focus();
-      say(`${o.names[id]} is back.`);
+      say(`${nm(id)} is back.`);
     };
     // ---- stretching ----
     B.size = function (w, dw, dh) {
@@ -241,15 +283,16 @@
       else { w._w = w._pw; w._x = w._px; }
       if (dh) { const h = Math.max(80, c.offsetHeight + dh); c.style.height = h + 'px'; c.classList.add('mv-tall'); setH(id, h); }
       save(); B.layout();
-      say(`${o.names[id]}: ${w._pw} column${w._pw > 1 ? 's' : ''} wide, ${Math.round(c.offsetHeight)} pixels tall.`);
+      say(`${nm(id)}: ${w._pw} column${w._pw > 1 ? 's' : ''} wide, ${Math.round(c.offsetHeight)} pixels tall.`);
     };
     B.fit = function (w) {
       const id = w.dataset.mv, c = cardOf(w); c.style.height = ''; c.classList.remove('mv-tall'); setH(id, null);
       B.layout();
       const f = w.querySelector('.mv-rs'); if (f) f.focus();
-      say(`${o.names[id]} fits its contents again.`);
+      say(`${nm(id)} fits its contents again.`);
     };
     B.cardOf = cardOf; B.save = save; B.setH = setH; B.wraps = wraps; B.shown = shown;
+    Promise.resolve().then(placeAll); // boxes saved as moved to this page come over once it exists
     return B;
   }
 
@@ -264,7 +307,7 @@
     const r = w.getBoundingClientRect(), ph = document.createElement('div');
     ph.className = 'mv-box mv-ph'; ph.style.height = r.height + 'px'; ph._x = w._px; ph._w = w._pw; w.after(ph);
     drag = {B, w, ph, dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY, raf: 0, kind: 'move', ox: w._px, ow: w._pw, swap: null};
-    w.classList.add('mv-drag'); Object.assign(w.style, {width: r.width + 'px', left: r.left + 'px', top: r.top + 'px'});
+    w.classList.add('mv-drag'); Object.assign(w.style, {width: r.width + 'px', left: r.left + 'px', top: r.top + 'px', transformOrigin: `${e.clientX - r.left}px ${e.clientY - r.top}px`});
     try { w.setPointerCapture(e.pointerId); } catch (err) {}
     w.addEventListener('pointermove', onMove); w.addEventListener('pointerup', onUp); w.addEventListener('pointercancel', onUp);
     B.layout(); drag.raf = requestAnimationFrame(autoScroll);
@@ -279,9 +322,62 @@
     drag.swap = t || null;
     if (t) { t.classList.add('mv-swapto'); t.insertAdjacentHTML('beforeend', '<span class="mv-swaptag" aria-hidden="true">⇄ Swap</span>'); }
   }
+  // ---- dropping a box on a tab ----
+  // the menu pill's tabs open their first page; holding a box over one for a moment shows that tab's sub-tabs to drop on
+  const GROUP = {day: ['today', 'in-day'], workout: ['habits', 'in-workout'], money: ['money', ''], goals: ['goals', 'in-gn']};
+  const TABS = '.hd-nav a.hd-tab[data-page], .ap-link[data-nav]';
+  const tabKey = (a) => (a.dataset.page ? a.dataset.page : (GROUP[a.dataset.nav] || [])[0]);
+  function tabAt(x, y) {
+    return [...document.querySelectorAll(TABS)].find((a) => { if (!a.offsetWidth) return false; const r = a.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }) || null;
+  }
+  function peek(nav) { // show this menu tab's sub-tab bar while dragging
+    const wrap = document.querySelector('.hd-wrap'); if (!wrap) return;
+    if (!drag.navWas) drag.navWas = ['in-day', 'in-workout', 'in-gn', 'show-sub'].filter((c) => wrap.classList.contains(c));
+    const g = GROUP[nav]; if (!g || !g[1]) return;
+    ['in-day', 'in-workout', 'in-gn'].forEach((c) => wrap.classList.toggle(c, c === g[1])); wrap.classList.add('show-sub');
+  }
+  function unpeek() {
+    const wrap = document.querySelector('.hd-wrap'); if (!wrap || !drag || !drag.navWas) return;
+    ['in-day', 'in-workout', 'in-gn', 'show-sub'].forEach((c) => wrap.classList.toggle(c, drag.navWas.includes(c))); drag.navWas = null;
+  }
+  function hotTab(a) {
+    if (drag.tab === a) return;
+    document.querySelectorAll('.mv-tabhot, .mv-tabno').forEach((t) => t.classList.remove('mv-tabhot', 'mv-tabno'));
+    clearTimeout(drag.peekT); drag.tab = a;
+    if (!a) { drag.w.classList.remove('mv-totab'); return; }
+    const k = tabKey(a), ok = !!(k && boards[k] && k !== drag.B.key);
+    a.classList.add(ok ? 'mv-tabhot' : 'mv-tabno'); drag.w.classList.toggle('mv-totab', ok); drag.tabOk = ok;
+    if (a.dataset.nav && GROUP[a.dataset.nav]) drag.peekT = setTimeout(() => { if (drag && drag.tab === a) peek(a.dataset.nav); }, 450);
+  }
+  // take the box off its page (undecorated) and put it on another page's board
+  function plain(w) {
+    w.querySelectorAll(':scope > .mv-bar, :scope > .mv-rs, :scope > .mv-tag').forEach((x) => x.remove());
+    ['tabindex', 'role', 'aria-label'].forEach((a) => w.removeAttribute(a));
+    [...w.children].forEach((c) => { c.inert = false; });
+  }
+  function sendTo(B, w, key, label) {
+    const id = w.dataset.mv, T = boards[key];
+    if (key === HOME[id]) delete LAY.S.where[id]; else LAY.S.where[id] = key;
+    setGone(B.key, id, false); LAY.save();
+    plain(w); w.classList.remove('mv-drag', 'mv-bin', 'mv-totab'); Object.assign(w.style, {position: '', width: '', left: '', top: '', transformOrigin: ''});
+    w._placed = false; T.el.appendChild(w);
+    B.off(true); B.refresh();
+    location.hash = '#' + key;
+    // once the new page is up: its own module draws the box, then move mode comes on there with the box in view
+    setTimeout(() => {
+      (LK._pg[HOME[id]] || []).forEach((fn) => { try { fn(); } catch (e) {} });
+      T.refresh(); T.on();
+      w.scrollIntoView({block: 'center', behavior: 'smooth'}); w.classList.add('mv-arrived'); setTimeout(() => w.classList.remove('mv-arrived'), 1600);
+      w.focus({preventScroll: true});
+      say(`${nm(id)} moved to ${label}.`);
+    }, 60);
+  }
+
   function place() {
     const {B, w, ph, x, y} = drag;
     w.style.left = (x - drag.dx) + 'px'; w.style.top = (y - drag.dy) + 'px';
+    const tab = trash.over(x, y) ? null : tabAt(x, y); hotTab(tab);
+    if (tab) { w.classList.remove('mv-bin'); setSwap(null); return; }
     w.classList.toggle('mv-bin', trash.over(x, y)); if (w.classList.contains('mv-bin')) { setSwap(null); return; }
     const n = B.n, inside = (r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
     if (inside(spot(B, ph))) return; // over its own gap: keep things as they are
@@ -324,7 +420,11 @@
     if (!drag) return;
     const {B, w, ph, kind} = drag; cancelAnimationFrame(drag.raf);
     w.removeEventListener('pointermove', onMove); w.removeEventListener('pointerup', onUp); w.removeEventListener('pointercancel', onUp);
-    if (kind === 'size') { const d = drag; drag = null; w.classList.remove('mv-sizing'); const t = w.querySelector('.mv-tag'); if (t) t.remove(); B.setH(w.dataset.mv, d.h); B.save(); B.layout(); say(`${B.o.names[w.dataset.mv]}: ${w._pw} column${w._pw > 1 ? 's' : ''} wide.`); return; }
+    if (kind === 'size') { const d = drag; drag = null; w.classList.remove('mv-sizing'); const t = w.querySelector('.mv-tag'); if (t) t.remove(); B.setH(w.dataset.mv, d.h); B.save(); B.layout(); say(`${nm(w.dataset.mv)}: ${w._pw} column${w._pw > 1 ? 's' : ''} wide.`); return; }
+    const tab = drag.tab, tabOk = drag.tabOk;
+    clearTimeout(drag.peekT); hotTab(null);
+    if (tab && tabOk) { const key = tabKey(tab), label = tab.textContent.trim(); drag.navWas = null; ph.remove(); drag = null; sendTo(B, w, key, label); return; }
+    unpeek();
     const bin = trash.over(drag.x, drag.y), t = bin ? null : drag.swap;
     setSwap(null);
     if (t) {
@@ -333,10 +433,10 @@
       t.before(mark); ph.replaceWith(t); mark.replaceWith(w);
       t._x = Math.min(drag.ox, B.n - Math.min(B.n, drag.ow)); t._w = drag.ow; w._x = tx; w._w = tw;
     } else { w._x = ph._x; w._w = ph._w; ph.replaceWith(w); }
-    w.classList.remove('mv-drag', 'mv-bin'); w.style.position = ''; w.style.width = ''; drag = null;
+    w.classList.remove('mv-drag', 'mv-bin', 'mv-totab'); w.style.position = ''; w.style.width = ''; w.style.transformOrigin = ''; drag = null;
     if (bin) { trash.over(-99, -99); B.remove(w); return; }
     B.save(); B.layout();
-    say(t ? `${B.o.names[w.dataset.mv]} and ${B.o.names[t.dataset.mv]} swapped places.` : `${B.o.names[w.dataset.mv]} moved.`);
+    say(t ? `${nm(w.dataset.mv)} and ${nm(t.dataset.mv)} swapped places.` : `${nm(w.dataset.mv)} moved.`);
   }
   function startSize(e, B, w) {
     e.preventDefault();
@@ -428,7 +528,7 @@
     // the toolbar under the page title
     const head = page.querySelector(':scope > .fx-head, :scope > .hd-top');
     const t = document.createElement('div'); t.className = 'td-tools mv-tools';
-    t.innerHTML = `<p class="td-mvhint" hidden>Drag a box to move it, drag its bottom-right corner to stretch it, or drop it on the trash to remove it. Your layout is saved on this device.</p>
+    t.innerHTML = `<p class="td-mvhint" hidden>Drag a box to move it, drag its bottom-right corner to stretch it, drop it on a tab to move it to that page, or drop it on the trash to remove it. Your layout is saved on this device.</p>
       <button type="button" class="td-tool" data-mvact="reset" hidden>Reset layout</button>
       <button type="button" class="td-tool mv-quiet" data-mvact="toggle" aria-pressed="false" title="Move boxes">${MOVE}<span class="mv-lbl">Move boxes</span></button>
       <p class="mv-gonelist" hidden></p>`;
@@ -447,18 +547,45 @@
 
   function start() {
     Object.keys(PAGES).forEach(setupPage);
+    placeAll();
+    // pop-ups that belong to a page (Food's "Add food", Fitness's workout screen) live at the top level, so they open
+    // from a box on any tab; they keep their page's look and their clicks still go to their page
+    [['mp-ov', 'meals-page'], ['fx-focus', 'forge-page']].forEach(([id, pid]) => {
+      const el = $(id), pg = $(pid); if (!el || !pg) return;
+      const host = document.createElement('div'); host.className = 'mv-ovhost ' + LOOK.filter((c) => pg.classList.contains(c)).join(' '); host.dataset.home = pid;
+      document.body.appendChild(host); host.appendChild(el);
+    });
+    // a box visiting another page: clicks, typing and forms inside it go to its own page's code
+    // <details> open/close doesn't bubble: catch it on the way down
+    document.addEventListener('toggle', (e) => {
+      const w = e.target && e.target.closest && e.target.closest('[data-home]'); if (!w) return;
+      const home = $(w.dataset.home); if (!home || home.contains(w)) return;
+      ((home._lkL && home._lkL.toggle) || []).forEach((fn) => fn.call(home, e));
+    }, true);
+    ['click', 'change', 'input', 'submit', 'keydown', 'keyup', 'focusin', 'focusout', 'dblclick'].forEach((type) => document.addEventListener(type, (e) => {
+      const w = e.target && e.target.closest && e.target.closest('[data-home]'); if (!w) return;
+      const home = $(w.dataset.home); if (!home || home.contains(w)) return;
+      ((home._lkL && home._lkL[type]) || []).forEach((fn) => fn.call(home, e));
+      // a tick or a saved form there can change what this page shows (the same supplements, to-dos…): redraw it too
+      if (type === 'change' || type === 'submit' || type === 'click') {
+        clearTimeout(fwdT); fwdT = setTimeout(() => { const cur = Object.keys(boards).find((k) => boards[k].o.page && !boards[k].o.page.hidden); if (cur && pageIdOf(cur) !== w.dataset.home) (LK._pg[cur] || []).forEach((fn) => { try { fn(); } catch (err) {} }); }, 30);
+      }
+    }));
     document.addEventListener('click', onClick);
     document.addEventListener('pointerdown', onDown);
     document.addEventListener('dblclick', (e) => { const h = e.target.closest && e.target.closest('.mv-rs'); if (h && active) active.fit(h.closest('.mv-box')); });
     document.addEventListener('keydown', onKey);
     window.addEventListener('lk:page', (e) => {
+      // boxes visiting this page: their own pages draw them
+      const homes = new Set(Object.keys(HOME).filter((id) => dest(id) === e.detail && HOME[id] !== e.detail).map((id) => HOME[id]));
+      homes.forEach((k) => (LK._pg[k] || []).forEach((fn) => { try { fn(); } catch (err) {} }));
       if (active && !(active.o.page && !active.o.page.hidden)) active.off(true);
       // a page that has just been shown: lay its boxes out now that they have a size
       requestAnimationFrame(() => Object.values(boards).forEach((B) => { if (B.o.page && !B.o.page.hidden) B.layout(); }));
     });
     wide.addEventListener('change', () => Object.values(boards).forEach((B) => B.refresh()));
   }
-  LK.mover = {store: LAY, pages: PAGES, trash, goneOf, setGone, BIN, board: Board, boards, busy: () => !!drag, active: () => active};
+  LK.mover = {store: LAY, pages: PAGES, trash, goneOf, setGone, BIN, board: Board, boards, busy: () => !!drag, active: () => active, place: placeAll, visiting, refreshHome, boardHolding, dest, home: HOME};
   LK.register('layout', LAY, fresh, () => { norm(); location.reload(); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

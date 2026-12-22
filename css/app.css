@@ -716,8 +716,18 @@ html:has(.mv-drag),html:has(.mv-drag) *{cursor:grabbing !important;user-select:n
 .mv-board.mv-on > .mv-box:hover > :not(.mv-rs){box-shadow:0 0 0 2px rgba(31,26,20,.35),0 10px 24px rgba(31,26,20,.18)}
 /* "Move boxes" is a small faint icon until hovered or focused (Dec 21 2026); while moving it's the full "Done moving" pill */
 .td-tool.mv-quiet{min-height:32px;height:32px;padding:0 7px;border-color:transparent;color:#776D63;display:inline-flex;align-items:center;gap:6px;font-size:13px;transition:background .15s}
-.td-tool.mv-quiet .mv-lbl{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .2s}
+.td-tool.mv-quiet .mv-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .td-tool.mv-quiet:hover,.td-tool.mv-quiet:focus-visible{color:#1F1A14;background:rgba(94,87,80,.1)}
-.td-tool.mv-quiet:hover .mv-lbl,.td-tool.mv-quiet:focus-visible .mv-lbl{max-width:110px;padding-right:4px}
+.td-tool.mv-quiet:hover .mv-lbl,.td-tool.mv-quiet:focus-visible .mv-lbl{position:static;width:auto;height:auto;clip:auto;clip-path:none;padding-right:4px}
 .td-tools:not(:has([aria-pressed="true"])){margin:-14px 0 -10px}
 @media (hover:none){.td-tool.mv-quiet{min-height:44px;height:44px;min-width:44px;justify-content:center}}
+/* drag a box onto a tab or sub-tab to move it to that page (Dec 22 2026) */
+.mv-tabhot{outline:3px dashed #A9C08A !important;outline-offset:2px;background:rgba(169,192,138,.35) !important;color:#1F1A14 !important}
+.ap-link.mv-tabhot{color:#F3E9D8 !important;background:rgba(169,192,138,.45) !important}
+.mv-tabno{opacity:.45;cursor:not-allowed}
+.mv-box.mv-drag.mv-totab{transform:scale(.32);opacity:.85;transition:transform .15s ease,opacity .15s}
+.mv-box.mv-arrived > :not(.mv-rs){animation:mvArrive 1.5s ease}
+@keyframes mvArrive{0%,40%{box-shadow:0 0 0 4px #A9C08A,0 12px 30px rgba(31,26,20,.25)}100%{box-shadow:0 0 0 0 rgba(169,192,138,0)}}
+/* a box on another tab keeps its own page's look; page pop-ups sit at the top level (Dec 22 2026) */
+.mv-ovhost{display:contents !important}
+.mv-box.mv-away.fx,.mv-box.mv-away.mp-page{display:block;max-width:none;gap:0;margin:0}

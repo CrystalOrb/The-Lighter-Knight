@@ -41,7 +41,7 @@
         <form class="pl-add gl-step" data-goal="${g.id}"><label class="fx-field pl-grow"><span class="hd-sr">New step for ${esc(g.title)}</span><input class="fx-in" name="text" maxlength="100" required placeholder="Add a step"></label><button class="fx-ghost" type="submit">Add</button></form></article>`; }).join('')
       : (adding ? '' : '<p class="fx-sub">Set a big goal and break it into small steps. Tick them off as you go.</p>')}`;
   }
-  function render() { const p = $('goals-page'); if (!p || p.hidden) return; LK.keep(p, () => { $('gl-eyebrow').textContent = fmt(today(), {weekday: 'long', month: 'long', day: 'numeric'}); renderJournal(); renderGoals(); }); }
+  function render() { const p = $('goals-page'); if (!LK.live(p)) return; LK.keep(p, () => { $('gl-eyebrow').textContent = fmt(today(), {weekday: 'long', month: 'long', day: 'numeric'}); renderJournal(); renderGoals(); }); }
 
   const jset = (k, v) => { const j = st.S.journal[day] = Object.assign({}, jr(day)); j[k] = v; if (!j.mood && !j.well && !j.text) delete st.S.journal[day]; };
   function onClick(e) {

@@ -71,7 +71,7 @@
   }
 
   function render() {
-    const page = $('health-page'); if (!page || page.hidden) return;
+    const page = $('health-page'); if (!LK.live(page)) return;
     LK.keep(page, () => {
       const r = rec(day), g = st.S.goals, isT = day === today();
       $('hl-eyebrow').textContent = fmt(day, {weekday: 'long', month: 'long', day: 'numeric'});

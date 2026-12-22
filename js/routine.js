@@ -92,13 +92,13 @@
     else if (bar) bar.firstElementChild.style.width = (n / f.length * 100).toFixed(0) + '%';
   }
   function render() {
-    const p = $('habits-page'); if (!p || p.hidden) return;
+    const p = $('habits-page'); if (!LK.live(p)) return;
     renderBox(); renderSide();
   }
 
   // ---- the copy on Today: the same list, drawn into #rt-today ----
   function renderToday() {
-    const page = $('today-page'); if (!page || page.hidden) return;
+    const page = $('today-page'); if (!LK.live(page)) return;
     renderBox(BOX.today);
   }
 
@@ -159,7 +159,7 @@
     // another window of the app changed the list: redraw whichever copy is showing
     window.addEventListener('storage', (e) => { if (e.key === 'lk.routine.v1') { try { st.S = Object.assign(fresh(), JSON.parse(e.newValue || '{}')); } catch (err) {} render(); renderToday(); } });
     LK.onPage('habits', render);
-    window.addEventListener('lk:water', () => { const pg = $('habits-page'); if (pg && !pg.hidden) renderSide(); });
+    window.addEventListener('lk:water', () => { if (LK.live($('habits-page'))) renderSide(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); renderToday(); } });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

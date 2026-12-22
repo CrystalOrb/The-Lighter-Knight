@@ -123,11 +123,12 @@
 
   function render() {
     const cal = $('planner-page'), tp = $('tasks-page');
-    const page = cal && !cal.hidden ? cal : tp && !tp.hidden ? tp : null; if (!page) return;
-    LK.keep(page, () => {
-      const ev = evOn(day), tk = tasksOn(day), any = anytime();
-      const done = tk.filter((x) => x.done).length;
-      if (page === tp) {
+    // each page draws when it's on screen or one of its boxes sits on the page that is (boxes can move between tabs)
+    const doT = LK.live(tp), doC = LK.live(cal); if (!doT && !doC) return;
+    const ev = evOn(day), tk = tasksOn(day), any = anytime();
+    const done = tk.filter((x) => x.done).length;
+    if (doT) LK.keep(tp, () => {
+      {
         $('tk-eyebrow').textContent = fmt(day, {weekday: 'long', month: 'long', day: 'numeric'});
         $('tk-date').value = day;
         todoHTML(tk, any, done);
@@ -136,8 +137,9 @@
         $('pl-up').innerHTML = `<div class="fx-h"><h2 class="fx-h2">Coming up</h2><span class="fx-sub">${up.length} to-do${up.length === 1 ? '' : 's'}</span></div>
           ${byDay.length ? byDay.map(([d, xs]) => `<h3 class="fx-mini sp-when"><button type="button" class="fx-link pl-goday" data-act="pick" data-d="${d}">${esc(fmt(d, {weekday: 'long', month: 'short', day: 'numeric'}))}</button></h3><ul class="fx-checks">${xs.map(taskLi).join('')}</ul>`).join('')
             : '<p class="fx-sub">Nothing dated ahead. Pick a later day above to plan a to-do for it.</p>'}`;
-        return;
       }
+    });
+    if (doC) LK.keep(cal, () => {
       $('pl-eyebrow').textContent = fmt(day, {weekday: 'long', month: 'long', day: 'numeric'});
       $('pl-date').value = day;
       if (day.slice(0, 7) !== view && !keepView) view = day.slice(0, 7);

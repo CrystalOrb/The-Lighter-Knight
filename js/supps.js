@@ -16,7 +16,7 @@
   const streak = () => { const L = st.S.list; if (!L.length) return 0; let n = 0, d = today(); const all = (x) => L.every((s) => isDone(x, s.id)); if (!all(d)) d = addDays(d, -1); while (all(d) && n < 3650) { n++; d = addDays(d, -1); } return n; };
 
   function render() {
-    const page = $('supps-page'); if (!page || page.hidden) return;
+    const page = $('supps-page'); if (!LK.live(page)) return;
     LK.keep(page, () => {
       const L = st.S.list, n = L.filter((s) => isDone(day, s.id)).length, sk = streak();
       $('sp-eyebrow').textContent = fmt(day, {weekday: 'long', month: 'long', day: 'numeric'});

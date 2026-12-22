@@ -256,7 +256,7 @@
     const ovEl = $('mp-ov'), page = $('meals-page');
     const others = [...page.children].filter((c) => c !== ovEl && !c.contains(ovEl));
     let n = ovEl.parentElement;
-    while (n && n !== page) { [...n.parentElement.children].forEach((c) => { if (c !== n) others.push(c); }); n = n.parentElement; }
+    while (n && n !== page && n !== document.body && n.parentElement) { [...n.parentElement.children].forEach((c) => { if (c !== n) others.push(c); }); n = n.parentElement; }
     document.querySelectorAll('.hd-nav, .ap-side, .ap-top, .ap-bar').forEach((x) => others.push(x));
     others.forEach((x) => { if (on) x.setAttribute('inert', ''); else x.removeAttribute('inert'); });
   }
@@ -450,6 +450,7 @@
     $('mp-ov').addEventListener('click', (e) => { if (e.target.id === 'mp-ov') { ov = null; renderOv(); } });
     document.addEventListener('keydown', trapTab);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ov) { ov = null; renderOv(); } if (e.key === 'Enter' && ov && ov.kind === 'add' && e.target.matches('#mp-ov-qty, #mq-name, #mq-serving, [id^="mq-"]')) { e.preventDefault(); ov.meal = $('mp-ov-meal').value; addFromDialog(); } });
+    (LK._pg.meals = LK._pg.meals || []).push(renderAll); // so a Food box moved to another tab gets drawn there
     window.addEventListener('lk:page', (e) => { if (e.detail === 'meals') renderAll(); });
   }
   window.lighterKnight = Object.assign(window.lighterKnight || {}, {

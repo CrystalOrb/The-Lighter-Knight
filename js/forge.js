@@ -314,7 +314,7 @@
     for (let i = 0; i < R.n; i++) { out.push({t: 'Run', min: R.r, round: i}); if (R.wk && i < R.n - 1) out.push({t: 'Walk', min: R.wk, round: i}); }
     return out;
   }
-  const setInert = (on) => document.querySelectorAll('.hd-nav, .ap-side, .ap-top, .ap-bar, #forge-page > :not(#fx-focus)').forEach((el) => { el.inert = on; });
+  const setInert = (on) => document.querySelectorAll('.hd-nav, .ap-side, .ap-top, .ap-bar, #forge-page > :not(#fx-focus), .lk-sub.active:not(#forge-page)').forEach((el) => { el.inert = on; });
 
   function openFocus(i, opener) {
     const s = ensure(day), k = kindOf(day);
@@ -635,6 +635,7 @@
     page.addEventListener('keydown', onKey);
     page.addEventListener('toggle', (e) => { if (e.target.closest('#fg-plan')) planOpen = e.target.open; if (e.target.closest('#fg-runs')) runsOpen = e.target.open; }, true);
     document.documentElement.classList.toggle('lk-forge', location.hash === '#forge');
+    (LK._pg.forge = LK._pg.forge || []).push(render); // so a Fitness box moved to another tab gets drawn there
     window.addEventListener('lk:page', (e) => {
       const on = e.detail === 'forge';
       document.documentElement.classList.toggle('lk-forge', on);

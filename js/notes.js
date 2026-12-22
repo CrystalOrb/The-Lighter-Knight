@@ -33,7 +33,7 @@
       <label class="hd-sr" for="nt-title">Title</label><input class="nt-title" id="nt-title" maxlength="120" placeholder="Title" value="${esc(n.title)}">
       <label class="hd-sr" for="nt-body">Note</label><textarea class="nt-body" id="nt-body" placeholder="Write anything…">${esc(n.body)}</textarea>`;
   }
-  function render() { const p = $('notes-page'); if (!p || p.hidden) return; LK.keep(p, () => { renderList(); renderEditor(); }); }
+  function render() { const p = $('notes-page'); if (!LK.live(p)) return; LK.keep(p, () => { renderList(); renderEditor(); }); }
 
   function onClick(e) {
     const b = e.target.closest('[data-act]'); if (!b) return;

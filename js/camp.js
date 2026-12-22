@@ -135,6 +135,7 @@
     if (!page) return;
     page.addEventListener('click', onClick);
     page.addEventListener('change', onChange);
+    (LK._pg.camp = LK._pg.camp || []).push(render); // so a Sleep box moved to another tab gets drawn there
     window.addEventListener('lk:page', (e) => { if (e.detail === 'camp') render(); });
   }
   // ---- reset water to 0, with a short-lived undo (shared with the Today page) ----

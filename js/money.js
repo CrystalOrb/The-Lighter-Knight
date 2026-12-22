@@ -28,7 +28,7 @@
   const billsFor = (m) => st.S.bills.slice().sort((a, b) => a.day - b.day).map((b) => ({...b, isPaid: !!(b.paid && b.paid[m])}));
 
   function render() {
-    const page = $('money-page'); if (!page || page.hidden) return;
+    const page = $('money-page'); if (!LK.live(page)) return;
     LK.keep(page, () => {
       $('mn-month').textContent = monName(mon);
       const tot = spent(mon), bud = budgetTotal(), left = bud - tot;

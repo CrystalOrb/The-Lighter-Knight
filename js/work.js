@@ -10,7 +10,7 @@
   let saveT = 0, showDone = false;
 
   function render() {
-    const page = $('work-page'); if (!page || page.hidden) return;
+    const page = $('work-page'); if (!LK.live(page)) return;
     LK.keep(page, () => {
       const t = today();
       const open = st.S.todos.filter((x) => !x.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));

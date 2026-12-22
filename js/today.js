@@ -196,28 +196,32 @@
   let BD = null, rmT = 0; // the board; the Reminders tick timer
 
   function render() {
-    const page = $('today-page'); if (!page || page.hidden || LK.mover.busy()) return;
+    const page = $('today-page'); if (!LK.live(page) || LK.mover.busy()) return;
     LK.keep(page, () => {
       hero();
-      const n = cols(), g = $('td-grid');
+      const g = $('td-grid');
       // the Daily list box is kept as the same element between redraws (routine.js draws into it)
       let daily = $('rt-today');
       if (!daily) { daily = document.createElement('section'); daily.className = 'fx-card rt-box rt-today'; daily.id = 'rt-today'; daily.setAttribute('aria-labelledby', 'rtt-h'); }
-      daily.remove();
       const H = {'td-daily': '<div data-slot="daily"></div>', 'td-remind': remind(), 'td-workout': workout(), 'td-plan': plan(), 'td-water': water(), 'td-health': health(), 'td-money': moneyCard(), 'td-journal': journal(), 'td-notes': notes(), 'td-trackers': trackers()};
-      g.innerHTML = BD.state(n).order.map((id) => `<div class="mv-box" data-mv="${id}">${H[id] || ''}</div>`).join('');
-      const slot = g.querySelector('[data-slot="daily"]'); if (slot) slot.replaceWith(daily);
+      // each box is drawn into its own wrapper, wherever it is: a box can be moved to another tab (Dec 22 2026)
+      Object.keys(NAMES).forEach((id) => {
+        let w = document.querySelector(`.mv-box[data-mv="${id}"]`);
+        if (!w) { w = document.createElement('div'); w.className = 'mv-box'; w.dataset.mv = id; w.dataset.home = 'today-page'; g.appendChild(w); }
+        if (id === 'td-daily') { if (daily.parentElement !== w) { w.innerHTML = ''; w.appendChild(daily); } }
+        else w.innerHTML = H[id] || '';
+      });
       daily.inert = false;
-      BD.refresh();
-      LK.glassFill(g);
+      LK.mover.refreshHome('today');
+      const wb = document.querySelector('.mv-box[data-mv="td-water"]'); if (wb) LK.glassFill(wb);
     });
     if (LK.routine) LK.routine.renderToday();
   }
 
   function renderWater() {
-    const page = $('today-page'), box = document.querySelector('#td-grid > [data-mv="td-water"]');
-    if (!page || page.hidden || !box || LK.mover.busy()) return;
-    LK.keep(box, () => { box.innerHTML = water(); BD.refresh(); LK.glassFill(box); });
+    const page = $('today-page'), box = document.querySelector('.mv-box[data-mv="td-water"]');
+    if (!LK.live(page) || !box || LK.mover.busy()) return;
+    LK.keep(box, () => { box.innerHTML = water(); const B = LK.mover.boardHolding(box); if (B) B.refresh(); LK.glassFill(box); });
   }
   function onClick(e) {
     const b = e.target.closest('[data-act]'); if (!b) return;

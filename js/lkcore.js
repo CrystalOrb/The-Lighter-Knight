@@ -8,6 +8,28 @@
   const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const parse = (s) => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
   const LK = window.LK = window.LK || {};
+  // ---- boxes that visit another page (drag a box onto a tab, Dec 22 2026) ----
+  // A box keeps working on another page: the listeners each page puts on its own section (#x-page) are remembered here,
+  // a page's listeners skip events from boxes that belong to another page, and mover.js hands those events to the
+  // box's own page (LK.fwd). Box wrappers carry data-home = the id of the page they belong to.
+  const addEL = EventTarget.prototype.addEventListener;
+  EventTarget.prototype.addEventListener = function (type, fn, opt) {
+    if (this instanceof Element && /-page$/.test(this.id || '') && typeof fn === 'function') {
+      const el = this, L = (el._lkL = el._lkL || {});
+      (L[type] = L[type] || []).push(fn);
+      const wrapped = function (e) {
+        const w = e.target && e.target.closest && e.target.closest('.mv-box[data-home]');
+        if (w && w.dataset.home !== el.id) return; // a visiting box: its own page handles it
+        return fn.call(this, e);
+      };
+      fn._lkW = wrapped;
+      return addEL.call(this, type, wrapped, opt);
+    }
+    return addEL.call(this, type, fn, opt);
+  };
+  const remEL = EventTarget.prototype.removeEventListener;
+  EventTarget.prototype.removeEventListener = function (type, fn, opt) { return remEL.call(this, type, (fn && fn._lkW) || fn, opt); };
+  LK._pg = LK._pg || {};
   LK._glassPrev = LK._glassPrev || {};
   Object.assign(LK, {
     $: (id) => document.getElementById(id),
@@ -32,7 +54,9 @@
     register(name, st, fresh, after) {
       LK.data[name] = {export: () => st.S, import: (obj) => { st.S = Object.assign(fresh(), obj || {}); st.save(); if (after) after(); }};
     },
-    onPage(name, fn) { window.addEventListener('lk:page', (e) => { if (e.detail === name) fn(); }); },
+    onPage(name, fn) { (LK._pg[name] = LK._pg[name] || []).push(fn); window.addEventListener('lk:page', (e) => { if (e.detail === name) fn(); }); },
+    // is this page on screen, or is one of its boxes on the page that is? (pages skip redraws while hidden)
+    live: (page) => !!page && (!page.hidden || !!(LK.mover && LK.mover.visiting && LK.mover.visiting(page.id))),
     current: () => (document.querySelector('.lk-sub.active') || {}).id || 'journey-page',
     // a drinking glass that fills with water (frac 0..1). key keeps ids unique and remembers the last level,
     // so after a re-render LK.glassFill(scope) animates the water from the old level to the new one.
@@ -69,12 +93,13 @@
     // re-render while keeping keyboard focus on the same control (matched by id or data-* attributes)
     keep(scope, fn) {
       const a = document.activeElement; let k = null;
-      if (a && a !== document.body && scope.contains(a)) {
+      const away = a && a.closest && scope.id && a.closest(`.mv-box[data-home="${scope.id}"]`);
+      if (a && a !== document.body && (scope.contains(a) || away)) {
         if (a.id) k = '#' + CSS.escape(a.id);
         else if (a.dataset) k = Object.keys(a.dataset).map((x) => `[data-${x.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())}="${CSS.escape(a.dataset[x])}"]`).join('') || null;
       }
       fn();
-      if (k) { const t = scope.querySelector(k); if (t && t !== document.activeElement) t.focus({preventScroll: true}); }
+      if (k) { const t = scope.querySelector(k) || (away && document.querySelector(k)); if (t && t !== document.activeElement) t.focus({preventScroll: true}); }
     },
     toast(text) {
       let t = document.getElementById('lk-toast');
