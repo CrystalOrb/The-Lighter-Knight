@@ -77,7 +77,7 @@
             <div><small>To go</small><strong>${lb(togo)}<em> lb</em></strong></div>
             <div><small>7-day average</small><strong>${L.w == null ? '—' : lb(L.w)}<em> lb</em></strong></div>
           </div>
-          ${L.w == null && !L.demo ? '<p class="tr-note">Log your weight in Progress &amp; weight → Log a day (or sync it from Apple Health) and the gold starts to pour in.</p>' : ''}
+          ${L.w == null && !L.demo ? '<p class="tr-note">Log your weight in Progress &amp; weight → Log a day and the gold starts to pour in.</p>' : ''}
         </div>
       </section>
       <section class="fx-card tr-ms" aria-labelledby="tr-ms-h">

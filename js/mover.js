@@ -497,7 +497,7 @@
     planner: {page: 'planner-page', boxes: {'pl-week': 'Month', 'pl-sched': 'Schedule', 'pl-dayto': 'To-dos'}},
     work: {page: 'work-page', boxes: {'wk-todo': 'Work to-dos', 'wk-notes': 'Work notes'}},
     forge: {page: 'forge-page', boxes: {'fx-week': 'This week', 'fx-quest': 'Today’s workout', 'fx-nums': 'Your numbers',
-      'fx-stretch': 'Stretch', 'fg-plan': 'Your plan & workouts', 'fg-runs': 'Run/walk build-up'}, fixed: ['fx-more']},
+      'fx-stretch': 'Stretch', 'fg-plan': 'Your plan & workouts', 'fg-runs': 'Run/walk build-up'}},
     meals: {page: 'meals-page', boxes: {'mp-totals': 'Day totals', 'mp-meals': 'Meals', 'mp-prep': 'Meal prep', 'mp-grocery': 'Grocery list', 'mp-foods': 'My foods'}},
     supps: {page: 'supps-page', boxes: {'sp-list': 'Trackers', 'sp-edit': 'Your supplements'}},
     money: {page: 'money-page', boxes: {'mn-sum': 'This month', 'mn-add': 'Add spending', 'mn-list': 'Spending list', 'mn-cats': 'Categories', 'mn-bills': 'Bills'}},

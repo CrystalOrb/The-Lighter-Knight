@@ -12,13 +12,13 @@
  */
 (function () {
   const PAGES = {today: 'today-page', tasks: 'tasks-page', planner: 'planner-page', work: 'work-page', supps: 'supps-page',
-    health: 'health-page', money: 'money-page', goals: 'goals-page', notes: 'notes-page', settings: 'settings-page', meals: 'meals-page', forge: 'forge-page', camp: 'camp-page', trust: 'trust-page'};
+    money: 'money-page', goals: 'goals-page', notes: 'notes-page', settings: 'settings-page', meals: 'meals-page', forge: 'forge-page', camp: 'camp-page', trust: 'trust-page'};
   const DAY = ['today', 'tasks', 'planner', 'work'];
-  const WORKOUT = ['forge', 'meals', 'supps', 'journey', 'camp', 'health'];
+  const WORKOUT = ['forge', 'meals', 'supps', 'journey', 'camp'];
   const GN = ['goals', 'notes'];
-  const SUB = {health: 'forge'}; // pages without their own sub-tab light up Fitness (Progress & weight and Sleep & water got their own, Dec 21 2026)
+  const SUB = {}; // pages without their own sub-tab light up Fitness (Progress & weight and Sleep & water got their own, Dec 21 2026)
   const JOURNEY = ['journey', 'workout', 'weight', 'steps', 'calories', 'macros', 'training', 'log', 'header', 'summit'];
-  const TITLE = {today: 'Today', tasks: 'Tasks', planner: 'Calendar', work: 'Work', supps: 'Supplements', health: 'Apple Health', money: 'Money',
+  const TITLE = {today: 'Today', tasks: 'Tasks', planner: 'Calendar', work: 'Work', supps: 'Supplements', money: 'Money',
     goals: 'Goals & journal', notes: 'Notes', settings: 'Backup & settings', journey: 'Progress', meals: 'Food', forge: 'Fitness', camp: 'Sleep', trust: 'Trust'};
   const BASE = document.title.replace(/^.*·\s*/, '') || 'Lighter';
   let current = null;
@@ -28,6 +28,7 @@
     const h = hash.replace(/^#/, '').split('?')[0];
     if (PAGES[h]) return h;
     if (JOURNEY.includes(h)) return 'journey';
+    if (h === 'health') return 'forge'; // the Apple Health page (removed Dec 22 2026: the Shortcut sync was too many taps)
     if (h === 'habits') return 'today'; // the old Habits page (removed Dec 22 2026): its Daily list is on Today
     return 'today';
   }
