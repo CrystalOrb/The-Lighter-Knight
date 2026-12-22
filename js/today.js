@@ -106,6 +106,20 @@
       ${j.well ? `<p class="td-well">“${esc(j.well)}”</p>` : '<p class="fx-sub"><a class="fx-link" href="#goals">Write one thing that went well ›</a></p>'}
       ${top ? `<div class="td-goal"><small>Top goal</small><b>${esc(top.title)}</b><span class="td-pbar" aria-hidden="true"><i class="gold" style="width:${(top.pct * 100).toFixed(0)}%"></i></span>${top.next ? `<p class="fx-sub">Next step: ${esc(top.next)}</p>` : ''}</div>` : ''}`);
   }
+  // ---- Steps & miles (Dec 22 2026, back from the removed Habits page): today's steps (Health) and miles ran (routine.js) ----
+  function moves() {
+    const H = LK.health, R = LK.routine; if (!H || !R) return '';
+    const d = today(), steps = H.day(d).steps != null ? Math.round(H.day(d).steps) : 0, sg = H.goals().steps || 0, mi = R.miles(d);
+    const mis = (Math.round(mi * 100) / 100).toString();
+    return card('td-moves', 'Steps &amp; miles', '', '', `<div class="td-mv2">
+      <div class="td-mvc"><label class="td-mvl" for="td-steps-in">Steps${sg ? ` <small>goal ${sg.toLocaleString()}</small>` : ''}</label>
+        <input class="rt-num" id="td-steps-in" type="number" inputmode="numeric" min="0" max="200000" step="100" value="${steps}">
+        ${sg ? `<span class="td-pbar" aria-hidden="true"><i class="ok" style="width:${Math.min(100, steps / sg * 100).toFixed(0)}%"></i></span>` : ''}
+        <div class="fx-row rt-steps"><button type="button" class="fx-ghost sm" data-act="td-steps" data-n="-500" aria-label="Take away 500 steps">−500</button><button type="button" class="fx-ghost sm" data-act="td-steps" data-n="500" aria-label="Add 500 steps">+500</button><button type="button" class="fx-ghost sm" data-act="td-steps" data-n="1000" aria-label="Add 1,000 steps">+1,000</button></div></div>
+      <div class="td-mvc"><label class="td-mvl" for="td-mi-in">Miles ran</label>
+        <input class="rt-num" id="td-mi-in" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="${mis}">
+        <div class="fx-row rt-steps"><button type="button" class="fx-ghost sm" data-act="td-mi" data-n="-0.5" aria-label="Take away half a mile">−0.5</button><button type="button" class="fx-ghost sm" data-act="td-mi" data-n="0.5" aria-label="Add half a mile">+0.5</button><button type="button" class="fx-ghost sm" data-act="td-mi" data-n="1" aria-label="Add 1 mile">+1</button></div></div></div>`);
+  }
   // ---- Trackers (asked for Dec 21 2026): your supplements and vitamins, ticked off for today (same ticks as Body → Supplements) ----
   function trackers() {
     const S = LK.supps; if (!S) return '';
@@ -179,11 +193,11 @@
 
   // ---- moving and stretching boxes (Dec 2026): the board in js/mover.js does it; Today only says which boxes there are ----
   // Layouts are saved per number of columns (3, 2, 1) in localStorage key lk.layout.v1 (grid.today).
-  const NAMES = {'td-daily': 'Daily list', 'td-remind': 'Reminders', 'td-workout': 'Workout', 'td-plan': 'Today’s plan', 'td-health': 'Health', 'td-water': 'Water', 'td-money': 'Money', 'td-journal': 'How’s today', 'td-notes': 'Recent notes', 'td-trackers': 'Trackers'};
+  const NAMES = {'td-daily': 'Daily list', 'td-remind': 'Reminders', 'td-workout': 'Workout', 'td-plan': 'Today’s plan', 'td-health': 'Health', 'td-water': 'Water', 'td-money': 'Money', 'td-journal': 'How’s today', 'td-notes': 'Recent notes', 'td-trackers': 'Trackers', 'td-moves': 'Steps & miles'};
   // the Daily list (same list as Habits, drawn by routine.js) is long, so by default it has the first column to itself
-  const DEF = {3: [['td-daily'], ['td-remind', 'td-workout', 'td-plan', 'td-health'], ['td-water', 'td-trackers', 'td-money', 'td-journal', 'td-notes']],
-    2: [['td-daily'], ['td-remind', 'td-workout', 'td-plan', 'td-water', 'td-trackers', 'td-health', 'td-money', 'td-journal', 'td-notes']],
-    1: [['td-daily', 'td-remind', 'td-workout', 'td-plan', 'td-water', 'td-trackers', 'td-health', 'td-money', 'td-journal', 'td-notes']]};
+  const DEF = {3: [['td-daily'], ['td-remind', 'td-workout', 'td-plan', 'td-health'], ['td-water', 'td-moves', 'td-trackers', 'td-money', 'td-journal', 'td-notes']],
+    2: [['td-daily'], ['td-remind', 'td-workout', 'td-plan', 'td-water', 'td-moves', 'td-trackers', 'td-health', 'td-money', 'td-journal', 'td-notes']],
+    1: [['td-daily', 'td-remind', 'td-workout', 'td-plan', 'td-water', 'td-moves', 'td-trackers', 'td-health', 'td-money', 'td-journal', 'td-notes']]};
   const LAY = LK.mover.store;
   // columns → board layout {order, box: {id: {x, w}}}
   const fromCols = (C) => { const order = [], box = {}; C.forEach((c, x) => c.forEach((id) => { order.push(id); box[id] = {x, w: 1}; })); return {order, box}; };
@@ -203,7 +217,7 @@
       // the Daily list box is kept as the same element between redraws (routine.js draws into it)
       let daily = $('rt-today');
       if (!daily) { daily = document.createElement('section'); daily.className = 'fx-card rt-box rt-today'; daily.id = 'rt-today'; daily.setAttribute('aria-labelledby', 'rtt-h'); }
-      const H = {'td-daily': '<div data-slot="daily"></div>', 'td-remind': remind(), 'td-workout': workout(), 'td-plan': plan(), 'td-water': water(), 'td-health': health(), 'td-money': moneyCard(), 'td-journal': journal(), 'td-notes': notes(), 'td-trackers': trackers()};
+      const H = {'td-daily': '<div data-slot="daily"></div>', 'td-remind': remind(), 'td-workout': workout(), 'td-plan': plan(), 'td-water': water(), 'td-health': health(), 'td-money': moneyCard(), 'td-journal': journal(), 'td-notes': notes(), 'td-trackers': trackers(), 'td-moves': moves()};
       // each box is drawn into its own wrapper, wherever it is: a box can be moved to another tab (Dec 22 2026)
       Object.keys(NAMES).forEach((id) => {
         let w = document.querySelector(`.mv-box[data-mv="${id}"]`);
@@ -223,10 +237,17 @@
     if (!LK.live(page) || !box || LK.mover.busy()) return;
     LK.keep(box, () => { box.innerHTML = water(); const B = LK.mover.boardHolding(box); if (B) B.refresh(); LK.glassFill(box); });
   }
+  // redraw just the Steps & miles box and the Health box (it shows steps too), so the other boxes don't flash
+  function renderMoves() {
+    if (!LK.live($('today-page')) || LK.mover.busy()) return;
+    [['td-moves', moves], ['td-health', health]].forEach(([id, fn]) => { const box = document.querySelector(`.mv-box[data-mv="${id}"]`); if (box) LK.keep(box, () => { box.innerHTML = fn(); const B = LK.mover.boardHolding(box); if (B) B.refresh(); }); });
+  }
   function onClick(e) {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const a = b.dataset.act;
     if (BD && BD.moving) return;
+    if (a === 'td-steps') { const H = LK.health, d = today(); H.set(d, 'steps', Math.max(0, Math.round((H.day(d).steps || 0) + +b.dataset.n)) || null); renderMoves(); return; }
+    if (a === 'td-mi') { LK.routine.setMiles(today(), LK.routine.miles() + +b.dataset.n); renderMoves(); return; }
     // water only redraws the Water box (a full redraw made every box flash, Dec 21 2026); reset/undo redraw it through lk:water
     if (a === 'water') { LK.camp.addWater(+b.dataset.oz); renderWater(); }
     else if (a === 'water-reset') { LK.camp.resetWater(); const u = document.querySelector('#td-water [data-act="water-undo"]'); if (u) u.focus(); }
@@ -243,6 +264,8 @@
       const li = t.closest('.rm-row'); if (li) li.classList.toggle('on', on);
       clearTimeout(rmT); rmT = setTimeout(render, 700); return;
     }
+    if (t.id === 'td-steps-in') { const v = parseFloat(t.value); LK.health.set(today(), 'steps', isFinite(v) && v > 0 ? Math.round(v) : null); renderMoves(); return; }
+    if (t.id === 'td-mi-in') { const v = parseFloat(t.value); LK.routine.setMiles(today(), isFinite(v) ? v : 0); renderMoves(); return; }
     if (t.dataset.trk) { LK.supps.toggle(t.dataset.trk, t.checked); render(); return; }
     if (t.dataset.task) { LK.planner.toggle(t.dataset.task, t.checked); render(); } }
   function onSubmit(e) {

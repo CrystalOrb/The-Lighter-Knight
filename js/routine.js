@@ -148,7 +148,7 @@
     e.preventDefault(); const i = SLOTS.indexOf(t.dataset.rtitem), n = SLOTS[i + 1] && $(which(t).pfx + '-i-' + SLOTS[i + 1]); if (n) n.focus(); else t.blur();
   }
 
-  LK.routine = {renderToday, filled: () => filled().map((s) => ({time: s, text: st.S.items[s], done: isDone(today(), s)}))};
+  LK.routine = {renderToday, miles: (d) => st.S.miles[d || today()] || 0, setMiles: (d, v) => setMiles(d || today(), v), filled: () => filled().map((s) => ({time: s, text: st.S.items[s], done: isDone(today(), s)}))};
   LK.register('routine', st, fresh, () => { render(); renderToday(); });
   function start() {
     const p = $('habits-page');
