@@ -5,10 +5,10 @@
  * so an update shows up right away. New versions skip the browser's HTTP cache when they install.
  * Bump VERSION when files are added or removed.
  */
-const VERSION = 'lk-v59';
+const VERSION = 'lk-v60';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
-  'css/tokens.css', 'css/app.css', 'vendor/d3.min.js', 'data/seed.js',
+  'css/tokens.css', 'css/app.css', 'fonts/manrope.woff2', 'vendor/d3.min.js', 'data/seed.js',
   'js/dash-shim.js', 'js/lkcore.js', 'js/hover.js', 'js/meals.js', 'js/forge.js', 'js/camp.js',
   'js/planner.js', 'js/notes.js', 'js/health.js', 'js/habits.js', 'js/routine.js', 'js/supps.js', 'js/work.js', 'js/mover.js', 'js/money.js', 'js/goals.js', 'js/today.js',
   'js/backup.js', 'js/pages.js',
