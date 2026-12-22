@@ -1848,3 +1848,49 @@ html.gl-modern #td-water :is(.lk-glass-edge,.lk-glass-base){stroke:#FFFFFF}
 html.gl-modern :is(#td-workout,#mn-sum,#td-water,#td-moves) .lk-circ>span[aria-hidden]{border-color:rgba(255,255,255,.85) !important}
 html.gl-modern :is(#td-workout,#mn-sum,.hd-kpis>.hd-card) :is(.fx-eyebrow,.hd-k-label){color:rgba(255,255,255,.9) !important}
 html.gl-modern #mn-sum svg circle:first-child{stroke:rgba(255,255,255,.25)}
+
+/* ---- modern theme: the Food pop-up windows (Add food, New/Edit batch). They live in #mp-ov, outside .ap, so they need their own rules ---- */
+html.gl-modern{--ac:#6D3FE6;--ac-soft:#EDE7FF;--ac-dark:#4C1D95}
+html.gl-modern[data-acc="body"]{--ac:#2563EB;--ac-soft:#DCE7FF;--ac-dark:#1E40AF}
+html.gl-modern[data-acc="money"]{--ac:#088454;--ac-soft:#D5F5E6;--ac-dark:#065F46}
+html.gl-modern[data-acc="gn"]{--ac:#0779A6;--ac-soft:#D4EEF8;--ac-dark:#075985}
+html.gl-modern[data-acc="settings"]{--ac:#334155;--ac-soft:#E2E8F0;--ac-dark:#1E293B}
+html.gl-modern .mp-ov{background:rgba(17,24,39,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+html.gl-modern .mp-ov .mp-dlg{background:#FFFFFF !important;background-image:none !important;color:#111827;border:0 !important;border-radius:20px !important;padding:22px 22px 20px !important;
+  box-shadow:0 0 0 1px #E5E7EB,0 24px 60px rgba(16,24,40,.22) !important;font-family:var(--font-anthropic-sans);clip-path:none !important}
+html.gl-modern .mp-ov .mp-dlg::before,html.gl-modern .mp-ov .mp-dlg::after{content:none !important;display:none !important}
+html.gl-modern .mp-ov :is(.hd-h,.hd-chip,.hd-btn,.hd-k-label,.hd-group-h,button){font-family:var(--font-anthropic-sans) !important;font-variant:normal !important;letter-spacing:0 !important;text-transform:none !important}
+html.gl-modern .mp-ov .hd-h{font-size:20px !important;font-weight:700 !important;color:#111827 !important;letter-spacing:-.01em !important}
+html.gl-modern .mp-ov .hd-h::before{content:none !important}
+html.gl-modern .mp-ov :is(.hd-field,label){color:#374151 !important;font-size:13.5px;font-weight:600}
+html.gl-modern .mp-ov :is(p,.mp-sub,.hd-hint,.hd-msg,small){color:#4B5563 !important}
+html.gl-modern .mp-ov :is(.hd-in,input,select,textarea){background:#FFFFFF !important;color:#111827 !important;border:1px solid #D1D5DB !important;border-radius:10px !important;
+  box-shadow:none !important;min-height:44px;font-family:var(--font-anthropic-sans);color-scheme:light}
+html.gl-modern .mp-ov :is(.hd-in,input,select,textarea):focus{outline:none !important;border-color:var(--ac) !important;box-shadow:0 0 0 3px var(--ac-soft) !important}
+html.gl-modern .mp-ov ::placeholder{color:#6B7280}
+html.gl-modern .mp-ov .hd-chip{background:#F3F4F6 !important;color:#374151 !important;border:0 !important;border-radius:999px !important;font-weight:600 !important;font-size:14px !important;min-height:40px;padding:0 16px !important;box-shadow:none !important}
+html.gl-modern .mp-ov .hd-chip[aria-pressed="true"]{background:var(--ac-soft) !important;color:var(--ac-dark) !important;box-shadow:inset 0 0 0 1.5px var(--ac) !important}
+html.gl-modern .mp-ov .mp-opt{background:#FFFFFF !important;color:#111827 !important;border:1px solid #E5E7EB !important;border-radius:12px !important}
+html.gl-modern .mp-ov .mp-opt:hover{background:#F9FAFB !important}
+html.gl-modern .mp-ov .mp-opt b{color:#111827 !important;font-weight:600}
+html.gl-modern .mp-ov .mp-opt small{color:#6B7280 !important}
+html.gl-modern .mp-ov .mp-opt[aria-pressed="true"]{background:var(--ac-soft) !important;border-color:var(--ac) !important}
+html.gl-modern .mp-ov .hd-btn{background:var(--ac) !important;color:#FFFFFF !important;border:0 !important;border-radius:10px !important;font-weight:700 !important;font-size:15px !important;
+  box-shadow:0 1px 2px rgba(16,24,40,.12) !important;min-height:44px;padding:0 20px !important}
+html.gl-modern .mp-ov .hd-btn.ghost{background:#FFFFFF !important;color:#111827 !important;border:1px solid #D1D5DB !important;box-shadow:none !important}
+html.gl-modern .mp-ov .mp-x{background:#F3F4F6 !important;color:#374151 !important;border:0 !important;border-radius:50% !important;width:38px;height:38px}
+html.gl-modern .mp-ov .mp-x:hover{background:#E5E7EB !important;color:#111827 !important}
+html.gl-modern .mp-ov :is(.mp-ings li,.mp-ing,.mp-items li,.mp-checks li){background:#F9FAFB !important;border-color:#E5E7EB !important;border-radius:10px;color:#111827 !important}
+html.gl-modern .mp-ov :is(.mp-badge){border-radius:999px !important;border-color:#D1D5DB !important;color:#374151 !important}
+html.gl-modern .mp-ov :is(.mp-opt,.mp-x,.hd-chip,.hd-btn):focus-visible{outline:2px solid var(--ac) !important;outline-offset:2px}
+html.gl-modern .mp-ov .mp-opt[aria-pressed="true"] small{color:#374151 !important}
+html.gl-modern .mp-ov :is(.mp-check,.mp-check span){color:#374151 !important}
+/* modern theme: the full-screen workout screen (#fx-focus, also outside .ap) */
+html.gl-modern .fx-focus{background:#F4F5F7 !important}
+html.gl-modern .fx-focus :is(h2,h3){font-family:var(--font-anthropic-sans) !important;font-weight:800;letter-spacing:-.015em}
+html.gl-modern .fx-focus .fx-seg i{background:#E5E7EB !important}
+html.gl-modern .fx-focus .fx-seg i.on{background:var(--ac) !important}
+html.gl-modern .fx-focus .fx-seg i.cur{background:var(--ac-dark) !important}
+html.gl-modern .fx-focus .fx-timer svg circle:first-child{stroke:#E5E7EB}
+html.gl-modern .fx-focus .fx-timer svg circle:last-child{stroke:var(--ac)}
+html.gl-modern .fx-focus :is(.fx-f-ex small,.fx-run-h small,small.fx-eyebrow){color:var(--ac-dark) !important}
