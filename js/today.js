@@ -48,7 +48,7 @@
       const dd = now.getDate();
       LK.money.bills().filter((b) => !b.isPaid && b.day <= dd + 5).forEach((b) => R.push({src: 'Money', href: 'money', text: `Pay ${b.name} · ${LK.usd(b.amt)}`, late: b.day < dd, when: b.day < dd ? `Was due the ${LK.money.ordinal(b.day)}` : b.day === dd ? 'Due today' : `Due the ${LK.money.ordinal(b.day)}`, at: '25', chk: ['bill', b.id]}));
     }
-    if (LK.supps) LK.supps.list().filter((s) => !s.done).forEach((s) => R.push({src: 'Supplements', href: 'supps', text: s.name + (s.dose ? ` · ${s.dose}` : ''), when: (LK.supps.WN || {})[s.when || 'any'] || 'Any time', at: {am: '09', mid: '12', pm: '19'}[s.when] || '26', chk: ['sp', s.id]}));
+    // vitamins are not in Reminders any more: they have their own Trackers box (asked Dec 22 2026)
     const F = LK.forge && LK.forge.today();
     // lift day → "Lift today", run day → "Run today" (nothing on rest days); ticking it logs the session like on Fitness
     if (F && F.kind !== 'rest' && !F.logged) R.push({src: 'Fitness', href: 'forge', text: F.kind === 'lift' ? `Lift today: ${F.title}` : `Run today: ${F.title.replace(/^Run & walk · /, 'run & walk, ')}`, when: F.meta, at: '07', chk: ['fx', 'today']});
