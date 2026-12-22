@@ -750,3 +750,8 @@ html:has(.mv-drag),html:has(.mv-drag) *{cursor:grabbing !important;user-select:n
 .wc-tile.sel .wc-tbtn small{color:#1F1A14}
 .wc-tbtn:focus-visible{outline:3px solid #F3E9D8;outline-offset:2px}
 @media (max-width:560px){.wc-strip{gap:4px}.wc-tile{padding:4px 2px 6px}.wc-tbtn .wc-k{font-size:9.5px;padding:2px 5px;letter-spacing:.02em}}
+/* Fitness: the session list inside Today's workout (Dec 22 2026) */
+.fx-quest .fx-inlist{margin:16px 0 4px;padding-top:14px;border-top:1px solid rgba(243,233,216,.18)}
+.fx-quest .fx-inlist[hidden]{display:none}
+.fx-quest .fx-inlist .fx-h{margin-bottom:6px}
+.fx-quest .fx-inlist .fx-mini{margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#E2D7C4}

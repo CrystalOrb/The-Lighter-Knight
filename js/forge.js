@@ -178,11 +178,14 @@
     }
     if (logged) main = `<p class="fx-logged">✓ ${KIND[k]} logged to your progress</p><div class="fx-row"><button type="button" class="fx-ghost" data-act="f-open">Review</button><button type="button" class="fx-ghost" data-act="unlog">Remove from log</button></div>`;
     const quick = (k !== 'rest' && !logged) ? `<button type="button" class="fx-link" data-act="log">Already done? Just log the ${k}</button>` : '';
+    // the session list (exercises or run rounds) lives inside this box (Dec 22 2026: the two boxes were merged)
+    const lst = $('fx-list'); if (lst) lst.remove();
     el.innerHTML = `<p class="fx-qk">${eyebrow}</p>
       <h2 class="fx-qt">${esc(title)}</h2><p class="fx-qm">${esc(meta)}</p>
       ${main}${quick}
       <p class="fx-msg${MSG.bad ? ' bad' : ''}" id="fg-msg" role="status">${esc(MSG.text)}</p>
       <div class="fx-change"><div class="fx-row" role="group" aria-label="Session type">${['lift', 'run', 'rest'].map((x) => `<button type="button" class="fx-chip" data-act="kind" data-k="${x}" aria-pressed="${k === x}">${KIND[x]}</button>`).join('')}</div>${ab}</div>`;
+    const ch = el.querySelector('.fx-change'); if (lst) el.insertBefore(lst, ch);
   }
 
   function renderRings() {
@@ -250,7 +253,7 @@
     if (k === 'lift') {
       const L = liftLetter(day), W = wo(L);
       const total = W.ex.reduce((a, e) => a + e.sets, 0), done = W.ex.reduce((a, e) => a + nDone(s, e), 0);
-      el.innerHTML = `<div class="fx-h"><h2 class="fx-h2">${esc(W.name)}</h2><span class="fx-sub">${done} of ${total} sets</span></div>
+      el.innerHTML = `<div class="fx-h"><h3 class="fx-mini">Exercises</h3><span class="fx-sub">${done} of ${total} sets</span></div>
         ${W.ex.length ? '' : '<p class="fx-sub">No exercises yet. Add some under Your plan &amp; workouts.</p>'}
         <ul class="fx-exl">${W.ex.map((e, j) => {
           const n = nDone(s, e), mine = ((s && s.sets && s.sets[e.id]) || []).filter((x) => x && x.w != null);
@@ -262,7 +265,7 @@
         }).join('')}</ul>`;
     } else {
       const R = runFor(day), rd = (s && s.run && s.run.rounds) || [];
-      el.innerHTML = `<div class="fx-h"><h2 class="fx-h2">Today's run</h2><span class="fx-sub">${rd.filter(Boolean).length} of ${R.n} rounds</span></div>
+      el.innerHTML = `<div class="fx-h"><h3 class="fx-mini">Rounds</h3><span class="fx-sub">${rd.filter(Boolean).length} of ${R.n} rounds</span></div>
         <p class="fx-sub fx-tight">Warm up with a 5-minute brisk walk. Go at a pace where you could still talk. Tick rounds here if you ran without the timer.</p>
         <div class="fx-row" role="group" aria-label="Rounds done">${Array.from({length: R.n}, (_, i) => `<button type="button" class="fx-chip" data-act="round" data-i="${i}" aria-pressed="${!!rd[i]}">${R.n > 1 ? 'Round ' + (i + 1) : 'Done'}</button>`).join('')}</div>
         <div class="fx-fields"><label class="fx-field"><span>Total minutes</span><input class="fx-in" data-run="min" type="number" inputmode="decimal" min="0" max="300" step="1" value="${s && s.run && s.run.min != null ? s.run.min : ''}" placeholder="${R.total}"></label>
@@ -284,7 +287,7 @@
     const order = [1, 2, 3, 4, 5, 6, 0];
     const c = {lift: 0, run: 0, rest: 0}; S.schedule.forEach((k) => c[k]++);
     const wk = (L) => `<div class="fx-wk"><h3 id="fx-wk-${L}">${esc(S.workouts[L].name)}</h3>
-      <ol class="fx-exrows" aria-labelledby="fx-wk-${L}">${S.workouts[L].ex.map((e, i) => `<li class="fx-exrow">
+      <ol class="fx-exrows" aria-labelledby="fx-wk-${L}">${S.workouts[L].ex.map((e, i) => `<li class="fx-prow">
         <label class="fx-field fx-exn"><span class="hd-sr">${esc(S.workouts[L].name)} exercise ${i + 1}</span><input class="fx-in" data-exf="name" data-w="${L}" data-id="${e.id}" maxlength="40" placeholder="Exercise ${i + 1}" value="${esc(e.name)}"></label>
         <label class="fx-field fx-exs"><span>Sets</span><input class="fx-in" data-exf="sets" data-w="${L}" data-id="${e.id}" type="number" inputmode="numeric" min="1" max="10" value="${e.sets}"></label>
         <label class="fx-field fx-exr"><span>Reps</span><input class="fx-in" data-exf="reps" data-w="${L}" data-id="${e.id}" maxlength="16" value="${esc(e.reps)}"></label>
@@ -616,7 +619,7 @@
       save();
       // redraw everything but the rows being typed in, so Tab keeps moving to the next blank
       renderHead(); renderQuest(); renderRings(); renderStats(); renderWeek(); renderRecord(); renderList();
-      if (f === 'name') { const x = t.closest('.fx-exrow') && t.closest('.fx-exrow').querySelector('.fx-exx'); if (x) x.setAttribute('aria-label', `Remove ${e.name || 'this row'} from ${S.workouts[t.dataset.w].name}`); }
+      if (f === 'name') { const x = t.closest('.fx-prow') && t.closest('.fx-prow').querySelector('.fx-exx'); if (x) x.setAttribute('aria-label', `Remove ${e.name || 'this row'} from ${S.workouts[t.dataset.w].name}`); }
     }
     else if (t.dataset.sched != null) { S.schedule[+t.dataset.sched] = t.value; save(); refresh(render); }
     else if (t.dataset.wkcheck) {

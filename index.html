@@ -446,11 +446,11 @@ html.fx-lock{overflow:hidden}
 .fx-wkl li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #524C46}
 .fx-wkl small{display:block;color:var(--mutb);font-size:13px}
 .fx-exrows{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:8px}
-.fx-exrow{display:grid;grid-template-columns:minmax(0,1fr) 64px 84px auto 44px;gap:8px;align-items:end}
-.fx-exrow .fx-field>span:not(.hd-sr){font-size:12px}
+.fx-prow{display:grid;grid-template-columns:minmax(0,1fr) 64px 84px auto 44px;gap:8px;align-items:end}
+.fx-prow .fx-field>span:not(.hd-sr){font-size:12px}
 .fx-exb{align-self:center;padding-top:18px;white-space:nowrap}
 .fx-exx{width:44px;min-height:44px;padding:0;font-size:20px;line-height:1}
-@media (max-width:640px){.fx-exrow{grid-template-columns:minmax(0,1fr) 56px 72px 44px}.fx-exb{grid-column:1/-1;padding-top:0;order:5}}
+@media (max-width:640px){.fx-prow{grid-template-columns:minmax(0,1fr) 56px 72px 44px}.fx-exb{grid-column:1/-1;padding-top:0;order:5}}
 .fx-runl{list-style:none;margin:8px 0 12px;padding:0}
 .fx-runl li{display:grid;grid-template-columns:84px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid #524C46;color:var(--mutb)}
 .fx-runl li b{color:var(--cream);font-weight:600}
@@ -942,13 +942,12 @@ html.fx-lock{overflow:hidden}
     <nav class="fx-more" id="fx-more" aria-label="More fitness pages"><a href="#health">Apple Health numbers ›</a></nav>
     <div class="fx-grid">
       <div class="fx-col">
-        <section class="fx-quest" id="fx-quest" aria-label="Today's workout"></section>
+        <section class="fx-quest" id="fx-quest" aria-label="Today's workout"><section class="fx-inlist" id="fx-list" aria-label="Today's session"></section></section>
         <section class="fx-card fx-rings" id="fx-rings" aria-label="This week"></section>
         <section class="fx-stats" id="fx-stats" aria-label="Your numbers"></section>
       </div>
       <div class="fx-col">
         <section id="fx-record" aria-label="Records"></section>
-        <section class="fx-card" id="fx-list" aria-label="Today's session"></section>
         <section class="fx-card" id="fx-stretch" aria-label="Stretch"></section>
       </div>
     </div>
