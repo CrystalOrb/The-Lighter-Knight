@@ -2821,3 +2821,4 @@ html.gl-bank .td-sub{color:#EDE6D6 !important;font-weight:500}
 .tdb-ripple{transform-box:fill-box;transform-origin:center;animation:tdbRipple 4s ease-in-out infinite alternate}
 @keyframes tdbRipple{from{transform:scaleX(.8)}to{transform:scaleX(1.15)}}
 @media (prefers-reduced-motion:reduce){.tdb-ripple{animation:none}}
+.fx-planhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px}

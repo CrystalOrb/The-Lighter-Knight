@@ -295,11 +295,12 @@
         <label class="fx-check fx-exb"><input type="checkbox" data-exf="bw" data-w="${L}" data-id="${e.id}" ${e.bw ? 'checked' : ''}><span>No weight</span></label>
         <button type="button" class="fx-ghost sm fx-exx" data-act="ex-rm" data-w="${L}" data-id="${e.id}" aria-label="Remove ${e.name ? esc(e.name) : 'row ' + (i + 1)} from ${esc(S.workouts[L].name)}">×</button></li>`).join('')}</ol>
       <button type="button" class="fx-ghost sm" data-act="ex-add" data-w="${L}">+ Add a row</button></div>`;
-    el.innerHTML = `<details${planOpen ? ' open' : ''}><summary><h2 class="fx-h2">Your plan &amp; workouts</h2><span class="fx-sub">${c.lift} lift · ${c.run} run · ${c.rest} rest each week</span></summary>
+    // always open (owner asked Dec 22 2026: "stop making it collapsed"); was a <details> fold-out
+    el.innerHTML = `<div class="fx-h fx-planhead"><h2 class="fx-h2">Your plan &amp; workouts</h2><span class="fx-sub">${c.lift} lift · ${c.run} run · ${c.rest} rest each week</span></div>
       <p class="fx-sub">Pick what each day is. Lift days take turns between Workout A and B.</p>
       <div class="fx-sched">${order.map((i) => `<label class="fx-field"><span>${DOW[i]}</span><select class="fx-in" data-sched="${i}">${['lift', 'run', 'rest'].map((k) => `<option value="${k}" ${S.schedule[i] === k ? 'selected' : ''}>${KIND[k]}</option>`).join('')}</select></label>`).join('')}</div>
       <div class="fx-h"><span class="fx-sub">Exercises · type a name in each blank. Empty rows are skipped.</span></div>
-      <div class="fx-wks">${wk('A')}${wk('B')}</div></details>`;
+      <div class="fx-wks">${wk('A')}${wk('B')}</div>`;
   }
 
   function renderRuns() {
