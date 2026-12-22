@@ -2726,3 +2726,14 @@ html.gl-bank #mn-sum :is(.mn-tot,.mn-sumrow b,.mn-sumrow strong){font-weight:300
   .ap :is(.fx-ghost,.fx-pill,.hd-btn,.fx-btn,.hd-chip,.fx-chip,.mp-x,select.fx-in,input.fx-in,input.hd-in,select.hd-in){min-height:44px}
   .ap .fx-link{display:inline-block;padding:12px 4px;margin:-12px -4px}
 }
+
+/* ---- Daily list: Edit times (Dec 22 2026) — remove time slots you don't use ---- */
+.rt-edbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 10px;margin-top:10px}
+.rt-edhint{flex:1 1 220px;margin:0;font-size:13px;line-height:1.4;color:var(--color-text-secondary,#5A5347)}
+.rt-list .rt-row.rt-ed,.rt-today .rt-list .rt-row.rt-ed{grid-template-columns:70px minmax(0,1fr) auto;padding:0 6px 0 10px}
+.rt-etxt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.rt-row.rt-ed.off .rt-time,.rt-row.rt-ed.off .rt-etxt{color:#6E675C !important;text-decoration:line-through}
+.rt-row.rt-ed.off{background:rgba(0,0,0,.035);border-radius:12px}
+html[class] body .rt-edbar .fx-btn[aria-pressed="true"]{background:#1F2E4A !important;color:#FBF8F1 !important;border:0}
+.rt-row.rt-ed .rt-x{min-width:92px}
+.rt-row.rt-ed.off .rt-x{font-weight:600}
