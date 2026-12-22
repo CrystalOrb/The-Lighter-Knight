@@ -5,7 +5,7 @@
  * so an update shows up right away. New versions skip the browser's HTTP cache when they install.
  * Bump VERSION when files are added or removed.
  */
-const VERSION = 'lk-v50';
+const VERSION = 'lk-v51';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'css/tokens.css', 'css/app.css', 'vendor/d3.min.js', 'data/seed.js',

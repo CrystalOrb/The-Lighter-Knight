@@ -755,3 +755,15 @@ html:has(.mv-drag),html:has(.mv-drag) *{cursor:grabbing !important;user-select:n
 .fx-quest .fx-inlist[hidden]{display:none}
 .fx-quest .fx-inlist .fx-h{margin-bottom:6px}
 .fx-quest .fx-inlist .fx-mini{margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#E2D7C4}
+/* Fitness: Your numbers = week rings + streak/lb/records + latest record in one box (Dec 22 2026) */
+.fx-nums-top{display:flex;align-items:center;justify-content:space-between;gap:16px 22px;flex-wrap:wrap}
+.fx-nums .fx-rings{flex:1 1 230px}
+.fx-nums .fx-stats{display:flex;flex-direction:column;gap:6px;flex:1 1 170px}
+.fx-nums .fx-stat{display:flex;align-items:baseline;gap:8px;padding:8px 12px;border-radius:12px;background-color:rgba(0,0,0,.14) !important;box-shadow:none !important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.fx-nums .fx-stat b{font-size:20px}
+.fx-nums .fx-stat small{font-size:13px}
+.fx-nums .fx-pr{margin-top:14px;padding:12px 0 0;border-radius:0;border-top:1px solid rgba(243,233,216,.18);background:none !important;background-color:transparent !important;box-shadow:none !important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.fx-nums .fx-pr-i{width:34px;height:34px;font-size:17px;border-radius:10px}
+.fx-nums .fx-pr-h{font-size:16px}
+.fx-nums .fx-pr p{font-size:13.5px}
+.fx-nums .fx-stat:hover,.fx-nums .fx-pr:hover{transform:none !important}
